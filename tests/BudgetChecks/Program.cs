@@ -14,6 +14,15 @@ Assert(forecast.At(30).Closing == 5_000, "Only future payroll before day 31");
 Assert(forecast.At(60).Closing == -5_000 && forecast.At(90).Travel == 10_000, "Travel lands in the correct horizon");
 Assert(forecast.FirstDeficit == today.AddDays(31), "First day the balance goes negative");
 Assert(new BudgetProjection(today, -1, Array.Empty<BudgetCommitment>()).FirstDeficit == today, "Already in deficit");
+var reimbursed = new BudgetProjection(today, 7000, new[]
+{
+    new BudgetCommitment(today.AddDays(3), -8000, BudgetCommitmentKind.Travel),
+    new BudgetCommitment(today.AddDays(37), 6000, BudgetCommitmentKind.TravelReimbursement)
+});
+Assert(reimbursed.At(30).Closing == -1000 && reimbursed.At(30).Reimbursements == 0, "Reimbursement is not available to pay the advance");
+Assert(reimbursed.At(60).Closing == 5000 && reimbursed.At(60).Travel == 8000 && reimbursed.At(60).Reimbursements == 6000,
+    "Advance and repayment remain separate cash flows");
+Assert(reimbursed.FirstDeficit == today.AddDays(3), "Later reimbursement does not hide the early liquidity gap");
 Console.WriteLine("Budget projection checks passed.");
 
 static void Assert(bool result, string message)

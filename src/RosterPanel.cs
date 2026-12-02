@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using DualRoster.Shared;
+using DualRoster.RosterRules;
 
 namespace DualRoster;
 
@@ -15,6 +16,8 @@ public sealed class RosterPanel : MonoBehaviour
     private TextMeshProUGUI _mainStatus = null!, _academyStatus = null!, _mainCaption = null!, _academyCaption = null!;
     private Button _mainButton = null!, _academyButton = null!;
     private TextMeshProUGUI _header = null!, _warning = null!;
+    private Button _mainRules = null!, _academyRules = null!;
+    private TMP_Text _mainRulesCaption = null!, _academyRulesCaption = null!;
 #if DUALROSTER_TESTING
     private bool _tested;
     private bool _testLoading;
@@ -95,7 +98,9 @@ public sealed class RosterPanel : MonoBehaviour
         rect.anchoredPosition = new Vector2(-30, 65);
         rect.sizeDelta = new Vector2(680, 330);
         panel.AddComponent<Image>().color = new Color(.055f, .1f, .135f, .98f);
-        _header = Label(panel.transform, "Header", "", 16, -12, 648, 30, view, 21);
+        _header = Label(panel.transform, "Header", "", 16, -12, 277, 30, view, 21);
+        _mainRules = MakeRulesButton(panel.transform, view, 306, 166, false, out _mainRulesCaption);
+        _academyRules = MakeRulesButton(panel.transform, view, 482, 182, true, out _academyRulesCaption);
         _mainStatus = Label(panel.transform, "MainStatus", "", 16, -48, 648, 48, view, 20);
         _mainButton = MakeButton(panel.transform, "MainButton", -100, view, false, out _mainCaption);
         _academyStatus = Label(panel.transform, "AcademyStatus", "", 16, -158, 648, 48, view, 20);
@@ -151,6 +156,20 @@ public sealed class RosterPanel : MonoBehaviour
         return button;
     }
 
+    private static Button MakeRulesButton(Transform parent, TournamentOverview view, float x, float width, bool academy, out TMP_Text caption)
+    {
+        var button = NativeUi.Button(parent, "", view._name.font, () =>
+        {
+            var current = Current;
+            var main = GlobalValues.DataTeam;
+            var team = academy ? main?.GetAcademyTeam() : main;
+            if (current?._tournament != null && team != null) TournamentRosterRulePanel.Open(current, current._tournament, team);
+        }, height: 32);
+        Place(button.GetComponent<RectTransform>(), x, -11, width, 32);
+        caption = button.GetComponentInChildren<TMP_Text>();
+        return button;
+    }
+
     private void Refresh()
     {
         var visible = Current != null && Current.gameObject.activeInHierarchy
@@ -158,8 +177,12 @@ public sealed class RosterPanel : MonoBehaviour
         _canvas!.SetActive(visible);
         if (!visible) return;
         var t = Current!._tournament!;
-        _header.text = UiText.T("ЗАЯВКИ СОСТАВОВ · DUAL ROSTER", "ROSTER ENTRIES · DUAL ROSTER");
+        _header.text = UiText.T("Заявки составов", "Roster entries");
+        _mainRulesCaption.text = UiText.T("Правила основы", "Main roster rules");
         var main = GlobalValues.DataTeam; var academy = main?.GetAcademyTeam();
+        _mainRules.interactable = main != null;
+        _academyRulesCaption.text = UiText.T("Правила академии", "Academy roster rules");
+        _academyRules.gameObject.SetActive(academy != null && !ClubManagement.AcademyEntries.IsSupported(t));
         RefreshRow(t, main, UiText.Main, _mainStatus, _mainCaption, _mainButton);
         RefreshRow(t, academy, UiText.Academy, _academyStatus, _academyCaption, _academyButton);
         _warning.text = SiblingWarning(t, main, academy);

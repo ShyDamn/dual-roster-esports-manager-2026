@@ -130,6 +130,23 @@ internal static class FeatureChecks
         FinanceReportPanel.PreviewForecast();
         visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
         Check(visible.Contains("90-day forecast") && visible.Any(x => x.StartsWith("+90 days")), "English forecast displays the 90-day checkpoint");
+
+        void OpenManagementPage(string buttonLabel, string title)
+        {
+            section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
+            var button = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>()
+                .First(x => x != null && x.gameObject.activeInHierarchy && x.text == buttonLabel);
+            button.GetComponentInParent<Button>().onClick.Invoke();
+            var panelTitle = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>()
+                .FirstOrDefault(x => x != null && x.gameObject.activeInHierarchy && x.text == title);
+            Check(panelTitle != null, "finance navigation opens " + title);
+            panelTitle!.transform.parent.GetComponentInChildren<Button>().onClick.Invoke();
+            Check(!panelTitle.gameObject.activeInHierarchy, "finance navigation closes " + title);
+        }
+
+        OpenManagementPage("Academy intake and transfers", "Academy recruitment and development");
+        OpenManagementPage("Annual club incentive", "Annual club incentive · Circuit");
+        OpenManagementPage("LAN travel", "LAN travel");
         UnityEngine.Object.Destroy(root);
         UiText.LanguageProvider = provider;
         activeList.Remove(t);

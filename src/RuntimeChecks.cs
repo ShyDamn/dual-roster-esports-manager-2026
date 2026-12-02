@@ -11,6 +11,14 @@ internal static class RuntimeChecks
     {
         var preview = Environment.GetEnvironmentVariable("DUALROSTER_UI_PREVIEW");
         if (!string.IsNullOrEmpty(preview)) { FeatureChecks.Preview(preview); return; }
+        var pathway = Environment.GetEnvironmentVariable("DUALROSTER_PATHWAY_CHECKS");
+        if (pathway == "write") { AcademyPathway.AcademyPathwayChecks.Run(); return; }
+        if (pathway == "reload") { AcademyPathway.AcademyPathwayChecks.Reload(); return; }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_LAN_CHECKS") == "1") { LanBudgetRuntimeChecks.Run(); return; }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_CIRCUIT_CHECKS") == "1") { Circuit.CircuitRuntimeChecks.Run(); return; }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_ROSTER_RULES_CHECKS") == "1") { RosterRules.TournamentRosterRuleRuntimeChecks.Run(); return; }
+        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DUALROSTER_IDENTITY_SOURCE"))) { Identity.IdentityDataChecks.Export(); return; }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_IDENTITY_CHECKS") == "1") { Identity.IdentityDataChecks.Verify(); return; }
         var clubOperations = Environment.GetEnvironmentVariable("DUALROSTER_CLUB_OPERATIONS");
         if (clubOperations == "write") { ClubManagement.ClubOperationsChecks.Run(); return; }
         if (clubOperations == "reload") { ClubManagement.ClubOperationsChecks.Reload(); return; }

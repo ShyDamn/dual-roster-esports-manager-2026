@@ -1,5 +1,7 @@
 using DualRoster.Shared;
 using DualRoster.ClubManagement;
+using DualRoster.AcademyPathway;
+using DualRoster.Circuit;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -107,6 +109,13 @@ public sealed class FinanceReportPanel : MonoBehaviour
         NativeUi.Button(reports.transform, UiText.T("Академия и составы", "Academy and rosters"), _font,
             () => ClubOperationsPanel.Show(transform));
         NativeUi.Button(reports.transform, UiText.T("Отчёт скаута", "Scout report"), _font, DevelopmentPanel.Show);
+        var management = NativeUi.Row(_body.transform, "ClubManagement");
+        NativeUi.Button(management.transform, UiText.T("Набор и трансферы академии", "Academy intake and transfers"), _font,
+            () => { Close(); AcademyPathwayPanel.Show(transform); });
+        NativeUi.Button(management.transform, UiText.T("Годовая выплата клубу", "Annual club incentive"), _font,
+            () => { Close(); AnnualCircuitIncentivePanel.Show(transform); });
+        NativeUi.Button(management.transform, UiText.T("Поездки на LAN", "LAN travel"), _font,
+            () => { Close(); LanTravelProfilePanel.Show(transform); });
         if (_forecast)
         {
             ClubBudgetForecast.Render(_body.transform, _font, _scope);

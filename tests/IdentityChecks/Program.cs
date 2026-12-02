@@ -44,7 +44,7 @@ Check(nickOnlyTeam.GetTeamDisplayName("tag-only", "native") == "Spirit", "team U
 
 var bundled = IdentityAliasMap.CreateBundled();
 Check(bundled.GetPlayerNick("dnok", "dnok", "Darnii", "Krsykowets", new DateOnly(2007, 1, 25)) == "donk", "verified donk alias matches native ID, raw fields, and birth date");
-Check(bundled.GetPlayerFullName("s1ho", "Dmitror Sokloow", "s1ho", "Dmitror", "Sokloow", new DateOnly(2001, 7, 15)) == "Dmitriy Sokolov", "verified sh1ro full name resolves for matching native identity");
+Check(bundled.GetPlayerFullName("s1ho", "Dmitror Sokloow", "s1ho", "Dmitror", "Sokloow", new DateOnly(2001, 7, 15)) == "Dmitry Sokolov", "archived sh1ro full name resolves for matching native identity");
 Check(bundled.GetPlayerNick("maegrixx", "maegrixx", "Boriri", "Vroobyxev", new DateOnly(2003, 6, 3)) == "magixx", "verified magixx alias matches native identity");
 Check(bundled.GetPlayerNick("znot1x", "znot1x", "Myrxsolv", "Plkahotio", new DateOnly(2005, 7, 20)) == "zont1x", "verified zont1x alias matches native identity after transfer");
 Check(bundled.GetPlayerNick("dnok", "dnok", "Darnii", "Krsykowets", new DateOnly(2007, 1, 24)) == "dnok", "bundled player alias rejects a birth-date mismatch");
@@ -52,6 +52,9 @@ Check(bundled.GetPlayerNick("dnok", "dnok", "Other", "Krsykowets", new DateOnly(
 Check(bundled.GetPlayerNick("dnok", "fictional", "Darnii", "Krsykowets", new DateOnly(2007, 1, 25)) == "fictional", "bundled player alias rejects mismatched raw nickname");
 Check(bundled.GetPlayerNick("unmapped-player", "anything", "Any", "Player", new DateOnly(2000, 1, 1)) == "anything", "bundled map leaves unknown player IDs unchanged");
 Check(bundled.GetTeamDisplayName("Siprit", "Team Siprit", "Siprit") == "Team Spirit", "verified Team Spirit alias matches native team name and nickname");
+Check(bundled.GetTeamDisplayName("Fsae", "Fsae Clan", "Fsae") == "FaZe Clan", "historic FaZe alias applies to the current club ID");
+Check(bundled.GetPlayerNick("frozna", "frozna", "Daivd", "Cerniansqa", new DateOnly(2002, 7, 18)) == "frozen", "historic FaZe player matches all stable identity fields");
+Check(bundled.GetPlayerNick("maj1a", "maj1a", "", "", new DateOnly(2006, 8, 1)) == "maj1me", "an archived free-agent nickname does not rely on a generated birth date");
 Check(bundled.GetTeamDisplayName("Siprit", "Other Team", "Siprit") == "Other Team", "bundled team alias rejects mismatched native team name");
 Check(bundled.GetPlayerNick("dnok", "dnok") == "dnok", "guarded bundled aliases do not resolve without complete native identity");
 Check(!bundled.TryGetPlayer("dnok", out _), "guarded bundled player aliases are not exposed through ID-only lookup");

@@ -185,7 +185,7 @@ internal sealed class ClubOperationsPanel
         }
     }
 
-    private static Transform Scroll(Transform parent)
+    internal static Transform Scroll(Transform parent)
     {
         var root = NativeUi.Rect("StatusScroll", parent);
         var layout = root.AddComponent<LayoutElement>();

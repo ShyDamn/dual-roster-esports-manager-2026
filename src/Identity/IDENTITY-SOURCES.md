@@ -1,21 +1,25 @@
-# Проверенные имена / Verified names
+# Имена команд и игроков / Team and player names
 
 ## Русский
 
-Встроенная карта намеренно ограничена Team Spirit и четырьмя игроками из тестового сохранения: `Siprit` → Team Spirit, `dnok` → donk, `s1ho` → sh1ro, `maegrixx` → magixx, `znot1x` → zont1x. Другие команды и игроки не угадываются.
+Сравнили все 6 230 записей игроков и 331 команду из встроенной базы Steam 26012398 с архивной сборкой от 3 августа 2026 года. Совпадения подтверждают поля профиля и составы. Для 6 185 записей игроков и 317 команд добавлены отображаемые исправления. Остальные исходные поля совпадают с архивными. Клубы, составы, контракты и статистика в карьере сохраняют свои ID.
 
-Совпадение проверяется по внутриигровому ID и исходным полям сущности. Для игрока должны совпасть исходный ник, имя, фамилия и дата рождения; для команды — исходное название и тег. Это защищает от случайного совпадения коротких ID в другой базе. Алиасы меняют только отображаемый текст: сохранения и игровая база не редактируются. В мод не включены логотипы, фотографии, биографии или файлы сторонних баз.
+В архиве Vitality и пять игроков уже шли под вымышленными именами. Их сопоставили по датам рождения, странам и ролям и сверили имена по составу организации. Phoenix появился после даты архива. Его сопоставили по описанию команды и истории перехода состава ex-Epsilon в Endpoint. [Команда Vitality](https://vitality.gg/en-uk/pages/teams/counter-strike-2) · [Переход состава Phoenix](https://www.hltv.org/news/28836/endpoint-sign-phoenix)
 
-Имена и состав проверялись по [материалу Team Spirit о составе](https://teamspirit.gg/article/6891ee8869dddf002394f8dd), [материалу Team Spirit о magixx](https://teamspirit.gg/article/6869433d69dddf002394f8d1) и профилям игроков: [donk](https://www.hltv.org/player/21167/donk), [sh1ro](https://liquipedia.net/counterstrike/Sh1ro), [magixx](https://www.hltv.org/player/18317/magixx), [zont1x](https://www.hltv.org/player/20423/zont1x). Даты рождения сопоставлены с [donk](https://liquipedia.net/counterstrike/Donk), [sh1ro](https://liquipedia.net/counterstrike/Sh1ro), [magixx](https://escharts.com/players/magixx) и [zont1x](https://liquipedia.net/counterstrike/Zont1x). Сырые внутриигровые ID и поля сверены с локальными копиями сохранений; эти копии не входят в мод.
-
-Пользовательский `DualRoster.IdentityAliases.json` из конфигурации переопределяет встроенный алиас для совпавшего ID. При отсутствии или ошибке пользовательского файла встроенная карта остаётся доступной.
+Игроки, которым игра генерирует имя в ходе карьеры, сохраняют это имя. Если в архиве свободного агента указан только ник, восстанавливается ник. Пользовательский файл `BepInEx/config/DualRoster.IdentityAliases.json` позволяет переопределять отображение по ID.
 
 ## English
 
-The bundled map intentionally covers only Team Spirit and four players in the test career: `Siprit` → Team Spirit, `dnok` → donk, `s1ho` → sh1ro, `maegrixx` → magixx, and `znot1x` → zont1x. No other club or player is guessed.
+All 6,230 player records and 331 clubs in the built-in Steam build 26012398 database were checked against the August 3, 2026 archive. The comparison uses stable profile fields and roster links. The catalog restores display names or nicknames for 6,185 players and 317 teams. The other names already match the historical reference. Existing careers retain their team, player, contract and statistics IDs.
 
-Each match requires the native in-game ID and raw entity fields. A player must also match the original nickname, first name, surname, and date of birth; a team must match its original name and tag. This guards against short IDs reused in another database. Aliases change display text only; they do not edit saves or the game database. No logos, photos, biographies, or third-party database files are included.
+Vitality and its five players already had fictional names in the archive. The real identities are inferred from birthdays, countries and roles and the names are checked against the organization's roster. Phoenix was added later and is identified by its team history as ex-Epsilon. [Team Vitality roster](https://vitality.gg/en-uk/pages/teams/counter-strike-2) · [Phoenix roster joins Endpoint](https://www.hltv.org/news/28836/endpoint-sign-phoenix)
 
-Names and roster membership were checked against [Team Spirit's roster article](https://teamspirit.gg/article/6891ee8869dddf002394f8dd), [Team Spirit's magixx article](https://teamspirit.gg/article/6869433d69dddf002394f8d1), and player profiles for [donk](https://www.hltv.org/player/21167/donk), [sh1ro](https://liquipedia.net/counterstrike/Sh1ro), [magixx](https://www.hltv.org/player/18317/magixx), and [zont1x](https://www.hltv.org/player/20423/zont1x). Dates of birth were cross-checked against [donk](https://liquipedia.net/counterstrike/Donk), [sh1ro](https://liquipedia.net/counterstrike/Sh1ro), [magixx](https://escharts.com/players/magixx), and [zont1x](https://liquipedia.net/counterstrike/Zont1x). Raw game IDs and fields were checked in local save copies; those copies are not part of the mod.
+Free agents with no historical full name restore the available nickname. Career-generated players retain the names assigned by the game. Users may override display names by ID in `BepInEx/config/DualRoster.IdentityAliases.json`.
 
-The user's `DualRoster.IdentityAliases.json` configuration overrides a bundled alias with the same ID. Bundled aliases remain available if the user file is absent or invalid.
+## Rebuild
+
+The input is `Players.csv` and `Teams.csv` read by the game's importer from each `default.emdb`. The first directory comes from Windows Steam depot 2749951, manifest 1997231354360397587. The second comes from Steam build 26012398. The release includes the name catalog and generator. The two database exports stay local.
+
+```text
+python tools/build_identity_aliases.py <august-csv-directory> <current-csv-directory> src/Identity/BundledAliases.json
+```

@@ -13,14 +13,14 @@ internal static class ClubBudgetForecast
         NativeUi.Label(parent, UiText.T("Остаток сегодня  ", "Cash today  ") + UiText.Money(total.Opening), font, 27, 52);
         var columns = NativeUi.Row(parent, "ForecastColumns");
         foreach (var title in new[] { UiText.T("Горизонт", "Horizon"), UiText.T("Зарплаты", "Payroll"),
-                     UiText.T("Поездки", "Travel"), UiText.T("Остаток", "Closing cash") })
+                     UiText.T("Поездки", "Travel"), UiText.T("Возвраты за поездки", "Travel reimbursements"), UiText.T("Остаток", "Closing cash") })
             NativeUi.Label(columns.transform, title, font, 20);
         foreach (var days in new[] { 30, 60, 90 })
         {
             var point = total.At(days);
             var row = NativeUi.Row(parent, "ForecastCheckpoint", 58);
             NativeUi.Label(row.transform, UiText.T($"+{days} дней · {point.Date:dd.MM.yyyy}", $"+{days} days · {point.Date:yyyy-MM-dd}"), font, 21);
-            foreach (var amount in new[] { point.Payroll, point.Travel, point.Closing })
+            foreach (var amount in new[] { point.Payroll, point.Travel, point.Reimbursements, point.Closing })
                 NativeUi.Label(row.transform, UiText.Money(amount), font, 21);
         }
         foreach (var wallet in wallets)
@@ -30,8 +30,8 @@ internal static class ClubBudgetForecast
                 NativeUi.Label(parent, UiText.T($"{wallet.Name} · дефицит c {when:dd.MM.yyyy}", $"{wallet.Name} · deficit from {when:yyyy-MM-dd}"), font, 19, 36);
         }
         NativeUi.Label(parent, UiText.T(
-            "Расчёт по действующим контрактам и заявленным LAN. Суммы за поездки оценочные. Будущие наклейки, призовые, трансферы, аренда базы и спонсорские поступления вне расчёта.",
-            "Uses active contracts and registered LANs. Travel amounts are estimates. Excludes future stickers, prizes, transfers, facility renewals and sponsor income."), font, 18, 76);
+            "В прогнозе действующие контракты, заявленные LAN и расчётные возмещения по условиям поездки. Переводы организаторов учитываются в день ожидаемого возврата.",
+            "Includes active contracts, registered LANs, and estimated travel reimbursements on the date they are expected."), font, 18, 76);
     }
 
     internal static (BudgetProjection Total, (string Name, BudgetProjection Projection)[] Wallets) Build(ReportScope scope, DateTime today)
@@ -68,10 +68,19 @@ internal static class ClubBudgetForecast
             foreach (var due in payment.Paydays(today, through, 1)) yield return due;
         }
         var tournaments = DataTournaments.GetByDateRange(
-            new Il2CppSystem.DateTime(today.AddDays(-60).Ticks), nativeEnd.AddDays(1), null);
+            new Il2CppSystem.DateTime(today.AddDays(-365).Ticks), nativeEnd.AddDays(90), null);
         foreach (var tournament in tournaments)
         {
-            if (tournament == null || !tournament.IsLan || tournament.State == TournamentState.Finished || !Rules.Registered(tournament, team)) continue;
+            if (tournament == null || !tournament.IsLan || !Rules.Registered(tournament, team)) continue;
+            var terms = LanTravelNativeWriter.Forecast(tournament, team, today);
+            if (terms != null)
+            {
+                foreach (var input in terms)
+                    yield return new BudgetCommitment(input.DueDate, input.Amount,
+                        input.Amount > 0 ? BudgetCommitmentKind.TravelReimbursement : BudgetCommitmentKind.Travel);
+                continue;
+            }
+            if (tournament.State == TournamentState.Finished) continue;
             var date = new DateTime(tournament.DateStart.Ticks).Date;
             if (date > through) continue;
             var due = date > today ? date : today.AddDays(1);

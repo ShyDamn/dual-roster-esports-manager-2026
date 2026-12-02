@@ -32,6 +32,20 @@ internal static class IdentityDisplay
     }
 }
 
+[HarmonyPatch(typeof(ChooseOrganizationVC), nameof(ChooseOrganizationVC.Initialize))]
+internal static class OrganizationChoiceIdentityPatch
+{
+    private static void Postfix(ChooseOrganizationVC __instance, DataTeam __0) =>
+        IdentityDisplay.TeamName(__0, __instance._organizationName);
+}
+
+[HarmonyPatch(typeof(ChooseOrganizationVC), nameof(ChooseOrganizationVC.SyncOrganization))]
+internal static class OrganizationChoiceSyncIdentityPatch
+{
+    private static void Postfix(ChooseOrganizationVC __instance, DataTeam __0) =>
+        IdentityDisplay.TeamName(__0, __instance._organizationName);
+}
+
 [HarmonyPatch(typeof(PlayerOverview), nameof(PlayerOverview.Init))]
 internal static class PlayerOverviewIdentityPatch
 {

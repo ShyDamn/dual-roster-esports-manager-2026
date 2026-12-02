@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace DualRoster.Identity;
@@ -26,25 +27,17 @@ public sealed class IdentityAliasMap
         new Dictionary<string, TeamIdentityAlias>(StringComparer.Ordinal),
         new Dictionary<string, PlayerIdentityAlias>(StringComparer.Ordinal));
 
-    /// <summary>
-    /// A small set of verified display aliases. Native identity fields are
-    /// required as well as the ID so another database cannot inherit a label
-    /// merely by reusing a short ID.
-    /// </summary>
-    public static IdentityAliasMap CreateBundled() => new(
-        new Dictionary<string, TeamIdentityAlias>(StringComparer.Ordinal)
-        {
-            ["Siprit"] = new("Siprit", "Team Spirit", "Spirit", "Team Siprit", "Siprit")
-        },
-        new Dictionary<string, PlayerIdentityAlias>(StringComparer.Ordinal)
-        {
-            ["dnok"] = new("dnok", "donk", "Danil", "Kryshkovets", "dnok", "Darnii", "Krsykowets", new DateOnly(2007, 1, 25)),
-            ["s1ho"] = new("s1ho", "sh1ro", "Dmitriy", "Sokolov", "s1ho", "Dmitror", "Sokloow", new DateOnly(2001, 7, 15)),
-            ["maegrixx"] = new("maegrixx", "magixx", "Boris", "Vorobiev", "maegrixx", "Boriri", "Vroobyxev", new DateOnly(2003, 6, 3)),
-            ["znot1x"] = new("znot1x", "zont1x", "Myroslav", "Plakhotia", "znot1x", "Myrxsolv", "Plkahotio", new DateOnly(2005, 7, 20))
-        });
+    public static IdentityAliasMap CreateBundled()
+    {
+        using var stream = typeof(IdentityAliasMap).Assembly.GetManifestResourceStream("DualRoster.Identity.BundledAliases.json")
+            ?? throw new InvalidDataException("The bundled identity alias catalog is missing.");
+        using var reader = new StreamReader(stream);
+        return Parse(reader.ReadToEnd(), bundled: true);
+    }
 
-    public static IdentityAliasMap Parse(string json)
+    public static IdentityAliasMap Parse(string json) => Parse(json, bundled: false);
+
+    private static IdentityAliasMap Parse(string json, bool bundled)
     {
         if (json is null) throw new InvalidDataException("Alias map is empty.");
         if (System.Text.Encoding.UTF8.GetByteCount(json) > MaximumFileBytes)
@@ -67,8 +60,8 @@ public sealed class IdentityAliasMap
         if (!root.TryGetProperty("players", out var playersElement))
             throw new InvalidDataException("Alias map is missing players.");
 
-        var teams = ParseTeams(teamsElement);
-        var players = ParsePlayers(playersElement);
+        var teams = ParseTeams(teamsElement, bundled);
+        var players = ParsePlayers(playersElement, bundled);
         return new IdentityAliasMap(teams, players);
     }
 
@@ -139,7 +132,7 @@ public sealed class IdentityAliasMap
         return false;
     }
 
-    private static Dictionary<string, TeamIdentityAlias> ParseTeams(JsonElement element)
+    private static Dictionary<string, TeamIdentityAlias> ParseTeams(JsonElement element, bool bundled)
     {
         RequireKind(element, JsonValueKind.Array, "teams");
         var result = new Dictionary<string, TeamIdentityAlias>(StringComparer.Ordinal);
@@ -147,12 +140,15 @@ public sealed class IdentityAliasMap
         {
             RequireKind(item, JsonValueKind.Object, "team entry");
             EnsureUniqueProperties(item, "team entry");
-            EnsureAllowedProperties(item, "team entry", "id", "name", "nick");
+            EnsureAllowedProperties(item, "team entry", bundled ?
+                new[] { "id", "name", "nick", "nativeName", "nativeNick" } : new[] { "id", "name", "nick" });
             var id = RequiredText(item, "id", "team ID", 256);
             var alias = new TeamIdentityAlias(
                 id,
                 OptionalText(item, "name", "team name", 128),
-                OptionalText(item, "nick", "team nickname", 64));
+                OptionalText(item, "nick", "team nickname", 64),
+                bundled ? RequiredText(item, "nativeName", "native team name", 128) : null,
+                bundled ? RequiredText(item, "nativeNick", "native team nickname", 64) : null);
             RequireAtLeastOneAlias(alias.Name, alias.Nick, id);
             if (!result.TryAdd(id, alias))
                 throw new InvalidDataException($"Duplicate team ID: {id}");
@@ -160,7 +156,7 @@ public sealed class IdentityAliasMap
         return result;
     }
 
-    private static Dictionary<string, PlayerIdentityAlias> ParsePlayers(JsonElement element)
+    private static Dictionary<string, PlayerIdentityAlias> ParsePlayers(JsonElement element, bool bundled)
     {
         RequireKind(element, JsonValueKind.Array, "players");
         var result = new Dictionary<string, PlayerIdentityAlias>(StringComparer.Ordinal);
@@ -168,13 +164,19 @@ public sealed class IdentityAliasMap
         {
             RequireKind(item, JsonValueKind.Object, "player entry");
             EnsureUniqueProperties(item, "player entry");
-            EnsureAllowedProperties(item, "player entry", "id", "nick", "name", "surname");
+            EnsureAllowedProperties(item, "player entry", bundled ?
+                new[] { "id", "nick", "name", "surname", "nativeNick", "nativeName", "nativeSurname", "nativeBirthdate" } :
+                new[] { "id", "nick", "name", "surname" });
             var id = RequiredText(item, "id", "player ID", 256);
             var alias = new PlayerIdentityAlias(
                 id,
                 OptionalText(item, "nick", "player nickname", 64),
                 OptionalText(item, "name", "player first name", 64),
-                OptionalText(item, "surname", "player surname", 64));
+                OptionalText(item, "surname", "player surname", 64),
+                bundled ? RequiredText(item, "nativeNick", "native player nickname", 64) : null,
+                bundled ? OptionalText(item, "nativeName", "native player first name", 64) : null,
+                bundled ? OptionalText(item, "nativeSurname", "native player surname", 64) : null,
+                bundled ? ExpectedBirthDate(item) : null);
             RequireAtLeastOneAlias(alias.Nick, alias.Name, alias.Surname, id);
             if ((alias.Name is null) != (alias.Surname is null))
                 throw new InvalidDataException($"Player {id} must provide both name and surname.");
@@ -182,6 +184,15 @@ public sealed class IdentityAliasMap
                 throw new InvalidDataException($"Duplicate player ID: {id}");
         }
         return result;
+    }
+
+    private static DateOnly? ExpectedBirthDate(JsonElement item)
+    {
+        var value = OptionalText(item, "nativeBirthdate", "native birth date", 10);
+        if (value == null) return null;
+        if (!DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            throw new InvalidDataException("Invalid native birth date.");
+        return date;
     }
 
     private static string RequiredText(JsonElement entry, string property, string label, int maxLength)

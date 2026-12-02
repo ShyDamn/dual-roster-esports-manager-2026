@@ -1,6 +1,6 @@
 namespace DualRoster.ClubManagement;
 
-internal enum BudgetCommitmentKind { Payroll, Travel }
+internal enum BudgetCommitmentKind { Payroll, Travel, TravelReimbursement }
 
 internal readonly record struct BudgetCommitment(DateTime Date, long Amount, BudgetCommitmentKind Kind);
 
@@ -15,7 +15,7 @@ internal readonly record struct PayrollContract(DateTime Starts, DateTime Ends, 
     }
 }
 
-internal readonly record struct BudgetCheckpoint(DateTime Date, long Closing, long Payroll, long Travel);
+internal readonly record struct BudgetCheckpoint(DateTime Date, long Closing, long Payroll, long Travel, long Reimbursements);
 
 internal sealed class BudgetProjection
 {
@@ -46,8 +46,9 @@ internal sealed class BudgetProjection
         var end = _date.AddDays(days);
         var included = _commitments.TakeWhile(x => x.Date.Date <= end).ToArray();
         return new BudgetCheckpoint(end, checked(Opening + included.Sum(x => x.Amount)),
-            Expense(BudgetCommitmentKind.Payroll), Expense(BudgetCommitmentKind.Travel));
+            -InCategory(BudgetCommitmentKind.Payroll), -InCategory(BudgetCommitmentKind.Travel),
+            InCategory(BudgetCommitmentKind.TravelReimbursement));
 
-        long Expense(BudgetCommitmentKind kind) => -included.Where(x => x.Kind == kind).Sum(x => x.Amount);
+        long InCategory(BudgetCommitmentKind kind) => included.Where(x => x.Kind == kind).Sum(x => x.Amount);
     }
 }
