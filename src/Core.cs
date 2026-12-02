@@ -5,27 +5,32 @@ using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using UnityEngine;
 using DualRoster.Shared;
+using DualRoster.ClubManagement;
 using TeamList = Il2CppSystem.Collections.Generic.List<DataTeam>;
 using TeamSet = Il2CppSystem.Collections.Generic.HashSet<string>;
 
 namespace DualRoster;
 
-[BepInPlugin(Id, "Dual Roster", "0.4.2")]
+[BepInPlugin(Id, "Dual Roster", Version)]
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
+    public const string Version = "0.5.0";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
+    internal static BepInEx.Configuration.ConfigEntry<bool> SingleRosterMajor = null!;
 
     public override void Load()
     {
         Logger = Log;
+        SingleRosterMajor = Config.Bind("Tournament rules", "Single roster per organization at Majors", false,
+            "Block the second manual Major entry from your organization. Applies to future entries.");
         UiText.LanguageProvider = GameLocale.Code;
         using var game = File.OpenRead(Path.Combine(Paths.GameRootPath, "GameAssembly.dll"));
         using var sha = SHA256.Create();
         if (Convert.ToHexString(sha.ComputeHash(game)) != SupportedHash)
-            throw new NotSupportedException("Dual Roster 0.4.2 requires Steam build 26012398. No gameplay patches applied.");
+            throw new NotSupportedException($"Dual Roster {Version} requires Steam build 26012398. No gameplay patches applied.");
 
         var testRoot = Environment.GetEnvironmentVariable("DUALROSTER_TEST_SAVE");
         if (!string.IsNullOrEmpty(testRoot))
@@ -43,11 +48,12 @@ public sealed class Plugin : BasePlugin
         new Harmony(Id).PatchAll(typeof(Plugin).Assembly);
         AddComponent<RosterPanel>();
         AddComponent<FinanceReportPanel>();
+        AddComponent<DevelopmentPanel>();
 #if DUALROSTER_TESTING
         AddComponent<LongRunChecks>();
         AddComponent<UiPreviewChecks>();
 #endif
-        Log.LogInfo("Dual Roster 0.4.2 loaded. Main and academy registration enabled for the player's club.");
+        Log.LogInfo($"Dual Roster {Version} loaded. Main and academy registration enabled for the player's club.");
     }
 }
 
@@ -76,6 +82,16 @@ internal static class Rules
         if (t == null || t.State != TournamentState.Registration) return UiText.T("Регистрация закрыта", "Registration closed");
         if (team == null || team.IsDisbanded) return UiText.T("Нет активного состава", "No active roster");
         if (Registered(t, team)) return UiText.T("Заявка подана", "Registered");
+        if (!team.IsAcademy && IsPlayerTeam(team) && AcademyEntries.IsSupported(t)
+            && team.GetAcademyTeam() is { } academy && Registered(t, academy) && AcademyEntries.Players(t, academy) != null)
+            return UiText.T("Здесь заявлена отдельная пятёрка академии", "An independent academy lineup is registered here");
+        if (t.Tier == TournamentType.Major && Plugin.SingleRosterMajor.Value && IsPlayerTeam(team))
+        {
+            var main = GlobalValues.DataTeam;
+            var sibling = team.IsAcademy ? main : main?.GetAcademyTeam();
+            if (Registered(t, sibling))
+                return UiText.T("Правила Мажора допускают один состав клуба", "Major rules allow one roster per organization");
+        }
         var count = team.MainSquad?.Count ?? 0;
         if (count < 5) return UiText.T($"Игроков: {count}/5 — нужно ещё {5 - count}", $"Players: {count}/5 — need {5 - count} more");
         if (!TournamentEngine.CanParticipateInTournament(t, team))

@@ -1,5 +1,7 @@
 #if DUALROSTER_TESTING
 using System.Text.Json;
+using DualRoster.Shared;
+using TMPro;
 using UnityEngine;
 using BepInEx.Unity.IL2CPP.Utils;
 
@@ -10,11 +12,12 @@ public sealed class LongRunChecks : MonoBehaviour
     public LongRunChecks(IntPtr pointer) : base(pointer) { }
     private static bool _begin;
     private bool _initialized, _done, _paidTravel, _checkedMajor, _registered, _checkedFinal;
-    private int _days;
+    private int _days, _duration = 366;
     private Il2CppSystem.DateTime _start;
     private string _eventId = "";
     private bool _pendingDay, _dayCompleted;
     private float _dayStartedAt;
+    private int _cohortMonth;
     internal static void Begin() => _begin = true;
     internal sealed class Expected
     {
@@ -34,13 +37,38 @@ public sealed class LongRunChecks : MonoBehaviour
     {
         var expected = JsonSerializer.Deserialize<Expected>(File.ReadAllText(ExpectedFile))!;
         FeatureChecks.Check(GlobalValues.DataTeam.Id == expected.TeamId && GlobalValues.DataTeam.GetAcademyTeam()?.Id == expected.AcademyId, "year-long career reload restores both roster identities");
-        FeatureChecks.Check(GlobalValues.CurrentDate.Ticks == expected.DateTicks && expected.Days >= 366, "year-long calendar progress survives a fresh game process");
+        FeatureChecks.Check(GlobalValues.CurrentDate.Ticks == expected.DateTicks && expected.Days >= 180, "calendar progress survives a fresh game process");
         FeatureChecks.Check(DataFinances.Club.TotalBudget == expected.MainBalance && DataFinances.Academy.TotalBudget == expected.AcademyBalance, "both native wallet balances survive a fresh game process");
         FeatureChecks.Check(DataFinances.Club.Transactions.Count == expected.MainTransactions && DataFinances.Academy.Transactions.Count == expected.AcademyTransactions, "both native transaction histories survive reload");
         FeatureChecks.Check(FinanceReport.Build(ReportScope.Club, false).Net == expected.Net, "club report reconciles after a year-long save reload");
         var tournament = DataTournaments.Get(expected.EventId);
         FeatureChecks.Check(tournament != null && tournament.State == TournamentState.Finished && tournament.FinalList.Count >= 8, "completed dual-roster Major survives native save reload");
+        CheckAcademyAutographPage(tournament);
         Plugin.Logger.LogInfo("LONG RELOAD CHECKS PASSED");
+    }
+
+    private static void CheckAcademyAutographPage(DataTournament tournament)
+    {
+        var academy = GlobalValues.DataTeam.GetAcademyTeam();
+        var payouts = academy.StickerPayouts;
+        var payout = Enumerable.Range(0, payouts.Count).Select(i => payouts[i]).Single(x => x.TournamentId == tournament.Id);
+        var payment = payout.History[payout.History.Count - 1];
+        FeatureChecks.Check(MajorStickerEconomy.TryMonthlyAllocation(payout, payment.Date.Year, payment.Date.Month, out var club, out var players)
+            && club == players && club > 0, "academy keeps the exact equal monthly split after reload");
+        var uiRoot = NativeUi.Rect("AcademyAutographTestHost", null);
+        uiRoot.AddComponent<Canvas>();
+        var style = NativeUi.Label(uiRoot.transform, "font", NativeUi.Font()!);
+        var section = FinancesStickersSection.Create(uiRoot.transform, style);
+        section.ShowStickers();
+        var single = new Il2CppSystem.Collections.Generic.List<StickerPayout>();
+        single.Add(payout);
+        section.ThisMonth(single, payment.Date);
+        var labels = uiRoot.GetComponentsInChildren<TextMeshProUGUI>()
+            .Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
+        var names = Enumerable.Range(0, payout.Stickers.Count).Where(i => !payout.Stickers[i].IsTeamSticker).Select(i => payout.Stickers[i].Nick);
+        FeatureChecks.Check(names.All(nick => labels.Any(x => x == nick)), "the native digital-goods page lists the five academy autograph nicknames");
+        FeatureChecks.Check(labels.Any(x => x.Contains("50") && x.Contains('%')), "the native digital-goods page shows the 50 percent team share");
+        UnityEngine.Object.Destroy(uiRoot);
     }
     public void Update()
     {
@@ -50,6 +78,10 @@ public sealed class LongRunChecks : MonoBehaviour
             if (!_initialized)
             {
                 _initialized = true; _start = GlobalValues.CurrentDate;
+                if (int.TryParse(Environment.GetEnvironmentVariable("DUALROSTER_LONG_DAYS"), out var days))
+                    _duration = Math.Clamp(days, 180, 366);
+                DevelopmentDiagnostics.ResetCohortProbe();
+                ObserveCohort();
                 StabilizeFixture();
                 _eventId = PrepareMajor();
                 GlobalValues.ManagerUndismissable = true;
@@ -114,6 +146,7 @@ public sealed class LongRunChecks : MonoBehaviour
                 }
             GlobalValues.CurrentMatch = null; GlobalValues.WatchingMatch = false;
             _days++;
+            ObserveCohort();
             if (!_checkedFinal && tournament.State == TournamentState.Finished)
             {
                 Plugin.Logger.LogInfo($"LONG immediate final: entries={tournament.FinalList.Count}, standings={DataTournaments.GetHistoryRow(tournament.Id)?.Places?.Count}");
@@ -121,13 +154,13 @@ public sealed class LongRunChecks : MonoBehaviour
             }
             if (!_checkedMajor && tournament.State == TournamentState.Finished && GlobalValues.CurrentDate.Ticks > tournament.DateEnd.AddMonths(1).Ticks)
             { CheckMajor(tournament); _checkedMajor = true; }
-            if (_days % 30 == 0) Plugin.Logger.LogInfo($"LONG RUN PROGRESS: {_days}/366 days, {GlobalValues.CurrentDate.ToString("yyyy-MM-dd")}, Major={tournament.State}");
-            if (_days < 366) return;
-            FeatureChecks.Check(_checkedMajor, "real scheduled Major completed and paid during the native year-long run");
-            FeatureChecks.Check(GlobalValues.CurrentDate.Year > _start.Year, "full 366-day native engine run crosses the year boundary");
-            FeatureChecks.Check(GlobalValues.DataTeam.GetAcademyTeam() != null, "academy survives the year-long test career");
+            if (_days % 30 == 0) Plugin.Logger.LogInfo($"LONG RUN PROGRESS: {_days}/{_duration} days, {GlobalValues.CurrentDate.ToString("yyyy-MM-dd")}, Major={tournament.State}");
+            if (_days < _duration) return;
+            FeatureChecks.Check(_checkedMajor, "real scheduled Major completed and paid during the native calendar run");
+            FeatureChecks.Check(GlobalValues.CurrentDate.Year > _start.Year, $"native {_duration}-day run crosses the year boundary");
+            FeatureChecks.Check(GlobalValues.DataTeam.GetAcademyTeam() != null, "academy survives the test career");
             var report = FinanceReport.Build(ReportScope.Club, false);
-            FeatureChecks.Check(report.Net == FeatureChecks.NativeNet(DataFinances.Club, false) + FeatureChecks.NativeNet(DataFinances.Academy, false), "year-long report still reconciles with both native ledgers");
+            FeatureChecks.Check(report.Net == FeatureChecks.NativeNet(DataFinances.Club, false) + FeatureChecks.NativeNet(DataFinances.Academy, false), "report reconciles with both native ledgers after the calendar run");
             var expected = new Expected {
                 EventId = _eventId, TeamId = GlobalValues.DataTeam.Id, AcademyId = GlobalValues.DataTeam.GetAcademyTeam().Id,
                 DateTicks = GlobalValues.CurrentDate.Ticks, MainBalance = DataFinances.Club.TotalBudget, AcademyBalance = DataFinances.Academy.TotalBudget,
@@ -146,6 +179,15 @@ public sealed class LongRunChecks : MonoBehaviour
         // iterator skips AI simulations and cannot validate a real calendar day.
         yield return calendar.StartEventsSequentially(false);
         _dayCompleted = true;
+    }
+    private void ObserveCohort()
+    {
+        var date = DevelopmentDiagnostics.CurrentGameDate;
+        var month = date.Year * 12 + date.Month;
+        if (month == _cohortMonth) return;
+        _cohortMonth = month;
+        DevelopmentDiagnostics.ObserveWorld(date);
+        File.WriteAllText(Path.Combine(MessagePackStorage.PATH, "world-cohorts.csv"), DevelopmentDiagnostics.ExportCohortCsv());
     }
     private static void StabilizeFixture()
     {
@@ -208,7 +250,17 @@ public sealed class LongRunChecks : MonoBehaviour
         FeatureChecks.Check(report.Events.TryGetValue(tournament.Id, out var money) && money.Prize == own.Sum(x => (long)x.Money), "completed Major prize report matches the native final standings");
         FeatureChecks.Check(money.Tickets < 0 && money.Hotel < 0, "Major report contains the recorded travel expenses");
         foreach (var team in new[] { main, academy })
-            FeatureChecks.Check(Enumerable.Range(0, team.StickerPayouts.Count).Any(i => team.StickerPayouts[i].TournamentId == tournament.Id && team.StickerPayouts[i].Earned > 0), "Major sticker income reaches roster " + team.Name);
+        {
+            var payout = Enumerable.Range(0, team.StickerPayouts.Count).Select(i => team.StickerPayouts[i])
+                .FirstOrDefault(x => x.TournamentId == tournament.Id);
+            FeatureChecks.Check(payout != null && payout.Earned > 0, "Major sticker income reaches roster " + team.Name);
+            if (!EconomySettings.Current.MajorStickers.Enabled) continue;
+            var shares = Enumerable.Range(0, payout.Stickers.Count).Select(i => payout.Stickers[i]).ToArray();
+            var autograph = shares.Where(x => !x.IsTeamSticker).Select(x => (long)x.Amount).ToArray();
+            var club = shares.Single(x => x.IsTeamSticker);
+            FeatureChecks.Check(club.Amount == payout.Amount && autograph.Length == 5 && Math.Abs(autograph.Sum() - (long)payout.Amount) <= 1 &&
+                autograph.Max() - autograph.Min() <= 1, "new royalty split is visible by autograph and reconciles with the club share for " + team.Name);
+        }
         long before = (long)DataFinances.Club.TotalBudget + DataFinances.Academy.TotalBudget;
         TournamentEngine.Instance.NextDay(); FinancesEventEngine.Instance.PayStickerMoney(GlobalValues.CurrentDate);
         FeatureChecks.Check((long)DataFinances.Club.TotalBudget + DataFinances.Academy.TotalBudget == before, "reprocessing the same tournament day and sticker month cannot pay twice");

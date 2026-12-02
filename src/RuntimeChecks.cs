@@ -11,6 +11,12 @@ internal static class RuntimeChecks
     {
         var preview = Environment.GetEnvironmentVariable("DUALROSTER_UI_PREVIEW");
         if (!string.IsNullOrEmpty(preview)) { FeatureChecks.Preview(preview); return; }
+        var clubOperations = Environment.GetEnvironmentVariable("DUALROSTER_CLUB_OPERATIONS");
+        if (clubOperations == "write") { ClubManagement.ClubOperationsChecks.Run(); return; }
+        if (clubOperations == "reload") { ClubManagement.ClubOperationsChecks.Reload(); return; }
+        if (clubOperations == "lineups") { ClubManagement.ClubOperationsChecks.Lineups(); return; }
+        if (clubOperations == "lineups-reload") { ClubManagement.ClubOperationsChecks.LineupsReload(); return; }
+        if (clubOperations == "generation") { ClubManagement.ClubOperationsChecks.Generation(); return; }
         var longRun = Environment.GetEnvironmentVariable("DUALROSTER_LONGRUN");
         if (longRun == "run") { LongRunChecks.Begin(); return; }
         if (longRun == "resume") { LongRunChecks.Resume(); return; }

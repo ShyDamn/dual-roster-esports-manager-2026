@@ -18,6 +18,7 @@ internal static class FeatureChecks
         var style = NativeUi.Label(root.transform, "font", NativeUi.Font()!);
         var section = FinancesStickersSection.Create(root.transform, style);
         FinanceReportPanel.Show(section);
+        if (Environment.GetEnvironmentVariable("DUALROSTER_UI_FORECAST") == "1") FinanceReportPanel.PreviewForecast();
         UiPreviewChecks.Begin();
         Plugin.Logger.LogInfo("UI PREVIEW READY: " + language);
     }
@@ -44,6 +45,9 @@ internal static class FeatureChecks
     {
         var main = GlobalValues.DataTeam; var academy = main.GetAcademyTeam();
         Check(academy != null, "feature fixture has both rosters");
+        Check(Identity.IdentityAliasRuntime.TeamDisplayName(main) == "Team Spirit", "known native team identity displays its public real name");
+        foreach (var (id, nick) in new[] { ("dnok", "donk"), ("s1ho", "sh1ro"), ("maegrixx", "magixx"), ("znot1x", "zont1x") })
+            Check(Identity.IdentityAliasRuntime.PlayerNick(DataPlayers.Get(id)) == nick, $"known native player identity displays {nick}");
         FreeRosters(main, academy);
         var provider = UiText.LanguageProvider;
         var t = new DataTournament { Id = "dr-feature-" + Guid.NewGuid().ToString("N"), Name = "Feature report event", Tier = TournamentType.T4, State = TournamentState.Registration, IsLan = true, DateEnd = GlobalValues.CurrentDate.AddDays(5) };
@@ -97,7 +101,12 @@ internal static class FeatureChecks
         Check(FinanceReport.Build(ReportScope.Club, true).Net == NativeNet(m, true) + NativeNet(a, true), "month filter reconciles with native transaction dates");
         Check(report.Events.TryGetValue(t.Id, out var eventRow), "new transactions have an exact event link");
         Check(eventRow!.Prize == 1801, "both roster prizes attributed without double counting");
-        Check(eventRow.Tickets == -2L * FinancesEventEngine.Instance._businessTicketsPrice && eventRow.Hotel == -2L * FinancesEventEngine.Instance._fourHotelPrice, "both roster travel costs attributed to the event");
+        var engine = FinancesEventEngine.Instance;
+        var expectedFlights = (long)TravelEconomy.AdjustNativeExpense(t, main, FinanceType.TICKETS, -engine._businessTicketsPrice)
+            + TravelEconomy.AdjustNativeExpense(t, academy, FinanceType.TICKETS, -engine._businessTicketsPrice);
+        var expectedHotel = (long)TravelEconomy.AdjustNativeExpense(t, main, FinanceType.HOTEL, -engine._fourHotelPrice)
+            + TravelEconomy.AdjustNativeExpense(t, academy, FinanceType.HOTEL, -engine._fourHotelPrice);
+        Check(eventRow.Tickets == expectedFlights && eventRow.Hotel == expectedHotel, "both roster travel costs attributed to the event");
         FinanceJournal.ForgetCache();
         Check(FinanceReport.Build(ReportScope.Club, false).Events[t.Id].Net == eventRow.Net, "event attribution survives journal reload");
         var mb = m.TotalBudget; var ab = a.TotalBudget;
@@ -111,10 +120,16 @@ internal static class FeatureChecks
         section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
         var visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
         Check(visible.Contains("Турнирные финансы") && visible.Any(x => x.Contains(t.Name)), "finance report opens with real event rows");
+        FinanceReportPanel.PreviewForecast();
+        visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
+        Check(visible.Contains("Прогноз на 90 дней") && visible.Any(x => x.StartsWith("+90 дней")), "Russian forecast displays the 90-day checkpoint");
         UiText.LanguageProvider = () => "en";
         section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
         visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
         Check(visible.Contains("Tournament finances") && visible.Contains("Club"), "finance report renders English controls");
+        FinanceReportPanel.PreviewForecast();
+        visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
+        Check(visible.Contains("90-day forecast") && visible.Any(x => x.StartsWith("+90 days")), "English forecast displays the 90-day checkpoint");
         UnityEngine.Object.Destroy(root);
         UiText.LanguageProvider = provider;
         activeList.Remove(t);

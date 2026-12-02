@@ -1,4 +1,5 @@
 using DualRoster.Shared;
+using DualRoster.ClubManagement;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -16,6 +17,7 @@ public sealed class FinanceReportPanel : MonoBehaviour
     private TMP_FontAsset _font = null!;
     private ReportScope _scope;
     private bool _monthOnly, _language;
+    private bool _forecast;
     private bool _localeInitialized;
     private float _next;
     private string _stamp = "";
@@ -37,8 +39,17 @@ public sealed class FinanceReportPanel : MonoBehaviour
         _instance._section = section;
         _instance._scope = ReportScope.Club;
         _instance._monthOnly = false;
+        _instance._forecast = false;
         _instance.Open();
     }
+#if DUALROSTER_TESTING
+    internal static void PreviewForecast()
+    {
+        if (_instance == null) return;
+        _instance._forecast = true;
+        _instance.Render();
+    }
+#endif
     private void Open()
     {
         if (_root == null) _root = NativeUi.Overlay(transform, "DualRosterFinanceReport", out _font);
@@ -87,6 +98,19 @@ public sealed class FinanceReportPanel : MonoBehaviour
             var captured = scope;
             var title = scope switch { ReportScope.Club => UiText.Club, ReportScope.Main => UiText.Main, _ => UiText.Academy };
             NativeUi.Button(tabs.transform, title, _font, () => { _scope = captured; Render(); }, _scope == scope);
+        }
+        var reports = NativeUi.Row(_body.transform, "ClubTools");
+        NativeUi.Button(reports.transform, UiText.T("История турниров", "Tournament history"), _font,
+            () => { _forecast = false; Render(); }, !_forecast);
+        NativeUi.Button(reports.transform, UiText.T("Прогноз на 90 дней", "90-day forecast"), _font,
+            () => { _forecast = true; Render(); }, _forecast);
+        NativeUi.Button(reports.transform, UiText.T("Академия и составы", "Academy and rosters"), _font,
+            () => ClubOperationsPanel.Show(transform));
+        NativeUi.Button(reports.transform, UiText.T("Отчёт скаута", "Scout report"), _font, DevelopmentPanel.Show);
+        if (_forecast)
+        {
+            ClubBudgetForecast.Render(_body.transform, _font, _scope);
+            return;
         }
         var periods = NativeUi.Row(_body.transform, "Period");
         NativeUi.Button(periods.transform, UiText.T("Вся история операций", "All recorded history"), _font, () => { _monthOnly = false; Render(); }, !_monthOnly);

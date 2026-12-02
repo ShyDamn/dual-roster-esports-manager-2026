@@ -1,61 +1,37 @@
-﻿Dual Roster 0.4.2 beta — validation, 2026-10-28
-Windows x64; Steam build 26012398; Unity 6000.5.10f1.
-GameAssembly SHA256: F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
+Dual Roster 0.5.0 beta — validation, 2026-12-02
+Windows x64, Esports Manager 2026 Steam build 26012398
+GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
 
-Русский
-Проверки выполнялись в отдельной копии игры с перенаправлением Save.
-Реальная карьера пользователя для тестов не менялась и не распространяется.
+Нативные проверки на отдельных копиях карьеры
+- 180 дней штатного календаря с 15.08.2027 по 11.02.2028. Основа и
+  академия зарегистрировались и сыграли один Мажор. Поездки, призовые
+  и стикерные поступления сошлись с раздельными бюджетами. Повторный
+  вызов расчёта за тот же месяц не начислил дополнительные деньги.
+- Новый запуск восстановил оба кошелька, турнир и его статистику.
+  На штатной странице цифровых товаров показаны пять автографов
+  академии и доля организации 50%.
+- Две заявки академии пережили новый запуск. Пересечение игроков
+  отклоняется, результаты игры содержат заявленную пятёрку, а отмена
+  одной заявки сохраняет другую.
+- Тренер и база академии сохранились после перезапуска. Аренда списана
+  один раз, медиадень оплачивается академией, действует пауза между
+  мероприятиями. Прогноз сверяется с родными кошельками и контрактами.
+- Штатная генерация на отдельно выставленной дате 01.07.2039 создала
+  шесть уникальных молодых игроков из очереди замен. При дефиците
+  молодёжи поправка сработала на одну партию, а при пустой очереди
+  не сработала. Полные сезоны до 2039 года не симулировались.
+- Сценарии отказа, регистрации, учёта поездок и призовых, отчёта на
+  русском и английском, закрытия академии и повреждённого журнала
+  проверены через штатные интерфейсы игры.
 
-227 автоматических проверки:
-- 62 регистрации, приглашения и отказы в настоящей IL2CPP-игре;
-- 35 финансов, поездок, призовых, наклеек и цифровых товаров;
-- 28 нового отчёта, точных причин отказа, переводов игрока и закрытия академии;
-- 14 полного штатного Мажора и 366 игровых дней через смену года;
-- 6 повторной загрузки этого сохранения в новом процессе игры;
-- 12 защиты открытия карьеры: ожидание, возврат и подтверждение без мода с копией;
-- 36 независимых проверок пакета, состояний Workshop, защиты и локализации;
-- 24 обновлятора в Windows PowerShell 5.1, включая откат после реальной перезаписи;
-- 8 установки и восстановления файлов полного релизного пакета;
-- 2 запуска обновлятора при недоступных унаследованных модулях PowerShell, x64 и x86.
-
-Годовая копия: 15 августа 2027 — 15 августа 2028. Контракты только тестовых
-игроков продлены, бюджеты и стартовый ERS подготовлены для прогона без человека.
-Использован настоящий запланированный Legacy Global Major: оба состава заявлены,
-сыграли штатные матчи и имеют записи итоговой истории. Проверены штатные призовые,
-расходы, наклейки обоих составов, защита от повторной оплаты, сохранение бюджетов,
-операций и отчёта после перезапуска. Тест не гарантирует обоим составам призовое место.
-
-Проверены оба порядка регистрации из обоих писем, отказ без заявки и при уже
-заявленном составе, сохранение отказа, закрытый турнир и старые кнопки. Если оба
-состава не подходят, письмо остаётся доступным для отказа. Проверены месячные суммы
-нового отчёта, разделение бюджетов, отсутствие начислений при просмотре, повреждение
-и перезагрузка журнала привязок. После настоящего перевода игрока старые автографы
-сохранены; штатное закрытие академии завершилось в копии, отчёт остался работоспособным.
-
-Обновлятор: проверка сборки и хешей до записи, повтор без изменений, неверная сборка,
-повреждённый пакет, запрет выхода путей и чужих файлов, частичная ошибка, восстановление
-перезаписанного файла, прерванное обновление и сохранение внешних изменений.
-
-English
-The 227 assertions above ran against isolated game/save copies. Production DLLs
-exclude integration harnesses; the test loader requires a marked separate Save root.
-The 366-day run uses the native calendar and real scheduled Major, native player/AI
-match-result paths and financial operations. Controlled fixture contracts/budgets/ERS
-enable unattended execution; these preparations are not gameplay features. A fresh
-process reloaded the resulting career and reconciled both budgets, ledgers and report.
-The test does not guarantee a prize-winning placement for both rosters.
-
-Coverage includes both email entry orders, persistent refusal, unavailable-roster
-refusal, real native transfers/academy closure, independent travel/prizes/stickers,
-read-only report reconciliation and corrupt attribution handling. Windows PowerShell
-5.1 update checks cover checksums, fixed paths, actual overwrite rollback, interrupted
-recovery and preservation of external edits. A clean full-package install and repair
-were verified separately. The Steam SDK subscription/install-folder probe succeeded. The 0.4.2 launcher also
-passed both host-architecture checks with an unavailable inherited PSModulePath. Native-rendered report
-frames were inspected in Russian and English at 1280x800 and 1920x1080.
-
-Limitations / Ограничения
-One year and one controlled real Major are regression evidence, not proof for every
-career, future game build, multi-season scenario or other mod combination. Missing
-native financial history is not reconstructed. Unknown game builds require a new
-tested compatibility package; the prelauncher does not generate game bindings.
+Code-level checks
+- The package, career guard, localization, aliases, royalty math, travel,
+  budget projection and development test suites run independently.
+- A native 180-day scenario reached and finished a real scheduled Major
+  with both user rosters. Native monthly and lifetime sticker numbers
+  reconcile and survive a fresh process. The academy digital-goods panel
+  shows five autograph rows and the organization share.
+- A separate 2039-date generator check uses the native replacement queue.
+  It verifies ID uniqueness, age, one-batch correction and reset. A
+  continuous career through 2039 remains outside the verification.
+- Test builds and all native write checks use separate save copies.

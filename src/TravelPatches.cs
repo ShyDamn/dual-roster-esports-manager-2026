@@ -68,7 +68,12 @@ internal static class Travel
 [HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.CheckEvents))]
 internal static class TravelEventContextPatch
 {
-    static void Prefix() { Travel.CheckingEvents = true; Travel.CurrentTournament = null; }
+    static void Prefix()
+    {
+        EconomyActivation.InitializeForCurrentCareer(GlobalValues.CurrentDate);
+        Travel.CheckingEvents = true;
+        Travel.CurrentTournament = null;
+    }
     static void Finalizer() { Travel.CheckingEvents = false; Travel.CurrentTournament = null; }
 }
 
@@ -113,10 +118,11 @@ internal static class UnmanagedHotelPatch
 [HarmonyPatch(typeof(FinancesEventEngine), nameof(FinancesEventEngine.FinanceOperation))]
 internal static class TravelLedgerPatch
 {
-    static void Prefix(FinanceType __1, ref string __2, ref BudgetLedger __3)
+    static void Prefix(FinanceType __1, ref int __0, ref string __2, ref BudgetLedger __3)
     {
         var team = Travel.PayingTeam;
         if (team == null || (__1 != FinanceType.TICKETS && __1 != FinanceType.HOTEL)) return;
+        __0 = TravelEconomy.AdjustNativeExpense(Travel.EventFor(team), team, __1, __0);
         __3 = DataFinances.LedgerOfUserSquad(team);
         __2 = $"{__2} · {team.Name}";
         Plugin.Logger.LogInfo($"Travel expense: {__1}, roster={team.Name}");

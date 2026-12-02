@@ -1,0 +1,83 @@
+using DualRoster.Shared;
+using TMPro;
+using UnityEngine;
+
+namespace DualRoster.ClubManagement;
+
+internal static class ClubBudgetForecast
+{
+    internal static void Render(Transform parent, TMP_FontAsset font, ReportScope scope)
+    {
+        var today = new DateTime(GlobalValues.CurrentDate.Ticks).Date;
+        var (total, wallets) = Build(scope, today);
+        NativeUi.Label(parent, UiText.T("Остаток сегодня  ", "Cash today  ") + UiText.Money(total.Opening), font, 27, 52);
+        var columns = NativeUi.Row(parent, "ForecastColumns");
+        foreach (var title in new[] { UiText.T("Горизонт", "Horizon"), UiText.T("Зарплаты", "Payroll"),
+                     UiText.T("Поездки", "Travel"), UiText.T("Остаток", "Closing cash") })
+            NativeUi.Label(columns.transform, title, font, 20);
+        foreach (var days in new[] { 30, 60, 90 })
+        {
+            var point = total.At(days);
+            var row = NativeUi.Row(parent, "ForecastCheckpoint", 58);
+            NativeUi.Label(row.transform, UiText.T($"+{days} дней · {point.Date:dd.MM.yyyy}", $"+{days} days · {point.Date:yyyy-MM-dd}"), font, 21);
+            foreach (var amount in new[] { point.Payroll, point.Travel, point.Closing })
+                NativeUi.Label(row.transform, UiText.Money(amount), font, 21);
+        }
+        foreach (var wallet in wallets)
+        {
+            var when = wallet.Projection.FirstDeficit;
+            if (when != null)
+                NativeUi.Label(parent, UiText.T($"{wallet.Name} · дефицит c {when:dd.MM.yyyy}", $"{wallet.Name} · deficit from {when:yyyy-MM-dd}"), font, 19, 36);
+        }
+        NativeUi.Label(parent, UiText.T(
+            "Расчёт по действующим контрактам и заявленным LAN. Суммы за поездки оценочные. Будущие наклейки, призовые, трансферы, аренда базы и спонсорские поступления вне расчёта.",
+            "Uses active contracts and registered LANs. Travel amounts are estimates. Excludes future stickers, prizes, transfers, facility renewals and sponsor income."), font, 18, 76);
+    }
+
+    internal static (BudgetProjection Total, (string Name, BudgetProjection Projection)[] Wallets) Build(ReportScope scope, DateTime today)
+    {
+        var main = GlobalValues.DataTeam;
+        var wallets = new List<(string, BudgetProjection)>();
+        var clubCommitments = new List<BudgetCommitment>();
+        long balance = 0;
+        if (scope != ReportScope.Academy) AddWallet(UiText.Main, main, DataFinances.Club);
+        if (scope != ReportScope.Main) AddWallet(UiText.Academy, main?.GetAcademyTeam(), DataFinances.Academy);
+        return (new BudgetProjection(today, balance, clubCommitments), wallets.ToArray());
+
+        void AddWallet(string name, DataTeam? team, BudgetLedger? ledger)
+        {
+            if (team == null || ledger == null) return;
+            var commitments = Commitments(team, today).ToArray();
+            clubCommitments.AddRange(commitments);
+            balance += ledger.TotalBudget;
+            wallets.Add((name, new BudgetProjection(today, ledger.TotalBudget, commitments)));
+        }
+    }
+
+    private static IEnumerable<BudgetCommitment> Commitments(DataTeam team, DateTime today)
+    {
+        var through = today.AddDays(90);
+        var nativeEnd = new Il2CppSystem.DateTime(through.Ticks);
+        var roster = team.IsAcademy ? team.GetAllMembers() : UserEventEngine.GetFirstTeamPayroll(team);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var member in roster)
+        {
+            var contract = member?.Contract;
+            if (member == null || !seen.Add(member.Id) || contract?.IsContract != true) continue;
+            var payment = new PayrollContract(new DateTime(contract.StartDate.Ticks), new DateTime(contract.EndDate.Ticks), contract.Salary);
+            foreach (var due in payment.Paydays(today, through, 1)) yield return due;
+        }
+        var tournaments = DataTournaments.GetByDateRange(
+            new Il2CppSystem.DateTime(today.AddDays(-60).Ticks), nativeEnd.AddDays(1), null);
+        foreach (var tournament in tournaments)
+        {
+            if (tournament == null || !tournament.IsLan || tournament.State == TournamentState.Finished || !Rules.Registered(tournament, team)) continue;
+            var date = new DateTime(tournament.DateStart.Ticks).Date;
+            if (date > through) continue;
+            var due = date > today ? date : today.AddDays(1);
+            var (flights, hotel) = TravelEconomy.EstimateNativeTravelCosts(tournament, team);
+            if (flights + hotel > 0) yield return new BudgetCommitment(due, -(flights + hotel), BudgetCommitmentKind.Travel);
+        }
+    }
+
+}
