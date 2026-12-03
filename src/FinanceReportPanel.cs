@@ -19,7 +19,7 @@ public sealed class FinanceReportPanel : MonoBehaviour
     private TMP_FontAsset _font = null!;
     private ReportScope _scope;
     private bool _monthOnly, _language;
-    private bool _forecast;
+    private bool _forecast, _fromClub;
     private bool _localeInitialized;
     private float _next;
     private string _stamp = "";
@@ -39,9 +39,20 @@ public sealed class FinanceReportPanel : MonoBehaviour
     {
         if (_instance == null) return;
         _instance._section = section;
+        _instance._fromClub = false;
         _instance._scope = ReportScope.Club;
         _instance._monthOnly = false;
         _instance._forecast = false;
+        _instance.Open();
+    }
+    internal static void ShowFromClub(bool forecast)
+    {
+        if (_instance == null) return;
+        _instance._section = null;
+        _instance._fromClub = true;
+        _instance._scope = ReportScope.Club;
+        _instance._monthOnly = false;
+        _instance._forecast = forecast;
         _instance.Open();
     }
 #if DUALROSTER_TESTING
@@ -57,7 +68,7 @@ public sealed class FinanceReportPanel : MonoBehaviour
         if (_root == null) _root = NativeUi.Overlay(transform, "DualRosterFinanceReport", out _font);
         _root.SetActive(true); Render();
     }
-    private void Close() { _root?.SetActive(false); _section = null; }
+    private void Close() { _root?.SetActive(false); _section = null; _fromClub = false; }
     public void Update()
     {
         if (Time.unscaledTime < _next) return;
@@ -80,7 +91,7 @@ public sealed class FinanceReportPanel : MonoBehaviour
             if (view != null && view.gameObject.activeInHierarchy) view.Refresh();
         }
         if (_root == null || !_root.activeSelf) return;
-        if (_section?._strip == null || !_section._strip.activeInHierarchy) { Close(); return; }
+        if (GlobalValues.DataTeam == null || (!_fromClub && (_section?._strip == null || !_section._strip.activeInHierarchy))) { Close(); return; }
         var stamp = $"{language}|{GlobalValues.CurrentDate.Ticks}|{DataFinances.Club?.Transactions?.Count}|{DataFinances.Academy?.Transactions?.Count}";
         if (_stamp != stamp) { _stamp = stamp; Render(); }
     }

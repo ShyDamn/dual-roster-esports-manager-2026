@@ -16,7 +16,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.7.0";
+    public const string Version = "0.7.1";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -27,6 +27,7 @@ public sealed class Plugin : BasePlugin
         Logger = Log;
         SingleRosterMajor = Config.Bind("Tournament rules", "Single roster per organization at Majors", false,
             "Block the second manual Major entry from your organization. Applies to future entries.");
+        IdentityMedia.WorkshopImageRecovery.Initialize(Config);
         UiText.LanguageProvider = GameLocale.Code;
         using var game = File.OpenRead(Path.Combine(Paths.GameRootPath, "GameAssembly.dll"));
         using var sha = SHA256.Create();
@@ -47,6 +48,7 @@ public sealed class Plugin : BasePlugin
         }
 
         new Harmony(Id).PatchAll(typeof(Plugin).Assembly);
+        IdentityMedia.WorkshopImageRecovery.Refresh();
         AddComponent<RosterPanel>();
         AddComponent<FinanceReportPanel>();
         AddComponent<DevelopmentPanel>();

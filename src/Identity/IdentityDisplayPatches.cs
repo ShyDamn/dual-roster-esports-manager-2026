@@ -14,6 +14,18 @@ internal static class IdentityDisplay
         if (!string.Equals(current, replacement, StringComparison.Ordinal)) label.text = replacement;
     }
 
+    internal static void PlayerCaption(DataPlayer? player, TMP_Text? label)
+    {
+        if (player == null || label == null) return;
+        var current = label.text;
+        var nick = IdentityAliasRuntime.PlayerNick(player);
+        var replacement = IdentityCaptionAlias.ReplaceNick(current, player.Nick, nick);
+        if (replacement == current)
+            replacement = IdentityCaptionAlias.ReplaceFullCaption(current, player.Name, player.Nick, player.Surname,
+                IdentityAliasRuntime.PlayerFullName(player), nick);
+        if (!string.Equals(current, replacement, StringComparison.Ordinal)) label.text = replacement;
+    }
+
     internal static void PlayerStats(DataPlayer? player, TMP_Text? nick, TMP_Text? fullName)
     {
         PlayerNick(player, nick);
@@ -23,13 +35,29 @@ internal static class IdentityDisplay
         if (!string.Equals(current, replacement, StringComparison.Ordinal)) fullName.text = replacement;
     }
 
+    internal static void PlayerTeam(DataPlayer? player, TMP_Text? label)
+    {
+        if (label == null) return;
+        var current = label.text;
+        var replacement = PlayerTeamNameText(player, current);
+        if (!string.Equals(current, replacement, StringComparison.Ordinal)) label.text = replacement;
+    }
+
+    internal static string PlayerTeamNameText(DataPlayer? player, string? fallback = null) =>
+        player == null || string.IsNullOrEmpty(player.TeamId)
+            ? fallback ?? string.Empty
+            : TeamNameText(DataTeams.Get(player.TeamId), fallback);
+
     internal static void TeamName(DataTeam? team, TMP_Text? label)
     {
         if (team == null || label == null) return;
         var current = label.text;
-        var replacement = IdentityAliasRuntime.TeamDisplayName(team, current);
+        var replacement = TeamNameText(team, current);
         if (!string.Equals(current, replacement, StringComparison.Ordinal)) label.text = replacement;
     }
+
+    internal static string TeamNameText(DataTeam? team, string? fallback = null) =>
+        IdentityAliasRuntime.TeamDisplayName(team, fallback);
 }
 
 [HarmonyPatch(typeof(ChooseOrganizationVC), nameof(ChooseOrganizationVC.Initialize))]
@@ -46,20 +74,68 @@ internal static class OrganizationChoiceSyncIdentityPatch
         IdentityDisplay.TeamName(__0, __instance._organizationName);
 }
 
+[HarmonyPatch(typeof(DataOrgView), nameof(DataOrgView.Setup))]
+internal static class OrganizationListItemIdentityPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(DataOrgView __instance, DataTeam __0) =>
+        IdentityDisplay.TeamName(__0, __instance._name);
+}
+
+[HarmonyPatch(typeof(TopMenuLogoAndName), nameof(TopMenuLogoAndName.Init))]
+internal static class GlobalTeamLabelIdentityPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(TopMenuLogoAndName __instance)
+    {
+        IdentityDisplay.TeamName(GlobalValues.DataTeam, __instance._team);
+        DualRoster.ClubManagement.CareerClubMenu.Bind(__instance);
+    }
+}
+
+[HarmonyPatch(typeof(SquadWindow), nameof(SquadWindow.Renew))]
+internal static class SquadWindowTeamNameIdentityPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(SquadWindow __instance)
+    {
+        IdentityDisplay.TeamName(__instance._team, __instance._teamName);
+        IdentityDisplay.TeamName(__instance._team?.GetAcademyTeam(), __instance._academyName);
+    }
+}
+
 [HarmonyPatch(typeof(PlayerOverview), nameof(PlayerOverview.Init))]
 internal static class PlayerOverviewIdentityPatch
 {
     [HarmonyPostfix]
-    private static void Postfix(PlayerOverview __instance) =>
+    private static void Postfix(PlayerOverview __instance)
+    {
         IdentityDisplay.PlayerNick(__instance._player, __instance._nameTxt);
+        IdentityDisplay.PlayerTeam(__instance._player, __instance._team);
+    }
 }
 
 [HarmonyPatch(typeof(PlayerOverview), nameof(PlayerOverview.Renew))]
 internal static class PlayerOverviewRenewIdentityPatch
 {
     [HarmonyPostfix]
-    private static void Postfix(PlayerOverview __instance) =>
+    private static void Postfix(PlayerOverview __instance)
+    {
         IdentityDisplay.PlayerNick(__instance._player, __instance._nameTxt);
+        IdentityDisplay.PlayerTeam(__instance._player, __instance._team);
+    }
+}
+
+[HarmonyPatch(typeof(MainWindows), nameof(MainWindows.ClickPlayer), new[] { typeof(string) })]
+internal static class PlayerProfileCaptionIdentityPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(MainWindows __instance, string __0)
+    {
+        var player = DataPlayers.Get(__0);
+        IdentityDisplay.PlayerCaption(player, __instance._nameWindow);
+        IdentityDisplay.PlayerCaption(player, __instance._twoNameWindow);
+    }
 }
 
 [HarmonyPatch(typeof(SquadPlayerRow), nameof(SquadPlayerRow.Init))]

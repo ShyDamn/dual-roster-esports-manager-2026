@@ -4,7 +4,7 @@
 
 ## Русский
 
-**0.7.0 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
+**0.7.1 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
 
 ### Возможности
 
@@ -18,7 +18,9 @@
 
 ### Сезон клуба
 
-Откройте «Финансы → Турниры клуба → Сезон клуба». Ротация, буткемп, турнирный путь, Bounty и спонсорские кампании включаются из этого меню.
+В карьере выберите **Dual Roster** в левом меню рядом с «Финансы». Там доступны сезон клуба, управление академией, отчёт скаута и прогноз. Прежний вход через «Финансы → Турниры клуба → Сезон клуба» тоже открывает эти функции.
+
+Если Steam уже скачал пакет Real images, внизу меню появляется переключатель «Фото из Real images офлайн». Он добавляет скачанные портреты и эмблемы как запасной источник, после пользовательской папки и штатных источников Workshop. После переключения заново откройте карточку игрока. Составы на старте карьеры и форма в 3D задаются отдельной базой и комплектами формы. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 
 - **Путь в Pro League.** Запустите путь для основы или академии и выиграйте открытый кубок, а затем региональный финал. Сохраняйте минимум трёх игроков исходной пятёрки. Заработанное место применяется до жеребьёвки и при наличии свободного слота в следующем событии. [Формат ESL Challenger League](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
 - **Bounty.** Основной состав получает первый выбор соперника как участник нижней корзины в отдельном кубке на восемь команд. Кубок использует штатные матчи игры. Часть выигрыша закрепляется за командой, остаток переходит в следующий раунд. Доступен один кубок за игровой год. [Регламент BLAST 2026](https://assets.blast.tv/rulebook/BLAST_Premier_Handbook_2026.pdf#page=59)
@@ -48,7 +50,7 @@
 1. Подпишитесь в Workshop и дождитесь загрузки. Закройте игру.
 2. Запустите `Install.cmd` из `SteamLibrary/steamapps/workshop/content/2749950/3819071177`. При отказе Windows в записи запустите его от имени администратора.
 3. В папке игры откройте `DualRoster/Steam-LaunchOptions.txt`. Скопируйте строку в Steam → свойства игры → параметры запуска. Это однократная настройка обновлятора. Если у вас уже есть собственный сторонний запускатель, сначала согласуйте их совместную настройку.
-4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.0 включён`.
+4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.1 включён`.
 
 **При переходе с 0.3.x установщик и настройка параметров запуска нужны один раз.** Обычная подписка сама по себе не устанавливает загрузчик с кодом.
 
@@ -84,7 +86,7 @@ DLL появляются в `build/`; сборка не устанавливае
 
 ## English
 
-**0.7.0 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
+**0.7.1 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
 
 - Independent tournament registration and withdrawal, exact rank/player requirements, the conflicting event's name, and a warning when an eligible sibling roster has not entered.
 - Three invitation actions: register main, register academy, decline. Decline remains available when neither roster is eligible, closes both invitations and survives reload. Existing entries are preserved.
@@ -95,7 +97,9 @@ DLL появляются в `build/`; сборка не устанавливае
 
 ### Club season
 
-Open **Finance → Club events → Club season** for map rotation, bootcamps, open-cup qualification, Bounty and sponsor campaigns.
+Choose **Dual Roster** next to Finance in the career sidebar for the club season, academy management, scouting and the forecast. You can still open the hub through **Finance → Club events → Club season**.
+
+If Steam has already downloaded Real images, the hub offers a **Real images offline** switch. It adds the local pack as a fallback behind local custom and native Workshop sources. Reopen a player profile after changing it. A separate database and kit packs supply starting rosters and 3D jerseys. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 
 - **Open cups to Pro League.** Start a pathway for the main roster or academy. Win the open cup and regional final while retaining three of the original five. The earned entry is applied while registration is still open and a slot is available. [ESL Challenger League format](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
 - **Bounty.** The main roster enters a standalone eight-team cup as the first picker in the lower pot. The cup uses the game's native match engine. Winners bank a share of the reward and carry the other share into the next round. One cup is available per in-game year. [BLAST 2026 Handbook](https://assets.blast.tv/rulebook/BLAST_Premier_Handbook_2026.pdf#page=59)

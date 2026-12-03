@@ -47,6 +47,7 @@ public sealed class RosterPanel : MonoBehaviour
 
     public void Update()
     {
+        ClubManagement.CareerClubMenu.Ensure();
 #if DUALROSTER_TESTING
         if (Plugin.TestMode && !_testLoading)
         {
@@ -59,7 +60,8 @@ public sealed class RosterPanel : MonoBehaviour
             if (menu != null && menu.IsBootstrapped && !ImportQueue.IsReimporting && !WorldHandover.InProgress)
             {
                 _testLoading = true;
-                menu.LoadSave("86719");
+                var isolatedSlot = Environment.GetEnvironmentVariable("DUALROSTER_TEST_SLOT");
+                menu.LoadSave(int.TryParse(isolatedSlot, out var slot) && slot > 0 ? isolatedSlot : "86719");
             }
         }
 #endif

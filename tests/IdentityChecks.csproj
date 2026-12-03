@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/Identity/IdentityAliasMap.cs" Link="IdentityAliasMap.cs" />
+    <Compile Include="../src/Identity/IdentityCaptionAlias.cs" Link="IdentityCaptionAlias.cs" />
     <Compile Include="IdentityChecks/Program.cs" />
     <EmbeddedResource Include="../src/Identity/BundledAliases.json" LogicalName="DualRoster.Identity.BundledAliases.json" />
   </ItemGroup>

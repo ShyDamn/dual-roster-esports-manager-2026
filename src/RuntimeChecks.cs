@@ -9,6 +9,16 @@ internal static class RuntimeChecks
 {
     internal static void Run()
     {
+        if (Environment.GetEnvironmentVariable("DUALROSTER_MEDIA_CHECKS") == "1")
+        {
+            IdentityMedia.IdentityMediaChecks.Run();
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_CLUB_MENU_CHECKS") == "1")
+        {
+            ClubManagement.ClubMenuChecks.Run();
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DUALROSTER_BOUNTY_CHECKS") == "1")
         {
             Bounty.BountyRuntimeChecks.Run();

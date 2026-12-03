@@ -68,6 +68,20 @@ Check(merged.GetTeamDisplayName("Siprit", "Team Siprit", "Siprit") == "My Spirit
 Check(merged.GetPlayerNick("dnok", "dnok", "Changed", "Record", new DateOnly(2000, 1, 1)) == "Danila's Alias", "user player config overrides bundled aliases and their native guard");
 Check(merged.GetPlayerNick("s1ho", "s1ho", "Dmitror", "Sokloow", new DateOnly(2001, 7, 15)) == "sh1ro", "unmodified bundled aliases survive config overlay");
 
+Check(IdentityCaptionAlias.ReplaceNick("dnok", "dnok", "donk") == "donk", "profile title with only the raw nickname restores exactly");
+Check(IdentityCaptionAlias.ReplaceNick("Профиль игрока | dnok", "dnok", "donk") == "Профиль игрока | donk", "profile title changes only the nickname after a recognized separator");
+Check(IdentityCaptionAlias.ReplaceNick("Player profile · dnok  ", "dnok", "donk") == "Player profile · donk  ", "profile caption keeps its prefix and whitespace");
+Check(IdentityCaptionAlias.ReplaceNick("Профиль игрока: dnok", "dnok", "donk") == "Профиль игрока: donk", "colon-delimited profile title restores nickname");
+Check(IdentityCaptionAlias.ReplaceNick("Team dnok supporters", "dnok", "donk") == "Team dnok supporters", "nickname text inside a longer title is not rewritten");
+Check(IdentityCaptionAlias.ReplaceNick("Профиль игрока | dnok", "other", "donk") == "Профиль игрока | dnok", "caption remains when native nickname does not match");
+Check(IdentityCaptionAlias.ReplaceNick("Профиль игрока | dnok", "dnok", "") == "Профиль игрока | dnok", "caption remains when alias is blank");
+Check(IdentityCaptionAlias.HasNickSuffix("Профиль игрока | donk", "donk"), "profile title can be checked by its exact aliased suffix");
+Check(!IdentityCaptionAlias.HasNickSuffix("Team donk supporters", "donk"), "profile check does not match an embedded nickname");
+Check(IdentityCaptionAlias.ReplaceFullCaption("Darnii \"dnok\" Krsykowets", "Darnii", "dnok", "Krsykowets", "Danil Kryshkovets", "donk") ==
+    "Danil Kryshkovets (donk)", "profile details restore the full name and nickname when the stock row matches");
+Check(IdentityCaptionAlias.ReplaceFullCaption("Previous player", "Darnii", "dnok", "Krsykowets", "Danil Kryshkovets", "donk") ==
+    "Previous player", "profile details preserve unrelated captions");
+
 Reject("{}", "schema and collections are required");
 Reject("""{"schema":2,"teams":[],"players":[]}""", "unsupported schema rejected");
 Reject("""{"schema":1,"teams":[{"id":"x","name":"A"},{"id":"x","name":"B"}],"players":[]}""", "duplicate team IDs rejected");

@@ -1,0 +1,87 @@
+#if DUALROSTER_TESTING
+using System.Buffers.Binary;
+using UnityEngine;
+
+namespace DualRoster.IdentityMedia;
+
+/// <summary>Runs real sprite lookups in an isolated career, with no copying into the live image folders.</summary>
+internal static class IdentityMediaChecks
+{
+    internal static void Run()
+    {
+        FeatureChecks.Check(Plugin.TestMode, "media lookup check uses an isolated game session");
+        var player = DataPlayers.Get("dnok");
+        var team = DataTeams.Get("Siprit");
+        FeatureChecks.Check(player != null && team != null, "the native Team Spirit and donk IDs are still present");
+
+        var requestedRoot = Environment.GetEnvironmentVariable("DUALROSTER_MEDIA_ROOT");
+        if (string.IsNullOrWhiteSpace(requestedRoot)) throw new InvalidOperationException("The isolated media check requires a test image cache.");
+        var sampleMediaRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(requestedRoot));
+        FeatureChecks.Check(WorkshopImageRecovery.CacheAvailable, "the sample is the installed Workshop image pack");
+        CheckRootOrder(sampleMediaRoot);
+
+        var initiallyEnabled = WorkshopImageRecovery.Enabled;
+        try
+        {
+            WorkshopImageRecovery.SetEnabled(false);
+            var kitCount = WorkshopRegistry.Kits.Cast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<WorkshopItemInfo>>().Count;
+            var naturalPortrait = TryPortrait(player!, out _);
+            var naturalCrest = TryCrest(team!, out _);
+            Plugin.Logger.LogInfo($"MEDIA ROOTS: nativeImages={WorkshopImageRecovery.RootCount(WorkshopRegistry.GetImageRoots())}; nativeKitSets={kitCount}; nativePortrait={naturalPortrait}; nativeCrest={naturalCrest}");
+
+            WorkshopImageRecovery.SetEnabled(true);
+            FeatureChecks.Check(WorkshopImageRecovery.Enabled, "the player can turn on offline Workshop portraits");
+            FeatureChecks.Check(TryPortrait(player!, out var realPortrait) && realPortrait.texture.width > 25 && realPortrait.texture.height > 25,
+                "the native image loader resolves the real donk portrait by the stable player ID");
+            FeatureChecks.Check(TryCrest(team!, out var realCrest) && realCrest.texture.width > 25 && realCrest.texture.height > 25,
+                "the native image loader resolves the real Team Spirit crest by the stock team name");
+            if (!naturalPortrait)
+                FeatureChecks.Check(SpriteSize(realPortrait) == PngSize(Path.Combine(sampleMediaRoot, "Players", player!.Id + ".png")),
+                    "the native portrait texture matches the dimensions in the installed original PNG");
+            Plugin.Logger.LogInfo($"MEDIA SPRITES: donk={realPortrait.texture.width}x{realPortrait.texture.height}; Spirit={realCrest.texture.width}x{realCrest.texture.height}");
+
+            WorkshopImageRecovery.SetEnabled(false);
+            FeatureChecks.Check(!WorkshopImageRecovery.Enabled && TryPortrait(player!, out _) == naturalPortrait && TryCrest(team!, out _) == naturalCrest,
+                "turning off the fallback brings back the original native lookup results");
+        }
+        finally
+        {
+            WorkshopImageRecovery.SetEnabled(initiallyEnabled);
+        }
+        Plugin.Logger.LogInfo("IDENTITY MEDIA CHECKS PASSED");
+    }
+
+    private static void CheckRootOrder(string cache)
+    {
+        var nativeRoots = new Il2CppSystem.Collections.Generic.List<string>();
+        nativeRoots.Add(Path.GetDirectoryName(cache) ?? throw new InvalidDataException("The test image cache has no parent folder."));
+        var prior = nativeRoots.Cast<Il2CppSystem.Collections.Generic.IReadOnlyList<string>>();
+        var merged = WorkshopImageRecovery.WithImageRoot(prior, cache);
+        FeatureChecks.Check(WorkshopImageRecovery.RootCount(merged) == 2 && merged[0] == prior[0] && merged[1] == cache &&
+            WorkshopImageRecovery.RootCount(WorkshopImageRecovery.WithImageRoot(merged, cache)) == 2,
+            "the local cache is appended after native image roots without registering it a second time");
+    }
+
+    private static bool TryPortrait(DataPlayer player, out Sprite sprite) =>
+        CustomAssetOverride.TryLoadOverride(ImageLoaderType.PLAYER, player.Id, player.Nick, null, out sprite) && sprite != null;
+
+    private static bool TryCrest(DataTeam team, out Sprite sprite) =>
+        CustomAssetOverride.TryLoadOverride(ImageLoaderType.TEAM, team.Name, null, null, out sprite) && sprite != null;
+
+    private static (int Width, int Height) SpriteSize(Sprite sprite) => (sprite.texture.width, sprite.texture.height);
+
+    private static (int Width, int Height) PngSize(string path)
+    {
+        using var file = File.OpenRead(path);
+        Span<byte> header = stackalloc byte[24];
+        var bytesRead = 0;
+        while (bytesRead < header.Length)
+        {
+            var read = file.Read(header[bytesRead..]);
+            if (read == 0) throw new InvalidDataException("The test portrait has an incomplete PNG header.");
+            bytesRead += read;
+        }
+        return (BinaryPrimitives.ReadInt32BigEndian(header[16..20]), BinaryPrimitives.ReadInt32BigEndian(header[20..24]));
+    }
+}
+#endif
