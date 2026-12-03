@@ -55,6 +55,11 @@ public sealed class FinanceReportPanel : MonoBehaviour
         _instance._forecast = forecast;
         _instance.Open();
     }
+
+    internal static void OpenClubHub()
+    {
+        if (_instance != null) SeasonPanel.Show(_instance.transform);
+    }
 #if DUALROSTER_TESTING
     internal static void PreviewForecast()
     {

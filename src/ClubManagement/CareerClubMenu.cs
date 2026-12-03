@@ -43,7 +43,12 @@ internal static class CareerClubMenu
         var font = finances.GetComponentInChildren<TMP_Text>()?.font ?? NativeUi.Font();
         if (font == null) return;
 
-        var entry = NativeUi.Button(sidebar, "Dual Roster", font, () => SeasonPanel.Show(navigation.transform), true, 50);
+        var nativeRow = finances.GetComponent<RectTransform>();
+        if (nativeRow.rect.width <= 0 || nativeRow.rect.height <= 0) return;
+        var entry = NativeUi.Button(sidebar, "Dual Roster", font, FinanceReportPanel.OpenClubHub, true, nativeRow.rect.height);
+        entry.GetComponent<RectTransform>().sizeDelta = nativeRow.rect.size;
+        var caption = entry.GetComponentInChildren<TMP_Text>();
+        caption.enableWordWrapping = false;
         entry.name = Name;
         entry.transform.SetSiblingIndex(finances.transform.GetSiblingIndex() + 1);
         _entry = entry.transform;

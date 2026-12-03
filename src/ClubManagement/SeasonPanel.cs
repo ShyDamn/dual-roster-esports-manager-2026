@@ -26,7 +26,9 @@ internal sealed class SeasonPanel
         var body = NativeUi.Column(_root.transform, "SeasonBody", 0, 16);
         NativeUi.Stretch(body, 64, 48, 64, 48);
         var heading = NativeUi.Row(body.transform, "Heading", 48);
-        NativeUi.Label(heading.transform, "Dual Roster", _font, 28);
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+        var headingLabel = NativeUi.Label(heading.transform, "Dual Roster", _font, 28);
+        headingLabel.GetComponent<LayoutElement>().flexibleWidth = 1;
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, Close);
         close.GetComponent<LayoutElement>().preferredWidth = 150;
         close.GetComponent<LayoutElement>().flexibleWidth = 0;
@@ -79,6 +81,9 @@ internal sealed class SeasonPanel
     private void Tool(Transform body, string title, string purpose, Action<Transform> open)
     {
         var card = NativeUi.Column(body, "SeasonTool", 12, 6);
+        var width = card.AddComponent<LayoutElement>();
+        width.minWidth = width.preferredWidth = 0;
+        width.flexibleWidth = 1;
         NativeUi.Button(card.transform, title, _font, () => { Close(); open(_parent); });
         NativeUi.Label(card.transform, purpose, _font, 19, 48);
     }

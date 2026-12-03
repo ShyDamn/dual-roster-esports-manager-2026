@@ -53,6 +53,9 @@ Check(bundled.GetPlayerNick("dnok", "fictional", "Darnii", "Krsykowets", new Dat
 Check(bundled.GetPlayerNick("unmapped-player", "anything", "Any", "Player", new DateOnly(2000, 1, 1)) == "anything", "bundled map leaves unknown player IDs unchanged");
 Check(bundled.GetTeamDisplayName("Siprit", "Team Siprit", "Siprit") == "Team Spirit", "verified Team Spirit alias matches native team name and nickname");
 Check(bundled.GetTeamDisplayName("Fsae", "Fsae Clan", "Fsae") == "FaZe Clan", "historic FaZe alias applies to the current club ID");
+Check(bundled.GetTeamDisplayName("Falcnoi", "Falcnoi Esports", "Falcnoi") == "Falcons Esports", "ERS Falcons row resolves from its guarded native ID and raw name");
+Check(bundled.GetTeamDisplayName("Valtari", "Valtari Esports", "Valtari") == "Team Vitality", "ERS Vitality row resolves from its guarded native ID and raw name");
+Check(bundled.GetTeamDisplayName("unknown-ers-club", "Unmapped ERS Club") == "Unmapped ERS Club", "an unknown ERS team ID keeps the original name");
 Check(bundled.GetPlayerNick("frozna", "frozna", "Daivd", "Cerniansqa", new DateOnly(2002, 7, 18)) == "frozen", "historic FaZe player matches all stable identity fields");
 Check(bundled.GetPlayerNick("maj1a", "maj1a", "", "", new DateOnly(2006, 8, 1)) == "maj1me", "an archived free-agent nickname does not rely on a generated birth date");
 Check(bundled.GetTeamDisplayName("Siprit", "Other Team", "Siprit") == "Other Team", "bundled team alias rejects mismatched native team name");

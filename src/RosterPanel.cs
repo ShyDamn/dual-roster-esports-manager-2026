@@ -74,6 +74,8 @@ public sealed class RosterPanel : MonoBehaviour
 #if DUALROSTER_TESTING
         if (Plugin.TestMode && !_tested && GlobalValues.DataTeam != null && TournamentEngine.Instance != null)
         {
+            if (Environment.GetEnvironmentVariable("DUALROSTER_CLUB_MENU_CHECKS") == "1" &&
+                !ClubManagement.ClubMenuChecks.HasHomeRanking()) return;
             _tested = true;
             try { RuntimeChecks.Run(); }
             catch (Exception e) { Plugin.Logger.LogError($"RUNTIME CHECK FAILED: {e}"); }

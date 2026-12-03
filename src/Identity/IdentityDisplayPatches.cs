@@ -204,3 +204,14 @@ internal static class TournamentTeamStatsIdentityPatch
     private static void Postfix(TournamentTeamStatsRow __instance) =>
         IdentityDisplay.TeamName(__instance.Team, __instance._name);
 }
+
+[HarmonyPatch(typeof(HomeRankObj), nameof(HomeRankObj.Setup), new[]
+{
+    typeof(string), typeof(int), typeof(int), typeof(string), typeof(int), typeof(bool), typeof(UnityEngine.Color)
+})]
+internal static class HomeRankTeamIdentityPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(HomeRankObj __instance, string __0) =>
+        IdentityDisplay.TeamName(DataTeams.Get(__0), __instance.nameTxt);
+}

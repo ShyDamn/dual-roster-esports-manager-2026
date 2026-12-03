@@ -1,10 +1,12 @@
-Dual Roster 0.7.1 beta — validation, 2026-12-03
+Dual Roster 0.7.2 beta — validation, 2026-12-03
 Windows x64, Esports Manager 2026 Steam build 26012398
 GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
 
-Проверки 0.7.1 на отдельном слоте свежей карьеры Team Spirit
+Проверки 0.7.2 на отдельном слоте свежей карьеры Team Spirit
 - Боковое меню показывает Team Spirit. Кнопка Dual Roster рядом с финансами
   открывает десять разделов, в том числе отчёт скаута и прогноз вне финансов.
+- В домашнем рейтинге ERS проверены 36 строк, включая Falcons Esports,
+  Team Vitality и FaZe Clan. Имя неизвестной таблице команды сохранено.
 - Профиль показывает donk в заголовке, Danil Kryshkovets в строке имени
   и Team Spirit в ссылке на клуб.
 - В запуске без активных штатных корней Workshop переключатель подключил

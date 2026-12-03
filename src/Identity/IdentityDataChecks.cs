@@ -81,6 +81,50 @@ internal static class IdentityDataChecks
         return true;
     }
 
+    internal static bool VerifyHomeRanking()
+    {
+        if (!Plugin.TestMode) throw new InvalidOperationException("Use a marked isolated test save.");
+        var home = UnityEngine.Object.FindObjectOfType<HomeWindow_rd2>();
+        if (home == null || home.sortedTeams == null || home.ranks == null || home.additionalRanks == null)
+        {
+            Plugin.Logger.LogInfo("IDENTITY ERS CHECK SKIPPED: the home ranking view is unavailable.");
+            return false;
+        }
+
+        var expectedAliases = new Dictionary<string, string>
+        {
+            ["Falcnoi"] = "Falcons Esports",
+            ["Valtari"] = "Team Vitality",
+            ["Fsae"] = "FaZe Clan"
+        };
+        var visible = Math.Min(home.sortedTeams.Count, home.ranks.Length + home.additionalRanks.Length);
+        var verifiedAliases = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < visible; index++)
+        {
+            var team = home.sortedTeams[index];
+            var row = index < home.ranks.Length ? home.ranks[index] : home.additionalRanks[index - home.ranks.Length];
+            if (team == null || row == null || row.nameTxt == null) continue;
+
+            var expectedName = IdentityDisplay.TeamNameText(team, team.Name);
+            FeatureChecks.Check(row.nameTxt.text == expectedName,
+                $"ERS row {index + 1} shows the identity-mapped name for {team.Id} [actual={row.nameTxt.text}, expected={expectedName}]");
+            if (expectedAliases.TryGetValue(team.Id, out var alias))
+            {
+                FeatureChecks.Check(expectedName == alias,
+                    $"the bundled ERS alias for {team.Id} resolves to {alias}");
+                verifiedAliases.Add(team.Id);
+            }
+        }
+
+        FeatureChecks.Check(verifiedAliases.SetEquals(expectedAliases.Keys),
+            $"the live ERS ranking displays Falcons, Vitality, and FaZe [found={string.Join(",", verifiedAliases)}]");
+        const string unknownName = "Unmapped ERS Club";
+        FeatureChecks.Check(IdentityAliasRuntime.Map.GetTeamDisplayName("unmapped-ers-club", unknownName) == unknownName,
+            "an unknown ERS club keeps its original display name");
+        Plugin.Logger.LogInfo("IDENTITY HOME ERS CHECK PASSED");
+        return true;
+    }
+
     internal static void Export()
     {
         if (!Plugin.TestMode) throw new InvalidOperationException("Use a marked isolated test save.");
