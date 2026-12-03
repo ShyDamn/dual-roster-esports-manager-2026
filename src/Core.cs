@@ -16,7 +16,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.7.3";
+    public const string Version = "0.7.4";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -45,6 +45,16 @@ public sealed class Plugin : BasePlugin
             JSONStorage.PATH = testRoot;
             TestMode = true;
             Log.LogWarning($"TEST COPY: save storage redirected to {MessagePackStorage.PATH}");
+#if DUALROSTER_TESTING
+            if (Environment.GetEnvironmentVariable("DUALROSTER_TEST_DATABASE") is { Length: > 0 } testDatabase)
+            {
+                testDatabase = Path.GetFullPath(testDatabase);
+                if (!File.Exists(Path.Combine(testRoot, ".dualroster-fresh-career")) ||
+                    !testDatabase.StartsWith(testRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !File.Exists(testDatabase))
+                    Environment.FailFast("The test database must be copied into the fresh marked test directory.");
+                EmdbDefaultLoader.PathForTests = testDatabase;
+            }
+#endif
         }
 
         new Harmony(Id).PatchAll(typeof(Plugin).Assembly);

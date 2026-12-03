@@ -9,6 +9,25 @@ namespace DualRoster.IdentityMedia;
 /// <summary>Runs real sprite lookups in an isolated career, with no copying into the live image folders.</summary>
 internal static class IdentityMediaChecks
 {
+    internal static void CaptureNewPortrait()
+    {
+        if (!Plugin.TestMode) throw new InvalidOperationException("Use a marked test career.");
+        var player = DataPlayers.Get("Snappi") ?? throw new InvalidOperationException("The audited Snappi record is unavailable.");
+        var root = Environment.GetEnvironmentVariable("DUALROSTER_NEW_PORTRAIT_ROOT") ?? throw new InvalidOperationException("Set the staged image root.");
+        CustomAssetOverride.SetRootForTesting(root);
+        ImageLoader.RecordedSprites?.Clear();
+        FeatureChecks.Check(TryPortrait(player, out var original) && SpriteSize(original) == PngSize(Path.Combine(root, "Players", player.Id + ".png")),
+            "the native lookup loads the newly archived original portrait by player ID");
+        var navigation = MainWindows.Instance ?? throw new InvalidOperationException("The native career window is unavailable.");
+        navigation.ClickPlayer(player.Id);
+        var profile = UnityEngine.Object.FindObjectOfType<PlayerOverview>();
+        var avatar = profile?._avatar;
+        FeatureChecks.Check(profile?._player?.Id == player.Id && avatar != null && !avatar.loadedDefault && avatar._logo?.sprite != null,
+            "the native Snappi card displays a real custom portrait");
+        UiPreviewChecks.Begin();
+        Plugin.Logger.LogInfo("NATIVE NEW PORTRAIT CHECKS PASSED");
+    }
+
     internal static void Run()
     {
         FeatureChecks.Check(Plugin.TestMode, "media lookup check uses an isolated game session");

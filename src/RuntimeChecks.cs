@@ -9,6 +9,17 @@ internal static class RuntimeChecks
 {
     internal static void Run()
     {
+#if DUALROSTER_TESTING
+        var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
+        if (advanced is "journey" or "tournament")
+        {
+            UiPreviewChecks.BeginJourney(advanced == "tournament");
+            return;
+        }
+        if (advanced == "aging") { AgingProgressionChecks.Run(); return; }
+        if (advanced == "academy-db") { WorldAcademyChecks.Run(); return; }
+        if (advanced == "new-portrait") { IdentityMedia.IdentityMediaChecks.CaptureNewPortrait(); return; }
+#endif
         if (Environment.GetEnvironmentVariable("DUALROSTER_IDENTITY_MESSAGING_CHECKS") == "1")
         {
             IdentityMessaging.IdentityMessagingChecks.Run();

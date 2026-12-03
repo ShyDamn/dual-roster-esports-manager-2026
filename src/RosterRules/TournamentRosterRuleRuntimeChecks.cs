@@ -77,12 +77,83 @@ internal static class TournamentRosterRuleRuntimeChecks
             CheckMultiMissingCoreDoesNotThrow(direct, team, directId, sub);
             CheckTemporaryScopeRestoresNativeSquad(team, core);
             CheckNativeAcademySimulation();
+            if (Environment.GetEnvironmentVariable("DUALROSTER_CREATE_TEST_CAREER") is { Length: > 0 })
+                CheckNativeMajorReserve(team, store);
             Plugin.Logger.LogInfo("TOURNAMENT ROSTER RULE RUNTIME CHECKS PASSED");
         }
         finally
         {
             Remove(store, directId, team.Id);
             Remove(store, majorId, team.Id);
+        }
+    }
+
+    private static void CheckNativeMajorReserve(DataTeam main, RosterRuleStore store)
+    {
+        var academy = main.GetAcademyTeam() ?? throw new InvalidOperationException("The new career needs an academy.");
+        var five = TournamentRosterRuleService.MainSquadIds(academy);
+        Check(five.Length == RosterRulePolicy.CoreSize, "the new career has a playable academy five");
+        var opponent = FindOpponent(main, academy) ?? throw new InvalidOperationException("A native match opponent is required.");
+        var events = DataTournaments.GetByDateRange(GlobalValues.CurrentDate, GlobalValues.CurrentDate.AddDays(365), null);
+        var major = Enumerable.Range(0, events.Count).Select(i => events[i]).FirstOrDefault(t => t != null && t.Tier == TournamentType.Major &&
+            t.State is TournamentState.Upcoming or TournamentState.Registration && !Rules.Registered(t, academy)) ??
+            throw new InvalidOperationException("No real forthcoming Major is available.");
+        var starts = academy.MainSquad;
+        var full = academy.FullSquad;
+        var originalState = major.State;
+        var reserveId = TournamentRosterRuleService.SubstituteIds(academy)
+            .FirstOrDefault(id => five.Any(player => TournamentRosterRuleService.MajorSubstitutePreservesRegion(five, player, id)));
+        DataPlayer? added = null;
+        DataPlayer? unavailable = null;
+        try
+        {
+            if (reserveId == null)
+            {
+                var players = DataPlayers.List;
+                var count = players.Cast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<DataPlayer>>().Count;
+                added = Enumerable.Range(0, count).Select(i => players[i]).FirstOrDefault(player => player != null &&
+                    !player.Retired && player.IsMale != academy.IsFemale && string.IsNullOrEmpty(player.TeamId) &&
+                    player.PhysicalStatus?.CurrentStatus == PhysicalStatusType.Active &&
+                    five.Any(member => TournamentRosterRuleService.MajorSubstitutePreservesRegion(five, member, player.Id))) ??
+                    throw new InvalidOperationException("No free agent is eligible as an emergency reserve for the Academy.");
+                academy.AddUser(added);
+                reserveId = added.Id;
+                var frozenFive = new Il2CppSystem.Collections.Generic.List<string>();
+                foreach (var id in five) frozenFive.Add(id);
+                academy.MainSquad = frozenFive;
+            }
+
+            Check(TournamentRosterRuleService.SubstituteIds(academy).Contains(reserveId),
+                "the named reserve is active on the academy bench before registration");
+            major.State = TournamentState.Registration;
+            Check(TournamentRosterRuleService.SaveDraft(major, academy, TournamentRosterMode.MajorInvitedCore, reserveId, out var error),
+                "the real Major accepts the academy five and a named reserve: " + error);
+            Commit(major, academy);
+            var replaced = five.First(id => TournamentRosterRuleService.MajorSubstitutePreservesRegion(five, id, reserveId));
+            unavailable = DataPlayers.Get(replaced);
+            unavailable.PhysicalStatus.SetStatus(PhysicalStatusType.Injured, PhysicalStatusChangeReason.Injury, 3);
+            var beforeSimulationMain = academy.MainSquad.Pointer;
+            var beforeSimulationFull = academy.FullSquad.Pointer;
+            var match = new DataMatch(academy, opponent, major, TypeMatch.TRAINING, SeriesType.Bo1, GlobalValues.CurrentDate);
+            Check(!MatchesEngine.IsOurMatch(match), "the academy Major match uses the game's unattended AI route");
+            MatchesEngine.Instance.ProccesAIMatch(match, true);
+            var expected = five.Where(id => id != replaced).Append(reserveId).ToArray();
+            Check(match.TournamentId == major.Id && match.IsMatchOver && match.MapStats?.Count > 0 &&
+                expected.All(id => match.MapStats[0].PlayerStats.ContainsKey(id)) && !match.MapStats[0].PlayerStats.ContainsKey(replaced),
+                "Major match statistics contain the predeclared reserve and the four healthy starters");
+            Check(academy.MainSquad.Pointer == beforeSimulationMain && academy.FullSquad.Pointer == beforeSimulationFull,
+                "native Major simulation restores the configured roster after the match");
+            Plugin.Logger.LogInfo($"NATIVE MAJOR RESERVE CHECK PASSED: event={major.Name}; team={academy.Id}; reserve={reserveId}; injured={replaced}; score={match.Team1Score}:{match.Team2Score}");
+        }
+        finally
+        {
+            unavailable?.PhysicalStatus.SetStatus(PhysicalStatusType.Active, PhysicalStatusChangeReason.Recovery, 0);
+            if (added != null) academy.RemoveUser(added);
+            academy.MainSquad = starts;
+            academy.FullSquad = full;
+            if (Rules.Registered(major, academy)) major.RemoveParticipant(academy.Id);
+            Remove(store, major.Id, academy.Id);
+            major.State = originalState;
         }
     }
 

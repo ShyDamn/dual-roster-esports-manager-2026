@@ -27,6 +27,13 @@ internal static class OpenCupsNativeChecks
             "native calendar stages have positive durations");
         Plugin.Logger.LogInfo($"OPEN CUPS NATIVE OFFER: team={team.Id}; plannedAsOf={offerDate:yyyy-MM-dd}; cup={offer.OpenCupName} {offer.OpenCupStart:yyyy-MM-dd}..{offer.OpenCupEnd:yyyy-MM-dd}; regional={offer.RegionalFinalName} {offer.RegionalFinalStart:yyyy-MM-dd}..{offer.RegionalFinalEnd:yyyy-MM-dd}; final={offer.ProLeagueName} tier={offer.ProLeagueTier} {offer.ProLeagueStart:yyyy-MM-dd}..{offer.ProLeagueEnd:yyyy-MM-dd}; namedProLeague={offer.IsNamedProLeague}");
 
+        if (Environment.GetEnvironmentVariable("DUALROSTER_CREATE_TEST_CAREER") is { Length: > 0 })
+        {
+            CheckCompleteNativeRoute(offer, team, offerDate);
+            Plugin.Logger.LogInfo("OPEN CUPS RUNTIME CHECKS PASSED");
+            return;
+        }
+
         var seedTarget = DataTournaments.Get(offer.RegionalFinalId) ??
             throw new InvalidOperationException("The selected route's native regional tournament is missing before the seed check.");
         var targetCount = seedTarget.ParticipantCountTarget;
@@ -59,6 +66,61 @@ internal static class OpenCupsNativeChecks
 
         Plugin.Logger.LogInfo($"OPEN CUPS RUNTIME CHECKS PASSED: cup={offer.OpenCupName}; regional={seedTarget.Name}; tier={seedTarget.Tier}; originalState={originalState}; participantLimit={targetCount}; seededTeam={team.Id}; firstStage={seedTarget.CurrentStageIndex}");
     }
+
+    private static void CheckCompleteNativeRoute(OpenCupsOffer offer, DataTeam team, DateTime offerDate)
+    {
+        var cup = Resolve(offer.OpenCupId);
+        var regional = Resolve(offer.RegionalFinalId);
+        var league = Resolve(offer.ProLeagueId);
+        var planned = OpenCupsRuntime.Start(team, cup.Id, offerDate);
+        Check(OpenCupsRuntime.PathFor(team) is { Stage: OpenCupsStage.OpenCup, Status: OpenCupsStatus.Active },
+            "one career stores the three native event ids from the normal Open Cup action: " + planned);
+        var events = new[] { cup, regional, league };
+        var originalDate = GlobalValues.CurrentDate;
+        try
+        {
+            foreach (var tournament in events)
+            {
+                var registration = tournament.DateRegistration;
+                GlobalValues.CurrentDate = registration;
+                tournament.State = TournamentState.Registration;
+                OpenCupsRuntime.OnDay(new DateTime(registration.Ticks));
+                Check(Rules.Registered(tournament, team) && OpenCupsRuntime.PathFor(team)?.CurrentEventId == tournament.Id,
+                    $"native entry reaches {tournament.Name} through the tracked path");
+                if (tournament.Stages == null || tournament.Stages.Count == 0) tournament.Initialize();
+                tournament.Seed();
+                Check(FirstStageContains(tournament, team.Id), $"native seeding includes the earned roster in {tournament.Name}");
+                CompleteControlledEvent(tournament, team);
+                OpenCupsRuntime.OnDay(new DateTime(tournament.DateEnd.Ticks).Date);
+            }
+            Check(OpenCupsRuntime.PathFor(team) is { Stage: OpenCupsStage.ProLeague, Status: OpenCupsStatus.Complete },
+                "a single route progresses through the Open Cup, regional event and league to completion");
+            Plugin.Logger.LogInfo($"OPEN CUPS THREE-EVENT FIXTURE PASSED: {cup.Name} -> {regional.Name} -> {league.Name}");
+        }
+        finally { GlobalValues.CurrentDate = originalDate; }
+    }
+
+    private static void CompleteControlledEvent(DataTournament tournament, DataTeam team)
+    {
+        var opponent = DataTeams.Get(team.Id == "Valtari" ? "Siprit" : "Valtari") ??
+            throw new InvalidOperationException("A native match opponent is needed.");
+        GlobalValues.CurrentDate = tournament.DateStart;
+        tournament.State = TournamentState.InProgress;
+        var match = new DataMatch(team, opponent, tournament, TypeMatch.TRAINING, SeriesType.Bo1, tournament.DateStart)
+        {
+            Id = "dualroster-cup-check-" + Guid.NewGuid().ToString("N")
+        };
+        MatchStorage.Add(match);
+        MatchesEngine.Instance.EndMatch(match, MatchesEngine.ForceSeries(match, true));
+        Check(MatchStorage.Get(match.Id) is { IsMatchOver: true } saved && saved.TournamentId == tournament.Id &&
+            saved.WinnerId == team.Id, $"{tournament.Name} records the controlled replay win through the native match engine");
+        tournament.FinalList.Clear();
+        tournament.FinalList.Add(new TournamentFinalData { TeamId = team.Id, Place = 1 });
+        tournament.State = TournamentState.Finished;
+    }
+
+    private static DataTournament Resolve(string id) => DataTournaments.Get(id) ??
+        throw new InvalidOperationException($"Native Open Cups event {id} is unavailable.");
 
     private static (OpenCupsOffer? Offer, DataTeam Team, DateTime Date) FindNativeOffer(DataTeam main, DataTeam? academy, DateTime today)
     {

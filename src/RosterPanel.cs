@@ -22,6 +22,7 @@ public sealed class RosterPanel : MonoBehaviour
     private bool _tested;
     private bool _testLoading;
     private float _testDiagnosticAt;
+    private float _testViewReadyAt;
 #endif
     private float _nextRefresh;
 
@@ -60,8 +61,21 @@ public sealed class RosterPanel : MonoBehaviour
             if (menu != null && menu.IsBootstrapped && !ImportQueue.IsReimporting && !WorldHandover.InProgress)
             {
                 _testLoading = true;
-                var isolatedSlot = Environment.GetEnvironmentVariable("DUALROSTER_TEST_SLOT");
-                menu.LoadSave(int.TryParse(isolatedSlot, out var slot) && slot > 0 ? isolatedSlot : "86719");
+                var testTeam = Environment.GetEnvironmentVariable("DUALROSTER_CREATE_TEST_CAREER");
+                if (!string.IsNullOrEmpty(testTeam))
+                {
+                    try { FreshCareerChecks.Create(menu, testTeam); }
+                    catch (Exception error)
+                    {
+                        Plugin.Logger.LogError($"FRESH CAREER SETUP FAILED: {error}");
+                        Application.Quit(1);
+                    }
+                }
+                else
+                {
+                    var isolatedSlot = Environment.GetEnvironmentVariable("DUALROSTER_TEST_SLOT");
+                    menu.LoadSave(int.TryParse(isolatedSlot, out var slot) && slot > 0 ? isolatedSlot : "86719");
+                }
             }
         }
 #endif
@@ -76,9 +90,20 @@ public sealed class RosterPanel : MonoBehaviour
         {
             if (Environment.GetEnvironmentVariable("DUALROSTER_CLUB_MENU_CHECKS") == "1" &&
                 !ClubManagement.ClubMenuChecks.HasHomeRanking()) return;
+            if (Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS") is "new-portrait" or "academy-db")
+            {
+                if (!ClubManagement.ClubMenuChecks.HasHomeRanking()) return;
+                if (_testViewReadyAt == 0) _testViewReadyAt = Time.unscaledTime + 1.5f;
+                if (Time.unscaledTime < _testViewReadyAt) return;
+            }
             _tested = true;
             try { RuntimeChecks.Run(); }
-            catch (Exception e) { Plugin.Logger.LogError($"RUNTIME CHECK FAILED: {e}"); }
+            catch (Exception e)
+            {
+                Plugin.Logger.LogError($"RUNTIME CHECK FAILED: {e}");
+                Application.Quit(1);
+                return;
+            }
             if (Environment.GetEnvironmentVariable("DUALROSTER_TEST_QUIT") == "1") Application.Quit();
         }
 #endif

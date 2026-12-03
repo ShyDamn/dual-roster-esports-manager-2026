@@ -4,7 +4,7 @@
 
 ## Русский
 
-**0.7.3 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
+**0.7.4 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
 
 ### Возможности
 
@@ -44,7 +44,7 @@
 - **Экономика.** Настройки стоимости поездок, числа сопровождающих, компенсаций организатора и роялти Мажора находятся в `DualRoster/economy.json` в папке игры. Для новых Мажоров модель использует шкалу Cologne 2026 и игровую оценку продаж $30 млн. [Формула Valve](https://www.counter-strike.net/newsentry/672869045073084948)
 - **Режим турниров.** Параметр `Single roster per organization at Majors` в `BepInEx/config/local.dualroster.em2026.cfg` запрещает вторую ручную заявку клуба на Мажор. По умолчанию можно заявить оба состава.
 - **Реальные имена.** Сверены все 6 230 записей игроков и 331 команда встроенной базы. Восстановлены имена, ники или названия в 6 195 записях игроков и 321 командах, включая FaZe, Vitality и свободных агентов. Имена отображаются и в начатой карьере. [Формат и источники](src/Identity/IDENTITY-SOURCES.md)
-- **Почта и события.** В списке и тексте писем, а также в ключевых событиях на главной восстанавливаются однозначные имена команд и игроков. Мод также подставляет реальные названия клубов в строках календаря, результатах, предстартовом экране, табло, списках трансферов и спонсоров.
+- **Почта и события.** В списке и тексте писем, а также в ключевых событиях на главной восстанавливаются однозначные имена команд и игроков. Мод также подставляет реальные названия клубов в турнирной сетке, деталях матча, строках календаря, результатах, предстартовом экране, табло, списках трансферов и спонсоров.
 - **Связи академий.** При импорте штатного мира восстанавливаются шесть исторических связей между клубом и уже существующей академией. Изменение не создаёт игроков и не заменяет датированную базу составов.
 
 ### Установка и переход с 0.3.x
@@ -52,7 +52,7 @@
 1. Подпишитесь в Workshop и дождитесь загрузки. Закройте игру.
 2. Запустите `Install.cmd` из `SteamLibrary/steamapps/workshop/content/2749950/3819071177`. При отказе Windows в записи запустите его от имени администратора.
 3. В папке игры откройте `DualRoster/Steam-LaunchOptions.txt`. Скопируйте строку в Steam → свойства игры → параметры запуска. Это однократная настройка обновлятора. Если у вас уже есть собственный сторонний запускатель, сначала согласуйте их совместную настройку.
-4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.3 включён`.
+4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.4 включён`.
 
 **При переходе с 0.3.x установщик и настройка параметров запуска нужны один раз.** Обычная подписка сама по себе не устанавливает загрузчик с кодом.
 
@@ -88,7 +88,7 @@ DLL появляются в `build/`; сборка не устанавливае
 
 ## English
 
-**0.7.3 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
+**0.7.4 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
 
 - Independent tournament registration and withdrawal, exact rank/player requirements, the conflicting event's name, and a warning when an eligible sibling roster has not entered.
 - Three invitation actions: register main, register academy, decline. Decline remains available when neither roster is eligible, closes both invitations and survives reload. Existing entries are preserved.
@@ -125,7 +125,7 @@ If Steam has already downloaded Real images, the hub offers a **Real images offl
 - **Economy** settings in the game's `DualRoster/economy.json` cover travel party size, organizer coverage, and Major royalties. The new Major model uses Cologne 2026 rates with a gameplay estimate of $30 million in sales. [Valve's formula](https://www.counter-strike.net/newsentry/672869045073084948)
 - **Tournament rules.** `Single roster per organization at Majors` in `BepInEx/config/local.dualroster.em2026.cfg` blocks the second manual Major entry. Dual entry is the default.
 - **Real names.** All 6,230 player records and 331 teams in the default database were checked. The display catalog restores 6,195 player records and 321 team names, including FaZe, Vitality and free agents. It also works with existing careers. [Format and sources](src/Identity/IDENTITY-SOURCES.md)
-- **Mail and events.** Inbox previews, open email and key events on the home screen use unambiguous real team and player names. Calendar rows, match results, pre-match screens, scoreboards, transfers and sponsor rows also show real club names.
+- **Mail and events.** Inbox previews, open email and key events on the home screen use unambiguous real team and player names. Tournament brackets, match details, calendar rows, results, pre-match screens, scoreboards, transfers and sponsor rows also show real club names.
 - **Academy affiliations.** Importing the default world reconnects six historical affiliations between clubs and their existing academy records. It leaves roster data to the selected database.
 
 ### One-time upgrade/setup
