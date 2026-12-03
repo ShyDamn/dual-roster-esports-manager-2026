@@ -16,16 +16,34 @@ PLAYER_FIELDS = (
     "Role1", "Role2", "Role3", "Earnings",
 )
 
-# The historical roster already used aliases for Vitality. Phoenix was added
-# after the archive. Evidence is listed in src/Identity/IDENTITY-SOURCES.md.
+# The archive retains some fictional identities. Club sources for these
+# overrides are listed in src/Identity/IDENTITY-SOURCES.md.
 PUBLIC_PLAYER_NAMES = {
+    "0yaya": ("ay0k", "Maksims", "Beloglazovs"),
+    "Joreyy": ("Joey", "Yeray", "Serrano Pérez"),
+    "Nikdoioune": ("Nikodeon", "Nikolai", "Sørensen"),
+    "Spixen": ("Spinx", "Lotan", "Giladi"),
     "arxen": ("apEX", "Dan", "Madesclaire"),
+    "fanls": ("FalleN", "Gabriel", "Toledo"),
     "flameon": ("flameZ", "Shahar", "Shushan"),
     "korz": ("ropz", "Robin", "Kool"),
+    "kserto": ("KSCERATO", "Kaike", "Cerato"),
     "mezix": ("mezii", "William", "Merriman"),
+    "mlodo": ("molodoy", "Danil", "Golubenko"),
+    "oprduzz": ("opdust", "Tiago", "Simão"),
+    "plr": ("PR", "Oldřich", "Nový"),
+    "torzii": ("torzsi", "Ádám", "Torzsás"),
+    "xerotn": ("xertioN", "Dorian", "Berman"),
+    "xillex": ("xelex", "Adrian", "Vincze"),
+    "yakirs": ("YEKINDAR", "Mareks", "Gaļinskis"),
+    "yurs": ("yuurih", "Yuri", "Santos"),
     "zyvox": ("ZywOo", "Mathieu", "Herbaut"),
 }
 PUBLIC_TEAM_NAMES = {
+    "BRAVORA": ("FURIA", "FURIA"),
+    "BRAVORA Academy": ("FURIA Academy", "FURIA Academy"),
+    "MAUST": ("MOUZ", "MOUZ"),
+    "MAUSTNEXT": ("MOUZ NXT", "MOUZ NXT"),
     "Valtari": ("Vitality", "Team Vitality"),
     "Phoebix": ("Phoenix", "Phoenix"),
 }

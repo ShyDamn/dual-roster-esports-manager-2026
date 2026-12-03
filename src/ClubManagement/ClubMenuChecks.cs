@@ -21,6 +21,7 @@ internal static class ClubMenuChecks
         FeatureChecks.Check(string.Equals(navigation._team?.text?.Trim(), "Team Spirit", StringComparison.OrdinalIgnoreCase),
             $"the native sidebar displays Team Spirit [actual={navigation._team?.text}]");
         FeatureChecks.Check(Identity.IdentityDataChecks.VerifyHomeRanking(), "the fresh career displays its native home ranking");
+        Identity.IdentityEventChecks.Run(navigation.transform);
         var finances = navigation._allLeftButtons.First(button => button.name == "finances");
         var sidebar = finances.transform.parent;
         var entry = sidebar.Find(CareerClubMenu.Name);

@@ -1,6 +1,8 @@
 #if DUALROSTER_TESTING
 using System.Buffers.Binary;
+using DualRoster.Shared;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace DualRoster.IdentityMedia;
 
@@ -43,12 +45,63 @@ internal static class IdentityMediaChecks
             WorkshopImageRecovery.SetEnabled(false);
             FeatureChecks.Check(!WorkshopImageRecovery.Enabled && TryPortrait(player!, out _) == naturalPortrait && TryCrest(team!, out _) == naturalCrest,
                 "turning off the fallback brings back the original native lookup results");
+
+            CheckOptionalOfficialPortraits();
         }
         finally
         {
             WorkshopImageRecovery.SetEnabled(initiallyEnabled);
         }
         Plugin.Logger.LogInfo("IDENTITY MEDIA CHECKS PASSED");
+    }
+
+    private static void CheckOptionalOfficialPortraits()
+    {
+        var path = Environment.GetEnvironmentVariable("DUALROSTER_OFFICIAL_PORTRAIT_ROOT");
+        if (string.IsNullOrWhiteSpace(path)) return;
+        var officialRoot = Path.GetFullPath(path);
+        var oldRoot = CustomAssetOverride.Root;
+        try
+        {
+            CustomAssetOverride.SetRootForTesting(officialRoot);
+            CustomAssetOverride.SetExtraRoots(new Il2CppSystem.Collections.Generic.List<string>()
+                .Cast<Il2CppSystem.Collections.Generic.IReadOnlyList<string>>());
+            ImageLoader.RecordedSprites?.Clear();
+            foreach (var id in new[] { "qodk", "yoqiu", "FAEY", "MahRa", "zciszyee" })
+            {
+                var player = DataPlayers.Get(id);
+                FeatureChecks.Check(player != null && player.TeamId == "NAWA Junior", $"official NAVI Junior portrait has a matching game player ID {id}");
+                FeatureChecks.Check(PngSize(Path.Combine(officialRoot, "Players", id + ".png")) == (290, 290) &&
+                    RenderedSize(id, ImageLoaderType.PLAYER) == (290, 290), $"native ImageLoader displays the staged official NAVI Junior portrait for {id}");
+            }
+        }
+        finally
+        {
+            CustomAssetOverride.SetRootForTesting(oldRoot);
+            WorkshopImageRoots.Apply();
+        }
+    }
+
+    private static (int Width, int Height) RenderedSize(string id, ImageLoaderType type)
+    {
+        var fixture = NativeUi.Rect("DualRosterMediaRenderFixture", null);
+        fixture.SetActive(false);
+        try
+        {
+            var image = fixture.AddComponent<Image>();
+            var loader = fixture.AddComponent<ImageLoader>();
+            loader._logo = image;
+            fixture.SetActive(true);
+            loader.Init(id, type, false);
+            var texture = image.sprite != null ? image.sprite.texture : null;
+            var size = texture == null ? default : (texture.width, texture.height);
+            Plugin.Logger.LogInfo($"MEDIA NATIVE RENDER: id={id}; type={type}; default={loader.loadedDefault}; size={size}");
+            return size;
+        }
+        finally
+        {
+            UnityEngine.Object.Destroy(fixture);
+        }
     }
 
     private static void CheckRootOrder(string cache)

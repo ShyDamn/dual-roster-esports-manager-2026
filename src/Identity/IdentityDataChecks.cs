@@ -24,8 +24,8 @@ internal static class IdentityDataChecks
             if (nativeTeam != null && IdentityDisplay.TeamNameText(nativeTeam, nativeTeam.Name) != nativeTeam.Name)
                 restoredTeamNames++;
         }
-        FeatureChecks.Check(nativeTeamCount == 331 && restoredTeamNames == 317,
-            "all 317 mismatched native team names resolve across the complete 331-club list, including region-filtered lists");
+        FeatureChecks.Check(nativeTeamCount == 331 && restoredTeamNames == 321,
+            "all 321 catalog team names resolve across the complete 331-club list, including region-filtered lists");
         var spiritPlayer = DataPlayers.Get("dnok");
         FeatureChecks.Check(spiritPlayer != null && IdentityDisplay.PlayerTeamNameText(spiritPlayer, spiritPlayer.TeamId) == "Team Spirit",
             "the player profile club label resolves from the native player team ID");
@@ -95,6 +95,8 @@ internal static class IdentityDataChecks
         {
             ["Falcnoi"] = "Falcons Esports",
             ["Valtari"] = "Team Vitality",
+            ["BRAVORA"] = "FURIA",
+            ["MAUST"] = "MOUZ",
             ["Fsae"] = "FaZe Clan"
         };
         var visible = Math.Min(home.sortedTeams.Count, home.ranks.Length + home.additionalRanks.Length);
@@ -117,7 +119,7 @@ internal static class IdentityDataChecks
         }
 
         FeatureChecks.Check(verifiedAliases.SetEquals(expectedAliases.Keys),
-            $"the live ERS ranking displays Falcons, Vitality, and FaZe [found={string.Join(",", verifiedAliases)}]");
+            $"the live ERS ranking displays the expected real club names [found={string.Join(",", verifiedAliases)}]");
         const string unknownName = "Unmapped ERS Club";
         FeatureChecks.Check(IdentityAliasRuntime.Map.GetTeamDisplayName("unmapped-ers-club", unknownName) == unknownName,
             "an unknown ERS club keeps its original display name");

@@ -9,6 +9,16 @@ internal static class RuntimeChecks
 {
     internal static void Run()
     {
+        if (Environment.GetEnvironmentVariable("DUALROSTER_IDENTITY_MESSAGING_CHECKS") == "1")
+        {
+            IdentityMessaging.IdentityMessagingChecks.Run();
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_IDENTITY_ACADEMY_CHECKS") == "1")
+        {
+            IdentityAcademies.IdentityAcademyChecks.Run();
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DUALROSTER_MEDIA_CHECKS") == "1")
         {
             IdentityMedia.IdentityMediaChecks.Run();
