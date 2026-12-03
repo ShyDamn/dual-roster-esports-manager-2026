@@ -147,6 +147,29 @@ internal static class FeatureChecks
         OpenManagementPage("Academy intake and transfers", "Academy recruitment and development");
         OpenManagementPage("Annual club incentive", "Annual club incentive · Circuit");
         OpenManagementPage("LAN travel", "LAN travel");
+        OpenManagementPage("Club season", "Club season");
+
+        void CheckSeasonPage(string tile, string canvasName)
+        {
+            void Click(string caption) => Resources.FindObjectsOfTypeAll<TextMeshProUGUI>()
+                .First(x => x != null && x.gameObject.activeInHierarchy && x.text == caption)
+                .GetComponentInParent<Button>().onClick.Invoke();
+
+            section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
+            Click("Club season");
+            Click(tile);
+            var page = Resources.FindObjectsOfTypeAll<Canvas>()
+                .FirstOrDefault(x => x != null && x.gameObject.activeInHierarchy && x.name == canvasName);
+            Check(page != null, "the season menu opens " + tile);
+            page!.GetComponentsInChildren<TextMeshProUGUI>().First(x => x.text == "Close")
+                .GetComponentInParent<Button>().onClick.Invoke();
+            Check(!page.gameObject.activeInHierarchy, "the season menu closes " + tile);
+        }
+
+        CheckSeasonPage("Open cups to Pro League", "DualRosterOpenCups");
+        CheckSeasonPage("Bounty Cup", "DualRosterBountyCup");
+        CheckSeasonPage("Map rotation and bootcamp", "DualRosterMapRotation");
+        CheckSeasonPage("Sponsor obligations", "DualRosterSponsorObligations");
         UnityEngine.Object.Destroy(root);
         UiText.LanguageProvider = provider;
         activeList.Remove(t);

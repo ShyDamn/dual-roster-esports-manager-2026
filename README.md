@@ -4,7 +4,7 @@
 
 ## Русский
 
-**0.6.0 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
+**0.7.0 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
 
 ### Возможности
 
@@ -15,6 +15,15 @@
 - В финансах появилась вкладка «Турниры клуба»: клуб, основа или академия; текущий месяц или вся доступная история; призовые, наклейки, билеты, отель и итог по турниру. Баланс выбранных бюджетов показан отдельно от результата операций. Отчёт ничего не начисляет.
 - Перед открытием карьеры мод дожидается Workshop. Можно вернуться в меню или отдельно подтвердить запуск без мода. Перед подтверждённым запуском без мода создаётся копия карьеры; мод остаётся выключен до перезапуска.
 - Кнопки и сообщения мода автоматически используют русский или английский язык игры. Для остальных языков используется английский.
+
+### Сезон клуба
+
+Откройте «Финансы → Турниры клуба → Сезон клуба». Ротация, буткемп, турнирный путь, Bounty и спонсорские кампании включаются из этого меню.
+
+- **Путь в Pro League.** Запустите путь для основы или академии и выиграйте открытый кубок, а затем региональный финал. Сохраняйте минимум трёх игроков исходной пятёрки. Заработанное место применяется до жеребьёвки и при наличии свободного слота в следующем событии. [Формат ESL Challenger League](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
+- **Bounty.** Основной состав получает первый выбор соперника как участник нижней корзины в отдельном кубке на восемь команд. Кубок использует штатные матчи игры. Часть выигрыша закрепляется за командой, остаток переходит в следующий раунд. Доступен один кубок за игровой год. [Регламент BLAST 2026](https://assets.blast.tv/rulebook/BLAST_Premier_Handbook_2026.pdf#page=59)
+- **Ротация карт и буткемп.** Выберите уходящую и входящую карту. Через 14 игровых дней обновится активный пул, а уже начатые турниры сохранят прежний. Основа и академия могут отдельно забронировать семь дней подготовки новой карты. Буткемп стоит $7 000 для основы и $3 500 для академии, занимает время обычной тренировки карт и требует свободной недели. [Пример ротации Valve](https://www.counter-strike.net/newsentry/701021228894257508)
+- **Обязательства перед спонсорами.** Для выбранного состава можно принять игровую кампанию с датами медиадня, интервью и серией официальных матчей. Условия показывают выплату и лимит удержаний. Прогноз на 90 дней показывает условный бонус и возможный штраф отдельно от остатка. [Обязанности участников BLAST](https://assets.blast.tv/rulebook/BLAST_Premier_Handbook_2027.pdf)
 
 ### Программа клубов, правила заявки и развитие академии
 
@@ -39,7 +48,7 @@
 1. Подпишитесь в Workshop и дождитесь загрузки. Закройте игру.
 2. Запустите `Install.cmd` из `SteamLibrary/steamapps/workshop/content/2749950/3819071177`. При отказе Windows в записи запустите его от имени администратора.
 3. В папке игры откройте `DualRoster/Steam-LaunchOptions.txt`. Скопируйте строку в Steam → свойства игры → параметры запуска. Это однократная настройка обновлятора. Если у вас уже есть собственный сторонний запускатель, сначала согласуйте их совместную настройку.
-4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.6.0 включён`.
+4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.0 включён`.
 
 **При переходе с 0.3.x установщик и настройка параметров запуска нужны один раз.** Обычная подписка сама по себе не устанавливает загрузчик с кодом.
 
@@ -75,7 +84,7 @@ DLL появляются в `build/`; сборка не устанавливае
 
 ## English
 
-**0.6.0 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
+**0.7.0 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
 
 - Independent tournament registration and withdrawal, exact rank/player requirements, the conflicting event's name, and a warning when an eligible sibling roster has not entered.
 - Three invitation actions: register main, register academy, decline. Decline remains available when neither roster is eligible, closes both invitations and survives reload. Existing entries are preserved.
@@ -83,6 +92,15 @@ DLL появляются в `build/`; сборка не устанавливае
 - A new **Club events** finance tab with club/main/academy scope, this-month/all-history filters and per-event prizes, stickers, flights, hotel and net. Current wallet balance is separate. Viewing reports never creates money.
 - A career gate waits for Workshop or asks you to explicitly load without the mod. The latter makes a career backup and keeps the mod disabled until restart.
 - Mod UI follows the game's Russian/English locale, with English fallback for other languages.
+
+### Club season
+
+Open **Finance → Club events → Club season** for map rotation, bootcamps, open-cup qualification, Bounty and sponsor campaigns.
+
+- **Open cups to Pro League.** Start a pathway for the main roster or academy. Win the open cup and regional final while retaining three of the original five. The earned entry is applied while registration is still open and a slot is available. [ESL Challenger League format](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
+- **Bounty.** The main roster enters a standalone eight-team cup as the first picker in the lower pot. The cup uses the game's native match engine. Winners bank a share of the reward and carry the other share into the next round. One cup is available per in-game year. [BLAST 2026 Handbook](https://assets.blast.tv/rulebook/BLAST_Premier_Handbook_2026.pdf#page=59)
+- **Map rotation and bootcamp.** Choose the outgoing and incoming map. The active pool changes after 14 in-game days, and events already underway keep their original pool. Book seven days of focused practice for either roster. Camp costs $7,000 for the main team and $3,500 for the academy, replaces ordinary map practice, and requires a free week. [Valve map rotation](https://www.counter-strike.net/newsentry/701021228894257508)
+- **Sponsor obligations.** Accept a campaign for either roster, schedule a media day and interviews, and track appearances in official matches. The terms show rewards, deadlines, and deductions. The 90-day forecast reports conditional sponsor figures separately from projected cash. [BLAST promotional obligations](https://assets.blast.tv/rulebook/BLAST_Premier_Handbook_2027.pdf)
 
 ### Club incentive, entry rules, academy recruitment and LAN budgets
 

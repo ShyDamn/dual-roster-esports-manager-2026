@@ -9,6 +9,28 @@ internal static class RuntimeChecks
 {
     internal static void Run()
     {
+        if (Environment.GetEnvironmentVariable("DUALROSTER_BOUNTY_CHECKS") == "1")
+        {
+            Bounty.BountyRuntimeChecks.Run();
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_OPEN_CUPS_CHECKS") == "1")
+        {
+            OpenCups.OpenCupsNativeChecks.Run();
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_SPONSOR_CHECKS") is { Length: > 0 } sponsor)
+        {
+            if (sponsor == "reload") SponsorObligations.SponsorObligationsChecks.Reload();
+            else SponsorObligations.SponsorObligationsChecks.Run();
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DUALROSTER_MAP_ROTATION_CHECKS") is { Length: > 0 } mapRotation)
+        {
+            if (mapRotation == "reload") MapRotation.MapRotationRuntimeChecks.Reload();
+            else MapRotation.MapRotationRuntimeChecks.Run();
+            return;
+        }
         var preview = Environment.GetEnvironmentVariable("DUALROSTER_UI_PREVIEW");
         if (!string.IsNullOrEmpty(preview)) { FeatureChecks.Preview(preview); return; }
         var pathway = Environment.GetEnvironmentVariable("DUALROSTER_PATHWAY_CHECKS");

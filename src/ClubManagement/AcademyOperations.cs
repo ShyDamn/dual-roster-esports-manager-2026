@@ -53,6 +53,9 @@ internal static class AcademyOperations
             return UiText.T("Медиадень доступен раз в 14 дней.", "Media day can be held every 14 days.");
         if (PlayerAvailability.Busy(academy, 1))
             return UiText.T("На сегодня назначен турнир. Выбери свободный день.", "A tournament is scheduled today. Pick a free day.");
+        if (MapRotation.MapRotationService.IsCampScheduled(academy, Today) ||
+            SponsorObligations.SponsorObligationsService.HasRosterCommitment(academy, Today))
+            return UiText.T("Этот день уже занят буткемпом или работой со спонсором.", "A map bootcamp or sponsor commitment is already scheduled today.");
         var roster = academy.GetMainSquadPlayers();
         var players = Enumerable.Range(0, roster.Count).Select(i => roster[i])
             .Where(x => x != null && x.PhysicalStatus?.CurrentStatus == PhysicalStatusType.Active).ToArray();
@@ -151,7 +154,7 @@ internal static class AcademyMapTrainingPatch
         var tick = $"{SlotController.CurrentSlot}|{team.Id}|{GlobalValues.CurrentDate.Ticks}";
         if (_lastTick == tick) return;
         _lastTick = tick;
-        if (PlayerAvailability.Busy(team, 1)) return;
+        if (PlayerAvailability.Busy(team, 1) || MapRotation.MapRotationService.CanTrainToday(team)) return;
         var coach = DataStaffs.GetByRoleAndTeam(StaffRole.Coach, team.Id);
         var facility = AcademyOperations.FacilityEnd(DataFinances.Academy) > AcademyOperations.Today;
         var gain = (coach?.PhysicalStatus?.CurrentStatus == PhysicalStatusType.Active ? .12f : 0f) + (facility ? .18f : 0f);

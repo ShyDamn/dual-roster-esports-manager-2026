@@ -116,6 +116,8 @@ public sealed class FinanceReportPanel : MonoBehaviour
             () => { Close(); AnnualCircuitIncentivePanel.Show(transform); });
         NativeUi.Button(management.transform, UiText.T("Поездки на LAN", "LAN travel"), _font,
             () => { Close(); LanTravelProfilePanel.Show(transform); });
+        NativeUi.Button(management.transform, UiText.T("Сезон клуба", "Club season"), _font,
+            () => { Close(); SeasonPanel.Show(transform); });
         if (_forecast)
         {
             ClubBudgetForecast.Render(_body.transform, _font, _scope);

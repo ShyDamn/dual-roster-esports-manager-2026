@@ -1,8 +1,27 @@
-Dual Roster 0.6.0 beta — validation, 2026-12-02
+Dual Roster 0.7.0 beta — validation, 2026-12-03
 Windows x64, Esports Manager 2026 Steam build 26012398
 GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
 
-Проверки в игре на отдельных копиях карьеры
+Проверки 0.7.0 в игре на отдельных копиях карьеры
+- В «Финансах» открываются «Турниры клуба», «Сезон клуба» и все четыре
+  раздела сезона. Интерфейс финансов проверен на русском и английском.
+- Объявленная ротация меняет активный пул игры в выбранный день. Начатый
+  турнир использует прежние карты, а новый матч получает новый пул из семи.
+- Буткемп улучшает выбранную карту у обоих составов и занимает время
+  обычной тренировки. Повторный вызов не удваивает оплату и прирост.
+  После перезапуска сохранились новый пул, прогресс и записи об оплате.
+- В календаре обнаружена последовательность Open Lane League, Summit
+  Clash и Catalyst Championship с отдельными датами и окнами посева.
+  Добавленный слот прошёл штатный посев Summit Clash в сетку первого
+  этапа. Непрерывное прохождение всех трёх турниров не входило в прогон.
+- В Bounty выбор соперника создаёт штатное расписание матчей. Проверочная
+  победа 2:0 зачислила $30 000 один раз. Матч других команд завершился
+  через штатную пакетную симуляцию без изменения бюджета игрока.
+- Медиадень записывается на свободную дату и переводит выбранных игроков
+  в штатный статус мероприятия. После перезапуска в бюджете осталась
+  одна выплата. Повторный вызов сохранил сумму и доступность игроков.
+
+Проверки 0.6.0 на той же сборке игры
 - Все шесть игроков FaZe, название клуба и исторический ник свободного
   агента отображаются по каталогу с исходными ID в начатой карьере.
 - Источник имён сверяет 6 230 записей игроков и 331 команду. Каталог
@@ -25,7 +44,8 @@ GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24
   историю наклеек и две независимые пятёрки академии после перезапуска.
 
 Code checks
-- Nine independent suites cover package loading, localization, identity
-  aliases, budget math, Major royalties and travel, annual club
-  incentive, academy pathway, player development, and roster rules.
-- Native game checks use marked, isolated career copies and disabled audio.
+- Thirteen independent suites cover package loading, localization, identity
+  aliases, budget math, Major royalties and LAN travel, annual incentives,
+  academy recruitment, player development, roster rules, map rotations,
+  the open-cup pathway, Bounty drafts and settlements, and sponsorship.
+- All native game checks use marked, isolated career copies and disabled audio.

@@ -1,4 +1,5 @@
 using DualRoster.Shared;
+using DualRoster.SponsorObligations;
 using TMPro;
 using UnityEngine;
 
@@ -32,6 +33,21 @@ internal static class ClubBudgetForecast
         NativeUi.Label(parent, UiText.T(
             "В прогнозе действующие контракты, заявленные LAN и расчётные возмещения по условиям поездки. Переводы организаторов учитываются в день ожидаемого возврата.",
             "Includes active contracts, registered LANs, and estimated travel reimbursements on the date they are expected."), font, 18, 76);
+        var main = GlobalValues.DataTeam;
+        if (scope != ReportScope.Academy) RenderSponsorExposure(parent, font, main, UiText.Main, today);
+        if (scope != ReportScope.Main) RenderSponsorExposure(parent, font, main?.GetAcademyTeam(), UiText.Academy, today);
+    }
+
+    private static void RenderSponsorExposure(Transform parent, TMP_FontAsset font, DataTeam? team, string roster, DateTime today)
+    {
+        if (team == null) return;
+        var sponsor = SponsorObligationsForecast.Build(team, today);
+        if (sponsor.PendingDeliverables == 0 && sponsor.ConditionalCredit == 0 && sponsor.MaximumPenalty == 0) return;
+        var upside = UiText.Money(sponsor.ConditionalCredit);
+        var downside = UiText.Money(sponsor.MaximumPenalty);
+        NativeUi.Label(parent, UiText.T(
+            $"{roster} · {sponsor.CampaignName} · возможная выплата {upside} · риск штрафа до {downside}. Суммы условные.",
+            $"{roster} · {sponsor.CampaignName} · conditional credit {upside} · maximum penalty {downside}."), font, 18, 52);
     }
 
     internal static (BudgetProjection Total, (string Name, BudgetProjection Projection)[] Wallets) Build(ReportScope scope, DateTime today)
