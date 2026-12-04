@@ -22,6 +22,8 @@
 
 Для новой карьеры с реальными составами и портретами в Steam выберите «Подписаться на все необходимые предметы» на странице Dual Roster. Если подписка на мод уже есть, подключите [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860) и [World Updated images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789995397) в блоке связанных предметов. Steam загружает файлы исходных авторов. Если игра предлагает выбор базы, в её меню Workshop выберите World Updated и нажмите «Использовать» перед созданием карьеры.
 
+В связанных предметах есть [Fnatic 2026](https://steamcommunity.com/sharedfiles/filedetails/?id=3823368312), авторская адаптация клубной формы. Примерка доступна на вкладке Workshop в редакторе формы.
+
 Dual Roster добавляет полные пятёрки Spirit Academy, BESTIA Academy и Young TigeRES при импорте совместимой версии World Updated. Обновление определяется по исходным составам. В ранее созданной карьере действуют ростеры из сохранения. Для штатной базы по-прежнему доступен запасной источник «Фото из Real images офлайн» в меню Dual Roster. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 
 В новой карьере со старой версией World Updated в старт MOUZ NXT попадает deeN, а в старт Vitality Academy — Yoghi. opdust и Dafra1D остаются в своих академиях. Исправление применяется при точном совпадении шести игроков и исходной пятёрки соответствующего состава. [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860)
@@ -107,6 +109,8 @@ DLL появляются в `build/`; сборка не устанавливае
 Choose **Dual Roster** next to Finance in the career sidebar for the club season, academy management, scouting and the forecast. You can still open the hub through **Finance → Club events → Club season**.
 
 For a new career with real rosters and portraits, choose **Subscribe to all required items** on the Dual Roster Workshop page. Existing subscribers can add [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860) and [World Updated images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789995397) from the linked items. Steam downloads these packs from their original publishers. If the game offers a database choice, select and use World Updated in its Workshop menu before creating the career.
+
+The linked items include [Fnatic 2026](https://steamcommunity.com/sharedfiles/filedetails/?id=3823368312), a community adaptation of the club jersey. Try it in the jersey editor's Workshop tab.
 
 Dual Roster adds complete Spirit Academy, BESTIA Academy and Young TigeRES starting fives when it imports a compatible World Updated snapshot. Each correction checks the original roster. Existing careers continue with their saved rosters. **Real images offline** remains available in the Dual Roster hub for the default database. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 

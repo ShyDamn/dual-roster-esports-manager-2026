@@ -16,6 +16,23 @@ internal static class WorldWorkshopAcademyChecks
     {
         VerifyStartingFive();
         if (Environment.GetEnvironmentVariable("DUALROSTER_CHECK_SUBSCRIBED_IMAGES") == "1") VerifySubscribedImages();
+        if (Environment.GetEnvironmentVariable("DUALROSTER_CHECK_SUBSCRIBED_JERSEY") == "1") VerifySubscribedJersey();
+    }
+
+    private static void VerifySubscribedJersey()
+    {
+        const ulong item = 3823368312UL;
+        var set = WorkshopKitsInstaller._sets.ToArray().SingleOrDefault(candidate => candidate.FileId == item);
+        FeatureChecks.Check(set != null && !set.IsBroken && set.Kits.Count == 1,
+            "the native jersey installer registers the subscribed Fnatic pack");
+        var team = DataTeams.Get("Fnatic");
+        FeatureChecks.Check(team != null && set!.Kits[0].teamId == team.Id, "the subscribed jersey targets the native Fnatic team");
+        var kit = WorkshopKitsInstaller.ToKit(set!.Kits[0]);
+        var keys = new[] { kit.CustomImage, kit.BackImage, kit.SleeveAImage, kit.SleeveBImage };
+        var prefix = WorkshopKitsCatalog.ImagePrefix(item);
+        FeatureChecks.Check(keys.All(key => key.StartsWith(prefix, StringComparison.Ordinal) &&
+                                            TextureStorage.GetOrLoadPersistentTexture(key) != null),
+            "native Steam jersey textures resolve on the front, back, and both sleeves");
     }
 
     private static void VerifySubscribedImages()
