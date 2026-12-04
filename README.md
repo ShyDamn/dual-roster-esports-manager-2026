@@ -4,7 +4,7 @@
 
 ## Русский
 
-**0.7.5 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
+**0.7.6 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
 
 ### Возможности
 
@@ -20,7 +20,9 @@
 
 В карьере выберите **Dual Roster** в левом меню рядом с «Финансы». Там доступны сезон клуба, управление академией, отчёт скаута и прогноз. Прежний вход через «Финансы → Турниры клуба → Сезон клуба» тоже открывает эти функции.
 
-Если Steam уже скачал пакет Real images, внизу меню появляется переключатель «Фото из Real images офлайн». Он добавляет скачанные портреты и эмблемы как запасной источник, после пользовательской папки и штатных источников Workshop. После переключения заново откройте карточку игрока. Составы на старте карьеры и форма в 3D задаются отдельной базой и комплектами формы. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
+Для новой карьеры с реальными составами и портретами в Steam выберите «Подписаться на все необходимые предметы» на странице Dual Roster. Если подписка на мод уже есть, подключите [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860) и [World Updated images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789995397) в блоке связанных предметов. Steam загружает файлы исходных авторов. Если игра предлагает выбор базы, в её меню Workshop выберите World Updated и нажмите «Использовать» перед созданием карьеры.
+
+Dual Roster добавляет полные пятёрки Spirit Academy, BESTIA Academy и Young TigeRES при импорте совместимой версии World Updated. Обновление определяется по исходным составам. В ранее созданной карьере действуют ростеры из сохранения. Для штатной базы по-прежнему доступен запасной источник «Фото из Real images офлайн» в меню Dual Roster. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 
 В новой карьере со старой версией World Updated в старт MOUZ NXT попадает deeN, а в старт Vitality Academy — Yoghi. opdust и Dafra1D остаются в своих академиях. Исправление применяется при точном совпадении шести игроков и исходной пятёрки соответствующего состава. [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860)
 
@@ -54,7 +56,7 @@
 1. Подпишитесь в Workshop и дождитесь загрузки. Закройте игру.
 2. Запустите `Install.cmd` из `SteamLibrary/steamapps/workshop/content/2749950/3819071177`. При отказе Windows в записи запустите его от имени администратора.
 3. В папке игры откройте `DualRoster/Steam-LaunchOptions.txt`. Скопируйте строку в Steam → свойства игры → параметры запуска. Это однократная настройка обновлятора. Если у вас уже есть собственный сторонний запускатель, сначала согласуйте их совместную настройку.
-4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.5 включён`.
+4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.6 включён`.
 
 **При переходе с 0.3.x установщик и настройка параметров запуска нужны один раз.** Обычная подписка сама по себе не устанавливает загрузчик с кодом.
 
@@ -81,6 +83,7 @@
 ```powershell
 ./Build.ps1 -GamePath 'C:\Program Files (x86)\Steam\steamapps\common\Esports Manager 2026'
 dotnet run --project tests/WorkshopChecks.csproj -c Release
+dotnet run --project tests/WorkshopRosterChecks/WorkshopRosterChecks.csproj -c Release
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/UpdaterChecks.ps1 -WorkRoot '<temporary workspace>'
 ```
 
@@ -90,7 +93,7 @@ DLL появляются в `build/`; сборка не устанавливае
 
 ## English
 
-**0.7.5 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
+**0.7.6 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
 
 - Independent tournament registration and withdrawal, exact rank/player requirements, the conflicting event's name, and a warning when an eligible sibling roster has not entered.
 - Three invitation actions: register main, register academy, decline. Decline remains available when neither roster is eligible, closes both invitations and survives reload. Existing entries are preserved.
@@ -103,7 +106,9 @@ DLL появляются в `build/`; сборка не устанавливае
 
 Choose **Dual Roster** next to Finance in the career sidebar for the club season, academy management, scouting and the forecast. You can still open the hub through **Finance → Club events → Club season**.
 
-If Steam has already downloaded Real images, the hub offers a **Real images offline** switch. It adds the local pack as a fallback behind local custom and native Workshop sources. Reopen a player profile after changing it. A separate database and kit packs supply starting rosters and 3D jerseys. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
+For a new career with real rosters and portraits, choose **Subscribe to all required items** on the Dual Roster Workshop page. Existing subscribers can add [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860) and [World Updated images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789995397) from the linked items. Steam downloads these packs from their original publishers. If the game offers a database choice, select and use World Updated in its Workshop menu before creating the career.
+
+Dual Roster adds complete Spirit Academy, BESTIA Academy and Young TigeRES starting fives when it imports a compatible World Updated snapshot. Each correction checks the original roster. Existing careers continue with their saved rosters. **Real images offline** remains available in the Dual Roster hub for the default database. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 
 New careers importing the older World Updated rosters start deeN for MOUZ NXT and Yoghi for Vitality Academy. opdust and Dafra1D stay in their academies. Each correction requires an exact match for the six player IDs and the original starting order. [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860)
 

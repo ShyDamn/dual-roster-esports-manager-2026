@@ -21,6 +21,7 @@ internal static class RuntimeChecks
         if (advanced == "aging") { AgingProgressionChecks.Run(); return; }
         if (advanced == "academy-db") { WorldAcademyChecks.Run(); return; }
         if (advanced == "academy-starting-five") { WorldAcademyChecks.VerifyStartingFive(); return; }
+        if (advanced == "workshop-academies") { WorldWorkshopAcademyChecks.Run(); return; }
         if (advanced == "new-portrait") { IdentityMedia.IdentityMediaChecks.CaptureNewPortrait(); return; }
         if (advanced is "local-kit" or "local-kit-preview") { IdentityMedia.LocalKitChecks.Run(advanced == "local-kit-preview"); return; }
 #endif

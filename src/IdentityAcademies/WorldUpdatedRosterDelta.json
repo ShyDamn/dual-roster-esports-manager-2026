@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "verifiedThrough": "2026-12-04",
+  "scope": "new-career-import",
+  "sourceWorkshopItemId": "3789978860",
+  "changes": [
+    {
+      "parentId": "Spirit",
+      "academyId": "Spirit Academy",
+      "expectedCurrentMemberIds": ["VILBy", "s1nside", "Kiryasoo", "Netrix"],
+      "starterIds": ["VILBy", "s1nside", "Kiryasoo", "Netrix", "Tresh"],
+      "playerChanges": [
+        {
+          "operation": "insert",
+          "id": "Tresh",
+          "aliasesToRejectIfPresent": ["Tresh", "Artem Mironov"],
+          "set": {
+            "Nick": "Tresh",
+            "Name": "Artem",
+            "Surname": "Mironov",
+            "Country": "Russia",
+            "Team": "Spirit Academy",
+            "Role1": "Rifler",
+            "Birthdate": "01.01.2008",
+            "HLTV": "https://www.hltv.org/player/26300/tresh",
+            "Gender": "MALE",
+            "Earnings": "0",
+            "CreatedBy": "Dual Roster"
+          },
+          "gameRatings": {
+            "Skill": 9, "Potential": 14, "AWP": 5, "Rifle": 10, "Pistol": 8, "Reaction": 8,
+            "Tactic": 8, "Leader": 5, "Creativity": 10, "Teamwork": 8, "Conflict": 7,
+            "Morale": 9, "Loyalty": 9, "Grenades": 9, "Clutch": 7, "PR": 28, "Productivity": 8,
+            "Stress Resistance": 8, "Perception": 9, "Health": 10, "Strength": 8, "Endurance": 7
+          },
+          "birthdateStatus": "simulated-age-18"
+        }
+      ],
+      "sources": [
+        { "date": "2026-11-30", "url": "https://www.hltv.org/matches/2400668/aimclub-vs-spirit-academy-cct-2026-europe-series-15" },
+        { "url": "https://t.me/TSpiritacademy/637" },
+        { "url": "https://www.hltv.org/player/26300/tresh" }
+      ]
+    },
+    {
+      "parentId": "BESTIA",
+      "academyId": "BESTIA Academy",
+      "expectedCurrentMemberIds": ["Jotag3", "F4QQ", "Lekzi", "agt"],
+      "starterIds": ["Jotag3", "F4QQ", "Lekzi", "agt", "busan-"],
+      "playerChanges": [
+        {
+          "operation": "update",
+          "id": "busan-",
+          "expect": {
+            "Nick": "busan-",
+            "Name": "",
+            "Surname": "",
+            "Country": "Argentina",
+            "Team": "",
+            "Role1": "Rifler",
+            "FromFaceIt": "1"
+          },
+          "set": {
+            "Nick": "busan",
+            "Name": "Jeronimo",
+            "Surname": "Gonzalez",
+            "Team": "BESTIA Academy",
+            "Birthdate": "01.01.2007",
+            "HLTV": "https://www.hltv.org/player/25229/busan",
+            "Faceit": "https://www.faceit.com/en/players/busan-"
+          },
+          "gameRatings": {
+            "Skill": 6, "Potential": 12, "AWP": 3, "Rifle": 7, "Pistol": 3, "Reaction": 6,
+            "Tactic": 2, "Leader": 3, "Creativity": 5, "Teamwork": 4, "Conflict": 6,
+            "Morale": 5, "Loyalty": 5, "Grenades": 5, "Clutch": 5, "PR": 18, "Productivity": 8,
+            "Stress Resistance": 6, "Perception": 10, "Health": 10, "Strength": 9, "Endurance": 10
+          },
+          "birthdateStatus": "simulated-age-19"
+        }
+      ],
+      "sources": [
+        { "date": "2026-11-28", "url": "https://draft5.gg/partida/47902-BESTIA-Academy-vs-paiN-Academy-Liga-Gamers-Club-Relegation-Serie-A-Dezembro26" },
+        { "date": "2026-12-02", "url": "https://draft5.gg/partida/47916-Mira-vs-BESTIA-Academy-Liga-Gamers-Club-Serie-A%3A-Dezembro26" },
+        { "url": "https://draft5.gg/jogador/5026-busan" },
+        { "url": "https://www.faceit.com/api/users/v1/nicknames/busan-" },
+        { "url": "https://viewyourteam.com/cs/players/busan" }
+      ]
+    },
+    {
+      "parentId": "Nuclear TigeRES",
+      "academyId": "Young TigeRES",
+      "expectedCurrentMemberIds": ["sol", "Gashhhi4", "z3ndy", "motya"],
+      "starterIds": ["sol", "Gashhhi4", "z3ndy", "motya", "c0ldzy"],
+      "playerChanges": [
+        {
+          "operation": "update",
+          "id": "sol",
+          "expect": {
+            "Nick": "sol",
+            "Name": "Kirill",
+            "Surname": "Simagin",
+            "Birthdate": "08.08.2001",
+            "Country": "Russia",
+            "Team": "Young TigeRES",
+            "Role1": "In-game leader"
+          },
+          "set": { "Nick": "solb" }
+        },
+        {
+          "operation": "insert",
+          "id": "c0ldzy",
+          "aliasesToRejectIfPresent": ["c0ldzy", "coldzy", "Matvey Zarubin", "Matvei Zarubin"],
+          "set": {
+            "Nick": "c0ldzy",
+            "Name": "Matvey",
+            "Surname": "Zarubin",
+            "Country": "Russia",
+            "Team": "Young TigeRES",
+            "Role1": "AWPer",
+            "Birthdate": "18.01.2009",
+            "HLTV": "https://www.hltv.org/player/26848/c0ldzy",
+            "Gender": "MALE",
+            "Earnings": "0",
+            "CreatedBy": "Dual Roster"
+          },
+          "gameRatings": {
+            "Skill": 8, "Potential": 16, "AWP": 10, "Rifle": 7, "Pistol": 6, "Reaction": 5,
+            "Tactic": 4, "Leader": 4, "Creativity": 4, "Teamwork": 7, "Conflict": 4,
+            "Morale": 6, "Loyalty": 6, "Grenades": 8, "Clutch": 7, "PR": 20, "Productivity": 8,
+            "Stress Resistance": 6, "Perception": 10, "Health": 10, "Strength": 9, "Endurance": 10
+          },
+          "birthdateStatus": "published-by-secondary-source",
+          "ratingsReferenceIds": ["tronic", "Kiryasoo", "yoki", "eSx", "segukawa", "larlo"]
+        }
+      ],
+      "sources": [
+        { "date": "2026-10-10", "url": "https://t.me/nucleartigeres/2147" },
+        { "date": "2026-12-01", "url": "https://ensigame.com/matches/cs-2/2283583-tulpar-tpr-vs-young-tigeres-yt-epl-01-12-26" },
+        { "url": "https://www.hltv.org/team/13796/young-tigeres" },
+        { "url": "https://www.hltv.org/player/26848/c0ldzy" },
+        { "url": "https://www.temshik.ru/news/esports/young-tigeres-podpisali-sol-i-c0ldzy-ks2" }
+      ]
+    }
+  ]
+}
