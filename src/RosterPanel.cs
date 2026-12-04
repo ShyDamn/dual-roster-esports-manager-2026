@@ -90,7 +90,7 @@ public sealed class RosterPanel : MonoBehaviour
         {
             if (Environment.GetEnvironmentVariable("DUALROSTER_CLUB_MENU_CHECKS") == "1" &&
                 !ClubManagement.ClubMenuChecks.HasHomeRanking()) return;
-            if (Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS") is "new-portrait" or "academy-db")
+            if (Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS") is "new-portrait" or "academy-db" or "local-kit-preview")
             {
                 if (!ClubManagement.ClubMenuChecks.HasHomeRanking()) return;
                 if (_testViewReadyAt == 0) _testViewReadyAt = Time.unscaledTime + 1.5f;

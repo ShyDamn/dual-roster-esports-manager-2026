@@ -20,13 +20,18 @@ PLAYER_FIELDS = (
 # overrides are listed in src/Identity/IDENTITY-SOURCES.md.
 PUBLIC_PLAYER_NAMES = {
     "0yaya": ("ay0k", "Maksims", "Beloglazovs"),
+    "Dye4a": ("Dy4ka", "Stanislav", "Duchka"),
+    "ELUSVIX": ("ELUSIVE", "Ruan", "van Wyk"),
     "Joreyy": ("Joey", "Yeray", "Serrano Pérez"),
     "Nikdoioune": ("Nikodeon", "Nikolai", "Sørensen"),
+    "RozbrttMo": ("RoberttMP", "Robert-Petronel", "Maltezu"),
     "Spixen": ("Spinx", "Lotan", "Giladi"),
     "arxen": ("apEX", "Dan", "Madesclaire"),
+    "deaNz": ("deaNz", "Efe Deniz", "Ocakçı"),
     "fanls": ("FalleN", "Gabriel", "Toledo"),
     "flameon": ("flameZ", "Shahar", "Shushan"),
     "korz": ("ropz", "Robin", "Kool"),
+    "kragi": ("kraghen", "Tobias", "Kragh Jensen"),
     "kserto": ("KSCERATO", "Kaike", "Cerato"),
     "mezix": ("mezii", "William", "Merriman"),
     "mlodo": ("molodoy", "Danil", "Golubenko"),

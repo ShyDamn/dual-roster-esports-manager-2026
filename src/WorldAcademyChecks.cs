@@ -3,17 +3,33 @@ namespace DualRoster;
 
 internal static class WorldAcademyChecks
 {
+    internal static void VerifyStartingFive()
+    {
+        var main = GlobalValues.DataTeam;
+        var academy = main?.GetAcademyTeam();
+        FeatureChecks.Check(main?.Id == "MOUZ" && academy?.Id == "MOUZ NXT", "a fresh career started using the World Updated academy relationship");
+        CheckStartingFive(academy!, new[] { "ay0k", "Nikodeon", "eSx", "mixer", "deeN" }, "opdust");
+        var vitality = DataTeams.Get("Vitality")?.GetAcademyTeam();
+        FeatureChecks.Check(vitality?.Id == "Vitality Academy", "World Updated links Vitality Academy to Team Vitality");
+        CheckStartingFive(vitality!, new[] { "lucaZ", "Reqqen", "Katkame", "patrenzo", "Yoghi" }, "Dafra1D");
+        Plugin.Logger.LogInfo("NATIVE ACADEMY STARTING FIVE CHECKS PASSED");
+    }
+
+    private static void CheckStartingFive(DataTeam academy, string[] expected, string reserve)
+    {
+        var starters = RosterRules.TournamentRosterRuleService.MainSquadIds(academy);
+        Plugin.Logger.LogInfo($"WORLD ACADEMY STARTERS {academy.Id}: {string.Join(",", starters)}");
+        FeatureChecks.Check(starters.SequenceEqual(expected), $"World Updated loads the verified five {academy.Id} starters");
+        FeatureChecks.Check(academy.FullSquad.Count == 6 && academy.FullSquad.Contains(reserve) && !starters.Contains(reserve),
+            $"World Updated keeps {reserve} on the bench for {academy.Id}");
+    }
+
     internal static void Run()
     {
+        VerifyStartingFive();
         var main = GlobalValues.DataTeam ?? throw new InvalidOperationException("The test career did not start.");
         var academy = main.GetAcademyTeam() ?? throw new InvalidOperationException("World Updated does not have the expected academy.");
-        FeatureChecks.Check(main.Id == "MOUZ" && academy.Id == "MOUZ NXT", "the native new career loaded the separate World Updated database and MOUZ affiliation");
-        var order = RosterRules.TournamentRosterRuleService.MainSquadIds(academy);
         var expected = new[] { "ay0k", "Nikodeon", "eSx", "mixer", "deeN" };
-        Plugin.Logger.LogInfo($"WORLD ACADEMY IMPORT: native starting five={string.Join(",", order)}");
-        FeatureChecks.Check(order.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(expected), "native starting five matches the verified MOUZ NXT entry");
-        FeatureChecks.Check(academy.FullSquad.Contains("opdust") && !order.Contains("opdust", StringComparer.OrdinalIgnoreCase),
-            "the imported academy still has its named bench player");
         var media = Environment.GetEnvironmentVariable("DUALROSTER_WORLD_MEDIA_ROOT") ??
             throw new InvalidOperationException("The paired World Updated image source is missing.");
         CustomAssetOverride.SetRootForTesting(media);

@@ -12,10 +12,13 @@ internal static class IdentityMediaChecks
     internal static void CaptureNewPortrait()
     {
         if (!Plugin.TestMode) throw new InvalidOperationException("Use a marked test career.");
-        var player = DataPlayers.Get("Snappi") ?? throw new InvalidOperationException("The audited Snappi record is unavailable.");
+        var playerId = Environment.GetEnvironmentVariable("DUALROSTER_NEW_PORTRAIT_PLAYER") ?? "Snappi";
+        var player = DataPlayers.Get(playerId) ?? throw new InvalidOperationException($"The audited player record {playerId} is unavailable.");
         var root = Environment.GetEnvironmentVariable("DUALROSTER_NEW_PORTRAIT_ROOT") ?? throw new InvalidOperationException("Set the staged image root.");
         CustomAssetOverride.SetRootForTesting(root);
         ImageLoader.RecordedSprites?.Clear();
+        if (Environment.GetEnvironmentVariable("DUALROSTER_VERIFY_PORTRAIT_BATCH") == "1")
+            VerifyPortraitBatch(root);
         FeatureChecks.Check(TryPortrait(player, out var original) && SpriteSize(original) == PngSize(Path.Combine(root, "Players", player.Id + ".png")),
             "the native lookup loads the newly archived original portrait by player ID");
         var navigation = MainWindows.Instance ?? throw new InvalidOperationException("The native career window is unavailable.");
@@ -23,9 +26,37 @@ internal static class IdentityMediaChecks
         var profile = UnityEngine.Object.FindObjectOfType<PlayerOverview>();
         var avatar = profile?._avatar;
         FeatureChecks.Check(profile?._player?.Id == player.Id && avatar != null && !avatar.loadedDefault && avatar._logo?.sprite != null,
-            "the native Snappi card displays a real custom portrait");
-        UiPreviewChecks.Begin();
+            $"the native player card displays a real custom portrait for {playerId}");
+        var verifyChelleos = playerId == "cheleloi";
+        if (verifyChelleos)
+        {
+            FeatureChecks.Check(profile!._biography.text.StartsWith("Michael Hawkins (chelleos)", StringComparison.Ordinal),
+                "the native biography displays the confirmed full player name and nickname");
+        }
+        UiPreviewChecks.Begin(verifyChelleos ? VerifyComparisonNickname : null);
         Plugin.Logger.LogInfo("NATIVE NEW PORTRAIT CHECKS PASSED");
+    }
+
+    private static void VerifyComparisonNickname()
+    {
+        var labels = UnityEngine.Object.FindObjectsOfType<ComparisonLineView>()
+            .Where(row => row.gameObject.activeInHierarchy).Select(row => row._name?.text).ToArray();
+        FeatureChecks.Check(labels.Contains("chelleos") && !labels.Contains("cheleloi"),
+            $"the native comparison chart displays the confirmed player nickname (seen: {string.Join(", ", labels)})");
+    }
+
+    private static void VerifyPortraitBatch(string root)
+    {
+        var files = Directory.GetFiles(Path.Combine(root, "Players"), "*.png");
+        FeatureChecks.Check(files.Length > 0, "there are staged portraits to check");
+        foreach (var path in files)
+        {
+            var id = Path.GetFileNameWithoutExtension(path);
+            var player = DataPlayers.Get(id);
+            FeatureChecks.Check(player != null && TryPortrait(player, out var sprite) && SpriteSize(sprite) == PngSize(path),
+                $"native lookup renders the staged portrait by ID {id}");
+        }
+        Plugin.Logger.LogInfo($"NATIVE PORTRAIT BATCH CHECKS PASSED: count={files.Length}");
     }
 
     internal static void Run()

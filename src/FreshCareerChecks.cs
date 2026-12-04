@@ -25,7 +25,8 @@ internal static class FreshCareerChecks
             Attributes = new Attributes()
         };
         menu._organizationModel = team;
-        menu.ConfirmContract(false, false, false, 2026);
+        var unattended = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS") == "continuous";
+        menu.ConfirmContract(false, false, unattended, 2026);
         Plugin.Logger.LogInfo($"FRESH CAREER CREATED: team={teamId}, slot={SlotController.CurrentSlot}");
     }
 }

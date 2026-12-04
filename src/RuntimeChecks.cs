@@ -11,6 +11,8 @@ internal static class RuntimeChecks
     {
 #if DUALROSTER_TESTING
         var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
+        if (advanced is "continuous" or "continuous-reload" or "continuous-resume") { ContinuousCareerChecks.Begin(advanced); return; }
+        if (advanced == "calendar-profile") { ContinuousCareerChecks.ProfileSavedDay(); return; }
         if (advanced is "journey" or "tournament")
         {
             UiPreviewChecks.BeginJourney(advanced == "tournament");
@@ -18,7 +20,9 @@ internal static class RuntimeChecks
         }
         if (advanced == "aging") { AgingProgressionChecks.Run(); return; }
         if (advanced == "academy-db") { WorldAcademyChecks.Run(); return; }
+        if (advanced == "academy-starting-five") { WorldAcademyChecks.VerifyStartingFive(); return; }
         if (advanced == "new-portrait") { IdentityMedia.IdentityMediaChecks.CaptureNewPortrait(); return; }
+        if (advanced is "local-kit" or "local-kit-preview") { IdentityMedia.LocalKitChecks.Run(advanced == "local-kit-preview"); return; }
 #endif
         if (Environment.GetEnvironmentVariable("DUALROSTER_IDENTITY_MESSAGING_CHECKS") == "1")
         {

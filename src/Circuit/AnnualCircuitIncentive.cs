@@ -13,6 +13,11 @@ internal static class AnnualCircuitIncentive
     private static DateTime _lastAttemptDate = DateTime.MinValue;
     private static string _lastAttemptSlot = "";
     private static string _lastAttemptClub = "";
+    private static ClosedPayout? _closedWithoutAward;
+#if DUALROSTER_TESTING
+    internal static bool UsedClosedPayoutResult { get; private set; }
+    internal static long DailyPayoutMilliseconds { get; set; }
+#endif
 
     internal static CircuitSeason BuildSeason(int year, DateTime asOf) => CircuitSeasonReader.Build(year, asOf);
 
@@ -35,9 +40,8 @@ internal static class AnnualCircuitIncentive
         lock (PaymentLock)
         {
             if (CircuitIncentivePolicy.HasReceipt(season.Year, ReadTransactions(ledger))) return false;
-            var standing = season.Standings.FirstOrDefault(row => row.ClubId == clubId);
-            if (standing == null || !standing.Eligible || !standing.AwardRank.HasValue ||
-                standing.Payout <= 0 || standing.Payout > int.MaxValue) return false;
+            var standing = PayableStanding(season, clubId);
+            if (standing == null) return false;
 
             var engine = FinancesEventEngine.Instance;
             if (engine == null) return false;
@@ -59,6 +63,9 @@ internal static class AnnualCircuitIncentive
 
     internal static void ProcessGameDate(DateTime date)
     {
+#if DUALROSTER_TESTING
+        UsedClosedPayoutResult = false;
+#endif
         var seasonYear = date.Year - 1;
         if (!CircuitIncentivePolicy.IsPayoutWindow(date, seasonYear)) return;
 
@@ -73,11 +80,23 @@ internal static class AnnualCircuitIncentive
             _lastAttemptDate = date.Date;
             _lastAttemptSlot = slot;
             _lastAttemptClub = clubId;
-            if (PaidAmount(seasonYear, ledger) > 0 || HasReceipt(seasonYear, ledger) ||
-                !IsSeasonClosed(seasonYear, date)) return;
+            var payout = new CareerPayout(slot, clubId, seasonYear);
+            if (_closedWithoutAward is { } settled && settled.Payout == payout && date.Date >= settled.ClosedOn)
+            {
+#if DUALROSTER_TESTING
+                UsedClosedPayoutResult = true;
+#endif
+                return;
+            }
+            if (HasReceipt(seasonYear, ledger) || !IsSeasonClosed(seasonYear, date)) return;
             try
             {
                 var season = BuildSeason(seasonYear, date);
+                if (PayableStanding(season, clubId) == null)
+                {
+                    _closedWithoutAward = new(payout, date.Date);
+                    return;
+                }
                 TryPostReward(date, season, clubId, ledger);
             }
             catch (Exception e)
@@ -86,6 +105,34 @@ internal static class AnnualCircuitIncentive
             }
         }
     }
+
+    internal static void HistoricalTournamentCompleted(DataTournament tournament)
+    {
+        if (!IsCircuitEvent(tournament) || tournament.State != TournamentState.Finished) return;
+        lock (PaymentLock)
+        {
+            if (_closedWithoutAward is not { } settled) return;
+            var year = tournament.DateStart.Year;
+            if (year < settled.Payout.SeasonYear - 1 || year > settled.Payout.SeasonYear) return;
+            ResetDailyPayout();
+        }
+    }
+
+    internal static void ResetDailyPayout()
+    {
+        lock (PaymentLock)
+        {
+            _closedWithoutAward = null;
+            _lastAttemptDate = DateTime.MinValue;
+        }
+    }
+
+    private static CircuitStanding? PayableStanding(CircuitSeason season, string clubId) =>
+        season.Standings.FirstOrDefault(row => row.ClubId == clubId && row.Eligible && row.AwardRank.HasValue &&
+            row.Payout is > 0 and <= int.MaxValue);
+
+    private readonly record struct CareerPayout(string Slot, string Club, int SeasonYear);
+    private sealed record ClosedPayout(CareerPayout Payout, DateTime ClosedOn);
 
     private static IEnumerable<CircuitTransaction> ReadTransactions(BudgetLedger ledger)
     {
@@ -380,7 +427,31 @@ internal static class AnnualCircuitPayoutPatch
     [HarmonyPriority(Priority.Last)]
     private static void Postfix()
     {
+#if DUALROSTER_TESTING
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
         try { AnnualCircuitIncentive.ProcessGameDate(new DateTime(GlobalValues.CurrentDate.Ticks)); }
         catch (Exception e) { Plugin.Logger.LogWarning($"Annual Circuit check failed: {e.Message}"); }
+#if DUALROSTER_TESTING
+        finally { AnnualCircuitIncentive.DailyPayoutMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000 / System.Diagnostics.Stopwatch.Frequency; }
+#endif
     }
+}
+
+[HarmonyPatch(typeof(SlotController), nameof(SlotController.ResetGameData))]
+internal static class AnnualCircuitCareerResetPatch
+{
+    private static void Prefix() => AnnualCircuitIncentive.ResetDailyPayout();
+}
+
+[HarmonyPatch]
+internal static class AnnualCircuitHistoryUpdatePatch
+{
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(DataTournament), nameof(DataTournament.Finish));
+        yield return AccessTools.Method(typeof(DataTournament), nameof(DataTournament.RestoreLostFinish));
+    }
+
+    private static void Postfix(DataTournament __instance) => AnnualCircuitIncentive.HistoricalTournamentCompleted(__instance);
 }

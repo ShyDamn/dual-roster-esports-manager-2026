@@ -35,6 +35,23 @@ internal static class IdentityDisplay
         if (!string.Equals(current, replacement, StringComparison.Ordinal)) fullName.text = replacement;
     }
 
+    internal static void PlayerOverview(PlayerOverview profile)
+    {
+        var player = profile._player;
+        PlayerNick(player, profile._nameTxt);
+        PlayerTeam(player, profile._team);
+        var biography = profile._biography;
+        if (player == null || biography == null || string.IsNullOrEmpty(biography.text)) return;
+
+        var nativeIdentity = $"{player.Name} {player.Nick} {player.Surname}";
+        var text = biography.text;
+        if (!text.StartsWith(nativeIdentity + " (", StringComparison.Ordinal)) return;
+        var nick = IdentityAliasRuntime.PlayerNick(player);
+        var fullName = IdentityAliasRuntime.PlayerFullName(player);
+        if (nick != player.Nick || fullName != $"{player.Name} {player.Surname}")
+            biography.text = $"{fullName} ({nick})" + text[nativeIdentity.Length..];
+    }
+
     internal static void PlayerTeam(DataPlayer? player, TMP_Text? label)
     {
         if (label == null) return;
@@ -108,21 +125,50 @@ internal static class SquadWindowTeamNameIdentityPatch
 internal static class PlayerOverviewIdentityPatch
 {
     [HarmonyPostfix]
-    private static void Postfix(PlayerOverview __instance)
-    {
-        IdentityDisplay.PlayerNick(__instance._player, __instance._nameTxt);
-        IdentityDisplay.PlayerTeam(__instance._player, __instance._team);
-    }
+    private static void Postfix(PlayerOverview __instance) => IdentityDisplay.PlayerOverview(__instance);
 }
 
 [HarmonyPatch(typeof(PlayerOverview), nameof(PlayerOverview.Renew))]
 internal static class PlayerOverviewRenewIdentityPatch
 {
     [HarmonyPostfix]
-    private static void Postfix(PlayerOverview __instance)
+    private static void Postfix(PlayerOverview __instance) => IdentityDisplay.PlayerOverview(__instance);
+}
+
+[HarmonyPatch(typeof(ComparisonListView), nameof(ComparisonListView.Setup))]
+internal static class PlayerAttributeComparisonIdentityPatch
+{
+    private static void Postfix(ComparisonListView __instance)
     {
-        IdentityDisplay.PlayerNick(__instance._player, __instance._nameTxt);
-        IdentityDisplay.PlayerTeam(__instance._player, __instance._team);
+        var rows = __instance._lines;
+        if (rows == null || rows.Count == 0) return;
+        var aliases = IdentityMessaging.IdentityMessageCatalog.Current;
+        foreach (var row in rows)
+        {
+            var label = row?._name;
+            if (label == null || string.IsNullOrEmpty(label.text)) continue;
+            var name = aliases.Rewrite(label.text);
+            if (label.text != name) label.text = name;
+        }
+    }
+}
+
+[HarmonyPatch(typeof(OrganizationWindow), nameof(OrganizationWindow.OpenKitEditor))]
+internal static class KitEditorTeamNameIdentityPatch
+{
+    private static void Postfix(OrganizationWindow __instance)
+    {
+        var team = __instance._team;
+        var navigation = MainWindows.Instance;
+        if (team == null || navigation == null || navigation.CurrentWindowName != "kit") return;
+        var correctName = IdentityDisplay.TeamNameText(team, team.Name);
+        foreach (var label in new[] { navigation._nameWindow, navigation._twoNameWindow })
+        {
+            if (label == null) continue;
+            var oldText = label.text;
+            var text = IdentityCaptionAlias.ReplaceNick(oldText, team.Name, correctName);
+            if (text != oldText) label.text = text;
+        }
     }
 }
 

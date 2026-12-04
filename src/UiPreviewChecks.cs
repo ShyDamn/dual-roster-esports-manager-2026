@@ -8,8 +8,13 @@ public sealed class UiPreviewChecks : MonoBehaviour
     public UiPreviewChecks(IntPtr pointer) : base(pointer) { }
     private static float _start;
     private static CareerJourneyCapture? _journey;
+    private static Action? _afterCapture;
     private bool _captured;
-    internal static void Begin() => _start = Time.unscaledTime;
+    internal static void Begin(Action? afterCapture = null)
+    {
+        _afterCapture = afterCapture;
+        _start = Time.unscaledTime;
+    }
     internal static void BeginJourney(bool tournament) => _journey = new CareerJourneyCapture(tournament);
     public void Update()
     {
@@ -39,9 +44,18 @@ public sealed class UiPreviewChecks : MonoBehaviour
         if (_captured && Time.unscaledTime > _start + 6)
         {
             _start = 0;
-            if (File.Exists(path)) Plugin.Logger.LogInfo("UI CAPTURE PASSED: " + path);
-            else Plugin.Logger.LogError("UI CAPTURE FAILED: " + path);
-            Application.Quit();
+            try
+            {
+                _afterCapture?.Invoke();
+                if (!File.Exists(path)) throw new FileNotFoundException("The native screenshot is missing.", path);
+                Plugin.Logger.LogInfo("UI CAPTURE PASSED: " + path);
+                Application.Quit();
+            }
+            catch (Exception error)
+            {
+                Plugin.Logger.LogError($"UI CAPTURE FAILED: {error}");
+                Application.Quit(1);
+            }
         }
     }
 }

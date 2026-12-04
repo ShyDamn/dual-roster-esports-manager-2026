@@ -50,5 +50,6 @@ internal static class HistoricalAcademyImportPatch
         IdentityMessaging.IdentityMessageCatalog.Invalidate();
         var restored = HistoricalAcademyLinks.Restore();
         if (restored != 0) Plugin.Logger.LogInfo($"Restored {restored} verified historical academy links during world import.");
+        VerifiedAcademyStartingFive.Refresh();
     }
 }
