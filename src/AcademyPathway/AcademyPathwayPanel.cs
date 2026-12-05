@@ -1,6 +1,7 @@
 using DualRoster.ClubManagement;
 using DualRoster.Identity;
 using DualRoster.Shared;
+using DualRoster;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,12 +20,19 @@ internal sealed class AcademyPathwayPanel
 
     private AcademyPathwayPanel(Transform parent)
     {
-        _root = NativeUi.Overlay(parent, "DualRosterAcademyPathway", out _font);
-        _root.GetComponent<Canvas>().sortingOrder = 202;
+        _root = NativeUi.InPage(parent, "DualRosterAcademyPathway", out _font);
         Render();
     }
 
-    internal static void Show(Transform parent) => _ = new AcademyPathwayPanel(parent);
+    internal static void Show(Transform parent) => Show(parent, GlobalValues.DataTeam);
+
+    internal static void Show(Transform parent, DataTeam? contextTeam)
+    {
+        var main = GlobalValues.DataTeam;
+        var academy = main?.GetAcademyTeam();
+        if (!NativeAcademyAccessPolicy.CanManageAcademy(contextTeam?.Id, main?.Id, academy?.Id)) return;
+        _ = new AcademyPathwayPanel(parent);
+    }
 
     private void Close()
     {
@@ -42,6 +50,7 @@ internal sealed class AcademyPathwayPanel
         _body = NativeUi.Column(_root.transform, "AcademyPathwayBody", gap: 10);
         NativeUi.Stretch(_body, 64, 48, 64, 48);
         var heading = NativeUi.Row(_body.transform, "Heading");
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         NativeUi.Label(heading.transform, UiText.T("Набор и развитие академии", "Academy recruitment and development"), _font, 28);
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, Close);
         close.GetComponent<LayoutElement>().preferredWidth = 150;

@@ -18,8 +18,7 @@ internal sealed class OpenCupsPanel
 
     private OpenCupsPanel(Transform parent)
     {
-        _root = NativeUi.Overlay(parent, "DualRosterOpenCups", out _font);
-        _root.GetComponent<Canvas>().sortingOrder = 203;
+        _root = NativeUi.InPage(parent, "DualRosterOpenCups", out _font);
         Render();
     }
 
@@ -42,6 +41,7 @@ internal sealed class OpenCupsPanel
         NativeUi.Stretch(_body, 64, 48, 64, 48);
 
         var heading = NativeUi.Row(_body.transform, "Heading");
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         NativeUi.Label(heading.transform, UiText.T("Открытые кубки → Региональный финал → Pro League",
             "Open Cups → Regional Finals → Pro League"), _font, 27);
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, Close);

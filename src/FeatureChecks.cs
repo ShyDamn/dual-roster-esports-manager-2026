@@ -116,60 +116,21 @@ internal static class FeatureChecks
         var font = NativeUi.Font() ?? throw new InvalidOperationException("No UI font");
         var style = NativeUi.Label(root.transform, "font", font);
         var section = FinancesStickersSection.Create(root.transform, style);
-        Check(section._strip.transform.Find("DualRosterReportTab") != null, "native finance strip contains the new report tab");
-        section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
-        var visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
-        Check(visible.Contains("Турнирные финансы") && visible.Any(x => x.Contains(t.Name)), "finance report opens with real event rows");
-        FinanceReportPanel.PreviewForecast();
-        visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
-        Check(visible.Contains("Прогноз на 90 дней") && visible.Any(x => x.StartsWith("+90 дней")), "Russian forecast displays the 90-day checkpoint");
+        var reportAction = section._strip.transform.Find("NativeFinanceTab")?.GetComponent<Button>();
+        Check(reportAction != null, "the native finance strip contains the new report entry");
+        reportAction.onClick.Invoke();
+        var reportPage = section.GetComponentsInChildren<RectTransform>().FirstOrDefault(view => view.name == "NativeFinanceReportsView");
+        Check(reportPage != null && reportPage.GetComponentsInChildren<TMP_Text>().Any(text => text.text.Contains(t.Name)),
+            "the native finance report draws real event rows");
+        var forecastAction = section.GetComponentsInChildren<Button>().First(button => button.name == "NativeFinanceForecastTab");
+        forecastAction.onClick.Invoke();
+        Check(section.GetComponentsInChildren<TMP_Text>().Any(text => text.text.StartsWith("+90 дней")),
+            "the native forecast shows the Russian 90-day checkpoint");
         UiText.LanguageProvider = () => "en";
-        section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
-        visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
-        Check(visible.Contains("Tournament finances") && visible.Contains("Club"), "finance report renders English controls");
         FinanceReportPanel.PreviewForecast();
-        visible = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>().Where(x => x != null && x.gameObject.activeInHierarchy).Select(x => x.text).ToArray();
-        Check(visible.Contains("90-day forecast") && visible.Any(x => x.StartsWith("+90 days")), "English forecast displays the 90-day checkpoint");
+        Check(section.GetComponentsInChildren<TMP_Text>().Any(text => text.text.StartsWith("+90 days")),
+            "the native forecast shows the English 90-day checkpoint");
 
-        void OpenManagementPage(string buttonLabel, string title)
-        {
-            section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
-            var button = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>()
-                .First(x => x != null && x.gameObject.activeInHierarchy && x.text == buttonLabel);
-            button.GetComponentInParent<Button>().onClick.Invoke();
-            var panelTitle = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>()
-                .FirstOrDefault(x => x != null && x.gameObject.activeInHierarchy && x.text == title);
-            Check(panelTitle != null, "finance navigation opens " + title);
-            panelTitle!.transform.parent.GetComponentInChildren<Button>().onClick.Invoke();
-            Check(!panelTitle.gameObject.activeInHierarchy, "finance navigation closes " + title);
-        }
-
-        OpenManagementPage("Academy intake and transfers", "Academy recruitment and development");
-        OpenManagementPage("Annual club incentive", "Annual club incentive · Circuit");
-        OpenManagementPage("LAN travel", "LAN travel");
-        OpenManagementPage("Club season", "Club season");
-
-        void CheckSeasonPage(string tile, string canvasName)
-        {
-            void Click(string caption) => Resources.FindObjectsOfTypeAll<TextMeshProUGUI>()
-                .First(x => x != null && x.gameObject.activeInHierarchy && x.text == caption)
-                .GetComponentInParent<Button>().onClick.Invoke();
-
-            section._strip.transform.Find("DualRosterReportTab").GetComponent<Button>().onClick.Invoke();
-            Click("Club season");
-            Click(tile);
-            var page = Resources.FindObjectsOfTypeAll<Canvas>()
-                .FirstOrDefault(x => x != null && x.gameObject.activeInHierarchy && x.name == canvasName);
-            Check(page != null, "the season menu opens " + tile);
-            page!.GetComponentsInChildren<TextMeshProUGUI>().First(x => x.text == "Close")
-                .GetComponentInParent<Button>().onClick.Invoke();
-            Check(!page.gameObject.activeInHierarchy, "the season menu closes " + tile);
-        }
-
-        CheckSeasonPage("Open cups to Pro League", "DualRosterOpenCups");
-        CheckSeasonPage("Bounty Cup", "DualRosterBountyCup");
-        CheckSeasonPage("Map rotation and bootcamp", "DualRosterMapRotation");
-        CheckSeasonPage("Sponsor obligations", "DualRosterSponsorObligations");
         UnityEngine.Object.Destroy(root);
         UiText.LanguageProvider = provider;
         activeList.Remove(t);

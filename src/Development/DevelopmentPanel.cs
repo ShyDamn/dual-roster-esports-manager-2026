@@ -7,7 +7,7 @@ using DualRoster.Shared;
 
 namespace DualRoster;
 
-/// <summary>Native UGUI scouting panel. Mount with AddComponent and open through Show().</summary>
+/// <summary>Native UGUI youth report. Mount with AddComponent and open from the player scouting page.</summary>
 public sealed class DevelopmentPanel : MonoBehaviour
 {
     public DevelopmentPanel(IntPtr pointer) : base(pointer) { }
@@ -23,7 +23,19 @@ public sealed class DevelopmentPanel : MonoBehaviour
 
     public static void Show()
     {
-        try { _instance?.Open(); }
+        try
+        {
+            var scouting = Resources.FindObjectsOfTypeAll<ScoutingWindow>()
+                .FirstOrDefault(window => window != null && window._playerScouting != null &&
+                    window._playerScouting.gameObject.activeInHierarchy);
+            if (scouting?._playerScouting != null) Show(scouting._playerScouting.transform);
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Scouting panel could not open: {e}"); }
+    }
+
+    public static void Show(Transform parent)
+    {
+        try { _instance?.Open(parent); }
         catch (Exception e) { Plugin.Logger.LogError($"Scouting panel could not open: {e}"); }
     }
 
@@ -43,26 +55,39 @@ public sealed class DevelopmentPanel : MonoBehaviour
                     ProgressJournal.RecordMonthly(date, DevelopmentDiagnostics.CaptureWorld());
                     _lastSnapshotMonth = month;
                 }
-                if (_root != null && _root.activeSelf && (_renderedMonth != month || _renderedLanguage != UiText.IsRussian))
+                if (_root != null && _root.activeInHierarchy && (_renderedMonth != month || _renderedLanguage != UiText.IsRussian))
                     Render();
             }
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"Scouting panel refresh failed: {e.Message}"); }
     }
 
-    private void Open()
+    private void Open(Transform parent)
     {
-        if (GlobalValues.DataTeam == null) return;
+        if (GlobalValues.DataTeam == null || parent == null || !parent.gameObject.activeInHierarchy) return;
+        if (_root != null && _root.transform.parent != parent)
+        {
+            UnityEngine.Object.Destroy(_root);
+            _root = null;
+            _body = null;
+            _font = null;
+        }
         if (_root == null)
         {
-            _root = NativeUi.Overlay(transform, "DualRosterScoutingReport", out var font);
+            _root = NativeUi.InPage(parent, "DualRosterScoutingReport", out var font);
             _font = font;
         }
         _root.SetActive(true);
         Render();
     }
 
-    private void Close() => _root?.SetActive(false);
+    private void Close()
+    {
+        if (_root != null) UnityEngine.Object.Destroy(_root);
+        _root = null;
+        _body = null;
+        _font = null;
+    }
 
     private void Render()
     {
@@ -78,6 +103,7 @@ public sealed class DevelopmentPanel : MonoBehaviour
         NativeUi.Stretch(_body, 70, 52, 70, 52);
 
         var heading = NativeUi.Row(_body.transform, "Heading", 52);
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         NativeUi.Label(heading.transform, UiText.T("Отчёт скаута · молодые игроки", "Scouting report · young players"), _font, 29, 52);
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, Close);
         close.GetComponent<LayoutElement>().preferredWidth = 180;
@@ -93,7 +119,9 @@ public sealed class DevelopmentPanel : MonoBehaviour
         NativeUi.Label(_body.transform, UiText.T("Возрастные когорты: ", "Age cohorts: ") +
             string.Join(" · ", report.Cohorts.Select(row => $"{row.Label}: {row.Count}")), _font, 20, 40);
         var correction = PopulationBalance.Evaluate();
-        var correctionStatus = correction.Apply
+        var correctionStatus = !PopulationBalance.Enabled
+            ? UiText.T("Поправка пула отключена.", "Population correction is off.")
+            : correction.Apply
             ? UiText.T($"Сейчас: {correction.Reason}. При следующем штатном цикле шанс wonderkid вырастет на {correction.Increase:P0}, без дополнительных рождений.",
                 $"Ready: {correction.Reason}. The next native cycle raises wonderkid chance by {correction.Increase:P0}, without adding births.")
             : UiText.T($"Поправка пула: {correction.Reason}.", $"Population correction: {correction.Reason}.");
@@ -104,7 +132,7 @@ public sealed class DevelopmentPanel : MonoBehaviour
                 : UiText.T("Включить осторожную поправку пула", "Enable cautious population correction"),
             _font, () => { PopulationBalance.SetEnabled(!PopulationBalance.Enabled); Render(); });
         NativeUi.Label(_body.transform,
-            UiText.T("Прогресс сравнивается с ближайшим сохранённым замером не старше шести месяцев. История начинается после подключения Dual Roster и хранится отдельно от сохранения игры.",
+            UiText.T("Прогресс сравнивается с замером, сделанным как минимум шесть месяцев назад. История начинается после подключения Dual Roster и хранится отдельно от сохранения игры.",
                 "Progress compares against the nearest saved observation at least six months old. History begins after Dual Roster is installed and is stored outside the game save."),
             _font, 18, 58);
 

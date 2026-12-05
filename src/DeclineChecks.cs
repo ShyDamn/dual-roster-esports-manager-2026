@@ -49,6 +49,10 @@ internal static class DeclineChecks
         Check(MessagePackStorage.TryLoad<DataEmail>("DualRosterDeclinedEmailTest", out var restored) && Invitations.Declined(restored), "refusal marker survives email serialization");
         restored!.Initialize(); Invitations.Sync(restored);
         Check(!restored.IsActive, "refused email stays inactive after initialization");
+        restored.BodyAfterContent = "\n\n[Dual Roster] Приглашение отклонено.";
+        Invitations.Sync(restored);
+        Check(Invitations.Declined(restored) && !restored.IsActive && !restored.BodyAfterContent.Contains("[Dual Roster]"),
+            "refusals saved by older releases stay declined and use the native wording");
         InvitationFooter.Restore(view);
         Check(!third.gameObject.activeSelf && layout.enabled && view._confirmBtn.GetComponent<RectTransform>().anchorMin == original, "other email types regain original footer layout");
         // Refusing the remaining invitation must not withdraw an already registered roster.

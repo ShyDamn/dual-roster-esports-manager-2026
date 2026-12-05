@@ -14,8 +14,7 @@ internal sealed class BountyCupPanel
 
     private BountyCupPanel(Transform parent)
     {
-        _root = NativeUi.Overlay(parent, "DualRosterBountyCup", out _font);
-        _root.GetComponent<Canvas>().sortingOrder = 207;
+        _root = NativeUi.InPage(parent, "DualRosterBountyCup", out _font);
         Render();
     }
 
@@ -32,6 +31,7 @@ internal sealed class BountyCupPanel
         _body = NativeUi.Column(_root.transform, "BountyCupBody", 0, 10);
         NativeUi.Stretch(_body, 64, 42, 64, 42);
         var heading = NativeUi.Row(_body.transform, "BountyCupHeading", 48);
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         NativeUi.Label(heading.transform, UiText.T("BLAST Bounty Cup · внутриигровой кубок", "BLAST Bounty Cup · in-mod cup"), _font, 27);
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, () =>
         {

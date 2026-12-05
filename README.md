@@ -4,27 +4,32 @@
 
 ## Русский
 
-**0.7.6 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
+**0.7.7 beta · Windows x64 · Steam build 26012398.** Основа и академия вашего клуба могут участвовать в одном турнире, если каждый состав проходит по условиям игры.
 
 ### Возможности
 
-- Независимая регистрация и отмена на странице турнира. Видны текущая позиция и требование рейтинга, число недостающих игроков, название занятого турнира. Есть напоминание, когда заявлен один состав, а второй тоже проходит.
+- В штатном блоке «Регистрация» у каждого состава своя кнопка заявки или отмены. Рядом отображаются статус, требования к рейтингу, число недостающих игроков или название другого турнира, на котором занят состав.
 - В приглашениях три кнопки: заявить основу, заявить академию, отказаться. Даже при двух недоступных составах от приглашения можно отказаться. Отказ закрывает оба письма и сохраняется после загрузки; существующие заявки он не отменяет.
 - Билеты и отель для общей поездки оплачиваются отдельно из бюджетов обоих составов.
 - В «Цифр. товарах» переключаются основа и академия, включая накопленные выплаты и автографы игроков.
-- В финансах появилась вкладка «Турниры клуба»: клуб, основа или академия; текущий месяц или вся доступная история; призовые, наклейки, билеты, отель и итог по турниру. Баланс выбранных бюджетов показан отдельно от результата операций. Отчёт ничего не начисляет.
+- В разделе «Финансы клуба» показаны призовые, наклейки, билеты, отель и результат по турнирам. Можно открыть весь клуб, основу или академию за месяц либо за всю доступную историю. Баланс выбранных бюджетов показан отдельно от результата операций.
 - Перед открытием карьеры мод дожидается Workshop. Можно вернуться в меню или отдельно подтвердить запуск без мода. Перед подтверждённым запуском без мода создаётся копия карьеры; мод остаётся выключен до перезапуска.
 - Кнопки и сообщения мода автоматически используют русский или английский язык игры. Для остальных языков используется английский.
 
-### Сезон клуба
+### Где искать функции в карьере
 
-В карьере выберите **Dual Roster** в левом меню рядом с «Финансы». Там доступны сезон клуба, управление академией, отчёт скаута и прогноз. Прежний вход через «Финансы → Турниры клуба → Сезон клуба» тоже открывает эти функции.
+- **Турниры** · открытые кубки и Bounty в списке. Заявка и правила составов в обзоре конкретного турнира.
+- **Состав → Академия** · управление академией, турнирные пятёрки, состояние игроков, набор и трансферы.
+- **Скаутинг → Игроки → Прогресс молодёжи** · отчёт скаута.
+- **Тренировка → Ротация и буткемп** · действующий пул карт, объявление замены и отдельная подготовка составов.
+- **Спонсоры → Обязательства** · условия, даты и выполнение кампаний.
+- **Финансы → Сводка** · операции, прогноз на 90 дней, годовая выплата и поездки на LAN.
 
 Для новой карьеры с реальными составами и портретами в Steam выберите «Подписаться на все необходимые предметы» на странице Dual Roster. Если подписка на мод уже есть, подключите [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860) и [World Updated images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789995397) в блоке связанных предметов. Steam загружает файлы исходных авторов. Если игра предлагает выбор базы, в её меню Workshop выберите World Updated и нажмите «Использовать» перед созданием карьеры.
 
 В связанных предметах есть [Fnatic 2026](https://steamcommunity.com/sharedfiles/filedetails/?id=3823368312), авторская адаптация клубной формы. Примерка доступна на вкладке Workshop в редакторе формы.
 
-Dual Roster добавляет полные пятёрки Spirit Academy, BESTIA Academy и Young TigeRES при импорте совместимой версии World Updated. Обновление определяется по исходным составам. В ранее созданной карьере действуют ростеры из сохранения. Для штатной базы по-прежнему доступен запасной источник «Фото из Real images офлайн» в меню Dual Roster. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
+Dual Roster добавляет полные пятёрки Spirit Academy, BESTIA Academy и Young TigeRES при импорте совместимой версии World Updated. Обновление определяется по исходным составам. В ранее созданной карьере действуют ростеры из сохранения. Если пакет Real images загружен, в «Настройках» доступен запасной источник фото для штатной базы. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 
 В новой карьере со старой версией World Updated в старт MOUZ NXT попадает deeN, а в старт Vitality Academy — Yoghi. opdust и Dafra1D остаются в своих академиях. Исправление применяется при точном совпадении шести игроков и исходной пятёрки соответствующего состава. [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860)
 
@@ -35,14 +40,14 @@ Dual Roster добавляет полные пятёрки Spirit Academy, BESTI
 
 ### Программа клубов, правила заявки и развитие академии
 
-- **Годовая выплата клубу.** В «Финансы → Турниры клуба» видны участие, аудитория, учтённые пропуски и ожидаемая доля фонда. Игровая серия использует принцип ESL Annual Club Incentive. Годовая выплата учитывается отдельно от призовых и зачисляется только один раз.
+- **Годовая выплата клубу.** В «Финансы → Сводка» видны участие, аудитория, учтённые пропуски и ожидаемая доля фонда. Игровая серия использует принцип ESL Annual Club Incentive. Годовая выплата учитывается отдельно от призовых и зачисляется только один раз.
 - **Правила состава.** На странице регистрации доступны отдельные правила для основы и академии. В режиме прямого приглашения сохраняется ядро из трёх игроков, а в режиме Мажора фиксируется пятёрка и можно указать одного запасного. Режимы включаются по составу и турниру. Встроенный ERS игры используется для обычного отбора.
 - **Набор и трансферы академии.** Откройте набор среди свободных агентов 16–20 лет, пригласите кандидатов на 14-дневный просмотр и перейдите к штатным переговорам. Можно повысить игрока с его текущим контрактом или продать стартовую пятёрку и тренера одним пакетом. Предложения рассчитываются по игровым бюджетам и действующему составу покупателей.
-- **Смета LAN.** Назначьте профиль организатора в «Турниры клуба». Прогноз показывает расход и ожидаемый возврат в разных колонках. Ставки и даты, которые организатор не публикует, используются как игровые оценки. Возмещения сверяются с фактическими расходами своего состава.
+- **Смета LAN.** Назначьте профиль организатора в разделе «Поездки на LAN». Прогноз показывает расход и ожидаемый возврат в разных колонках. Ставки и даты, которые организатор не публикует, используются как игровые оценки. Возмещения сверяются с фактическими расходами своего состава.
 
 ### Управление клубом
 
-- **Финансы → Турниры клуба → Прогноз на 90 дней.** Остатки через 30, 60 и 90 дней по текущим контрактам и ещё не оплаченным поездкам на заявленные LAN. Прогноз показывает дату возможного дефицита. Будущие призы, роялти, спонсорство, трансферы и продление аренды вне расчёта.
+- **Финансы → Сводка → Прогноз.** Остатки через 30, 60 и 90 дней по текущим контрактам и ещё не оплаченным поездкам на заявленные LAN. Прогноз показывает дату возможного дефицита. Будущие призы, роялти, спонсорство, трансферы и продление аренды вне расчёта.
 - **Академия и составы.** Перевод тренера и PR-менеджера между составами, отдельная аренда тренировочной базы на 30 дней за $8 000 и медиадень из маркетингового бюджета академии. Тренер и база помогают подготовке карт в свободные дни.
 - **Турнирные пятёрки.** Две пятёрки академии могут одновременно выступать в разных онлайн-турнирах Tier 2 и Tier 3. Подайте заявки, пока регистрация открыта. Для пересекающихся турниров нужны разные игроки.
 - **Состояние игроков.** Физический статус, срок восстановления, последнее изменение морали и трёхдневный отпуск с проверкой календаря и наличия пяти доступных игроков.
@@ -58,7 +63,7 @@ Dual Roster добавляет полные пятёрки Spirit Academy, BESTI
 1. Подпишитесь в Workshop и дождитесь загрузки. Закройте игру.
 2. Запустите `Install.cmd` из `SteamLibrary/steamapps/workshop/content/2749950/3819071177`. При отказе Windows в записи запустите его от имени администратора.
 3. В папке игры откройте `DualRoster/Steam-LaunchOptions.txt`. Скопируйте строку в Steam → свойства игры → параметры запуска. Это однократная настройка обновлятора. Если у вас уже есть собственный сторонний запускатель, сначала согласуйте их совместную настройку.
-4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.6 включён`.
+4. Запускайте игру через Steam. Перед открытием карьеры дождитесь статуса `Dual Roster: 0.7.7 включён`.
 
 **При переходе с 0.3.x установщик и настройка параметров запуска нужны один раз.** Обычная подписка сама по себе не устанавливает загрузчик с кодом.
 
@@ -95,24 +100,29 @@ DLL появляются в `build/`; сборка не устанавливае
 
 ## English
 
-**0.7.6 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
+**0.7.7 beta · Windows x64 · Steam build 26012398.** Register your club's main team and academy in the same event when both meet the game's requirements.
 
-- Independent tournament registration and withdrawal, exact rank/player requirements, the conflicting event's name, and a warning when an eligible sibling roster has not entered.
+- Register or withdraw either roster inside the tournament overview. The native registration block shows each roster's eligibility, rank requirement, missing players, or event conflict.
 - Three invitation actions: register main, register academy, decline. Decline remains available when neither roster is eligible, closes both invitations and survives reload. Existing entries are preserved.
 - Separate flights and hotel charges for both participating rosters; main/academy sticker totals and player autographs.
-- A new **Club events** finance tab with club/main/academy scope, this-month/all-history filters and per-event prizes, stickers, flights, hotel and net. Current wallet balance is separate. Viewing reports never creates money.
+- **Club finances** shows per-event prizes, stickers, flights, hotels and net with club/main/academy scope and monthly or historical filters. Current wallet balance is shown separately.
 - A career gate waits for Workshop or asks you to explicitly load without the mod. The latter makes a career backup and keeps the mod disabled until restart.
 - Mod UI follows the game's Russian/English locale, with English fallback for other languages.
 
-### Club season
+### Career screens
 
-Choose **Dual Roster** next to Finance in the career sidebar for the club season, academy management, scouting and the forecast. You can still open the hub through **Finance → Club events → Club season**.
+- **Tournaments** · open cups and Bounty in the tournament list. Entries and roster rules in an event's overview.
+- **Squad → Academy** · academy operations, event lineups, player availability, recruitment and transfers.
+- **Scouting → Players → Youth progress** · scouting report.
+- **Training → Map rotation and bootcamp** · the active map pool, rotation planning and training for each roster.
+- **Sponsors → Sponsor obligations** · campaign terms, dates and progress.
+- **Finance → Overview** · event reports, 90-day forecast, annual incentive and LAN travel.
 
 For a new career with real rosters and portraits, choose **Subscribe to all required items** on the Dual Roster Workshop page. Existing subscribers can add [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860) and [World Updated images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789995397) from the linked items. Steam downloads these packs from their original publishers. If the game offers a database choice, select and use World Updated in its Workshop menu before creating the career.
 
 The linked items include [Fnatic 2026](https://steamcommunity.com/sharedfiles/filedetails/?id=3823368312), a community adaptation of the club jersey. Try it in the jersey editor's Workshop tab.
 
-Dual Roster adds complete Spirit Academy, BESTIA Academy and Young TigeRES starting fives when it imports a compatible World Updated snapshot. Each correction checks the original roster. Existing careers continue with their saved rosters. **Real images offline** remains available in the Dual Roster hub for the default database. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
+Dual Roster adds complete Spirit Academy, BESTIA Academy and Young TigeRES starting fives when it imports a compatible World Updated snapshot. Each correction checks the original roster. Existing careers continue with their saved rosters. Settings offers the Real images fallback for the default database when Steam has downloaded the pack. [Real images](https://steamcommunity.com/sharedfiles/filedetails/?id=3789999343)
 
 New careers importing the older World Updated rosters start deeN for MOUZ NXT and Yoghi for Vitality Academy. opdust and Dafra1D stay in their academies. Each correction requires an exact match for the six player IDs and the original starting order. [World Updated](https://steamcommunity.com/sharedfiles/filedetails/?id=3789978860)
 
@@ -123,14 +133,14 @@ New careers importing the older World Updated rosters start deeN for MOUZ NXT an
 
 ### Club incentive, entry rules, academy recruitment and LAN budgets
 
-- **Annual club incentive.** The Club events finance menu shows attendance, viewership, recorded declines, and a projected share of the annual pool. The simulated circuit follows the ESL Annual Club Incentive principle, with a separate one-time yearly settlement.
+- **Annual club incentive.** Club finances shows attendance, viewership, recorded declines, and a projected share of the annual pool. The simulated circuit follows the ESL Annual Club Incentive principle, with a separate one-time yearly settlement.
 - **Roster rules.** The event registration screen offers opt-in per-roster rules for a direct invite with a three-player core or a Major with a locked five and one named reserve. Native ERS continues to determine ordinary entry eligibility.
 - **Academy recruitment and transfers.** Hold an open intake for free agents aged 16–20, run 14-day assessments, and open the game's own contract negotiations. Promote a player on their current contract or sell the five starters and their coach as one package to an eligible club.
 - **LAN budget.** Choose an organizer profile and see estimated advances and scheduled reimbursements in the 90-day forecast. Where numbers and payment dates are unpublished, the mod uses gameplay estimates. Refunds are backed by the roster's recorded travel costs.
 
 ### Club management
 
-- **Finance → Club events → 90-day forecast** projects cash at 30, 60 and 90 days using active contracts and unpaid travel for registered LANs. It flags possible deficits. Future prizes, royalties, sponsorships, transfers and facility renewals are outside the projection.
+- **Finance → Overview → Forecast** projects cash at 30, 60 and 90 days using active contracts and unpaid travel for registered LANs. It flags possible deficits. Future prizes, royalties, sponsorships, transfers and facility renewals are outside the projection.
 - **Academy and rosters** lets you reassign a coach or PR manager, rent a separate academy training centre for 30 days for $8,000, and hold media days from its own marketing wallet. Coaches and facilities help map preparation on free days.
 - **Event lineups** lets you enter separate groups of five academy players in concurrent Tier 2 and Tier 3 online events while registration is open. Overlapping entries require different players.
 - **Player availability** shows status, estimated recovery, and the last morale change. Schedule three days of leave around the tournament calendar with five available players left in the roster.

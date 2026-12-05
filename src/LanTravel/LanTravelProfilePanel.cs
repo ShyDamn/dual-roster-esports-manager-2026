@@ -27,9 +27,10 @@ internal static class LanTravelProfilePanel
         }
         if (_root == null)
         {
-            _root = NativeUi.Overlay(parent, "DualRosterLanTravel", out var font);
+            _draft = null;
+            _message = "";
+            _root = NativeUi.InPage(parent, "DualRosterLanTravel", out var font);
             _font = font;
-            _root.GetComponent<Canvas>().sortingOrder = 203;
         }
         _root.SetActive(true);
         _parent = parent;

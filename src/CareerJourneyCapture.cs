@@ -2,36 +2,39 @@
 using System.Text.Json;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace DualRoster;
 
 internal sealed class CareerJourneyCapture
 {
-    private sealed record View(string FileName, string? Caption, string? CanvasName);
+    private sealed record View(string FileName, string? Route = null, string? ActionName = null,
+        string? PageName = null, string? SecondAction = null);
     private sealed record Snapshot(string Image, int Frame);
 
     private const float ViewSeconds = 3;
     private const float FrameInterval = 1 / 6f;
-    private const string Hub = "DualRosterSeasonPanel";
     private static readonly View[] ClubViews =
     {
-        new("home-ranking", null, null),
-        new("club-hub", null, Hub),
-        new("academy", "Академия и составы", "DualRosterClubOperations"),
-        new("pro-league", "Путь в Pro League", "DualRosterOpenCups"),
-        new("bounty", "Кубок Bounty", "DualRosterBountyCup"),
-        new("maps-and-bootcamp", "Ротация карт и буткемп", "DualRosterMapRotation"),
-        new("sponsors", "Обязательства перед спонсорами", "DualRosterSponsorObligations"),
-        new("forecast", "Прогноз на 90 дней", "DualRosterFinanceReport"),
-        new("scout-report", "Отчёт скаута", "DualRosterScoutingReport"),
-        new("player-portrait", null, null)
+        new("home-ranking"),
+        new("academy", "squad", "DualRosterNativeAcademyOperationsButton", "DualRosterClubOperations"),
+        new("academy-recruitment", "squad", "DualRosterNativeAcademyPathwayButton", "DualRosterAcademyPathway"),
+        new("tournaments-list", "tournaments", PageName: "DualRosterTournamentExtras"),
+        new("pro-league", "tournaments", "DualRosterOpenCupsAction", "DualRosterOpenCups"),
+        new("bounty", "tournaments", "DualRosterBountyAction", "DualRosterBountyCup"),
+        new("maps-and-bootcamp", "training", NativeClubActions.MapAction, "DualRosterMapRotation"),
+        new("sponsors", "sponsors", NativeClubActions.SponsorAction, "DualRosterSponsorObligations"),
+        new("forecast", "finances", "NativeFinanceTab", "NativeFinanceForecastView", "NativeFinanceForecastTab"),
+        new("scouting-players", "scouting", PageName: "DualRosterNativeYouthReportButton"),
+        new("scout-report", "scouting", "DualRosterNativeYouthReportButton", "DualRosterScoutingReport"),
+        new("player-portrait")
     };
     private static readonly View[] TournamentViews =
     {
-        new("tournament-group", null, null),
-        new("tournament-playoff", null, null),
-        new("match-details", null, null)
+        new("tournament-group"),
+        new("tournament-playoff"),
+        new("match-details")
     };
 
     private readonly string _capture;
@@ -81,7 +84,8 @@ internal sealed class CareerJourneyCapture
         var active = _views[_view];
         if (now - _viewStarted >= 1 && _screens.Count == _view)
         {
-            if (active.CanvasName != null) _ = FindCanvas(active.CanvasName);
+            if (active.PageName != null) _ = FindPage(active.PageName);
+            if (active.FileName == "scouting-players") VerifyScoutingPlacement();
             CaptureStill(active.FileName);
         }
         if (now - _viewStarted < ViewSeconds) return false;
@@ -124,30 +128,46 @@ internal sealed class CareerJourneyCapture
 
     private static void ShowNext(View active, View next)
     {
-        if (active.CanvasName is { } current && current != Hub) Click(FindCanvas(current), "Закрыть");
-        if (next.CanvasName == null)
+        var navigation = MainWindows.Instance ?? throw new InvalidOperationException("The career navigator is missing.");
+        if (next.Route == null)
         {
-            var navigation = MainWindows.Instance ?? throw new InvalidOperationException("The career navigator is missing.");
-            navigation.ClickPlayer("dnok");
+            var player = DataPlayers.Get("donk") ?? DataPlayers.Get("dnok") ?? throw new InvalidOperationException("The test player is missing.");
+            navigation.ClickPlayer(player.Id);
             return;
         }
-        if (active.CanvasName != Hub)
+        if (next.Route == active.Route && active.ActionName != null && active.PageName != null)
         {
-            var entry = GameObject.Find(ClubManagement.CareerClubMenu.Name)?.GetComponent<Button>();
-            if (entry == null) throw new InvalidOperationException("The Dual Roster sidebar button is missing.");
-            entry.onClick.Invoke();
+            Click(FindPage(active.PageName).GetComponentsInChildren<TMP_Text>().FirstOrDefault(text => text.text == "Закрыть")
+                ?.GetComponentInParent<Button>(), "Закрыть");
         }
-        if (next.Caption is { } label) Click(FindCanvas(Hub), label);
+        else navigation.SwitchWindows(next.Route);
+        if (next.Route == "squad") UnityEngine.Object.FindObjectOfType<SquadWindow>()?.GoToAcademy();
+        if (next.Route == "scouting") navigation._scouting.TryCast<ScoutingWindow>()?.ShowPlayer();
+        if (next.ActionName is { } action) Click(FindPage(action).GetComponent<Button>(), action);
+        if (next.SecondAction is { } second) Click(FindPage(second).GetComponent<Button>(), second);
     }
 
-    private static Transform FindCanvas(string name) => UnityEngine.Object.FindObjectsOfType<Canvas>()
-        .FirstOrDefault(canvas => canvas != null && canvas.name == name)?.transform ??
-        throw new InvalidOperationException($"Panel {name} was not displayed.");
+    private static GameObject FindPage(string name) => GameObject.Find(name) ??
+        throw new InvalidOperationException($"The native page did not display {name}.");
 
-    private static void Click(Transform root, string caption)
+    internal static void VerifyScoutingPlacement()
     {
-        var control = root.GetComponentsInChildren<TMP_Text>().FirstOrDefault(text => text.text == caption)?.GetComponentInParent<Button>();
-        if (control == null) throw new InvalidOperationException($"The visible action {caption} is missing in {root.name}.");
+        var action = FindPage("DualRosterNativeYouthReportButton").GetComponent<RectTransform>();
+        var canvas = action.GetComponentInParent<Canvas>().rootCanvas;
+        var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        var pointer = new PointerEventData(EventSystem.current)
+        {
+            position = RectTransformUtility.WorldToScreenPoint(camera, action.TransformPoint(action.rect.center))
+        };
+        var hits = new Il2CppSystem.Collections.Generic.List<RaycastResult>();
+        EventSystem.current.RaycastAll(pointer, hits);
+        if (hits.Count == 0 || hits[0].gameObject.GetComponentInParent<Button>()?.transform != action)
+            throw new InvalidOperationException("The native scouting footer does not expose the youth progress action to a pointer click.");
+    }
+
+    private static void Click(Button? control, string name)
+    {
+        if (control == null || !control.interactable) throw new InvalidOperationException($"The visible action {name} is unavailable.");
         control.onClick.Invoke();
     }
 }

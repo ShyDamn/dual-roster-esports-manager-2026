@@ -6,10 +6,18 @@ namespace DualRoster;
 internal static class Invitations
 {
     internal static EmailView? CurrentView;
-    private const string DeclinedMarker = "[Dual Roster] Приглашение отклонено.";
-    private const string DeclinedEnglish = "[Dual Roster] Invitation declined.";
+    private const string DeclinedRussian = "\n\nПриглашение отклонено.";
+    private const string DeclinedEnglish = "\n\nInvitation declined.";
+    private const string LegacyRussian = "\n\n[Dual Roster] Приглашение отклонено.";
+    private const string LegacyEnglish = "\n\n[Dual Roster] Invitation declined.";
+    private static readonly string[] DeclineSuffixes = { DeclinedRussian, DeclinedEnglish, LegacyRussian, LegacyEnglish };
 
-    internal static bool Declined(DataEmail? email) => email?.BodyAfterContent?.Contains(DeclinedMarker) == true || email?.BodyAfterContent?.Contains(DeclinedEnglish) == true;
+    private static string DeclineText => UiText.IsRussian ? DeclinedRussian : DeclinedEnglish;
+
+    internal static bool Declined(DataEmail? email) => DeclineSuffix(email?.BodyAfterContent) != null;
+
+    private static string? DeclineSuffix(string? body) =>
+        body == null ? null : DeclineSuffixes.FirstOrDefault(marker => body.EndsWith(marker, StringComparison.Ordinal));
 
     internal static TournamentRegistrationContent? Content(DataEmail? email) =>
         email?.Content?.TryCast<TournamentRegistrationContent>();
@@ -20,7 +28,8 @@ internal static class Invitations
     {
         var content = Content(email);
         if (content == null || email == null || !email.IsIncoming) return;
-        if (Declined(email)) email.BodyAfterContent = email.BodyAfterContent.Replace(DeclinedMarker, UiText.IsRussian ? DeclinedMarker : DeclinedEnglish).Replace(DeclinedEnglish, UiText.IsRussian ? DeclinedMarker : DeclinedEnglish);
+        if (DeclineSuffix(email.BodyAfterContent) is { } marker && marker != DeclineText)
+            email.BodyAfterContent = email.BodyAfterContent[..^marker.Length] + DeclineText;
         var t = content.TournamentData;
         var main = GlobalValues.DataTeam;
         if (main == null) return;
@@ -80,7 +89,7 @@ internal static class Invitations
                     matches.Add(emails[i]);
         // Mark every matching letter before notifying the UI through native Deactivate.
         foreach (var item in matches)
-            if (!Declined(item)) item.BodyAfterContent = (item.BodyAfterContent ?? "") + "\n\n" + (UiText.IsRussian ? DeclinedMarker : DeclinedEnglish);
+            if (!Declined(item)) item.BodyAfterContent = (item.BodyAfterContent ?? "") + DeclineText;
         foreach (var item in matches) DataEmails.Deactivate(item);
         Plugin.Logger.LogInfo($"Invitation declined: {t.Name}; existing registrations preserved.");
         var view = CurrentView;
@@ -93,7 +102,7 @@ internal static class Invitations
         return new UserMessage
         {
             Tone = MessageTone.Neutral,
-            Title = UiText.T("Dual Roster · основа + академия", "Dual Roster · main + academy"),
+            Title = UiText.T("Заявки на турнир", "Tournament entries"),
             Message = $"{UiText.Main}: {Rules.CannotEnter(t, GlobalValues.DataTeam) ?? UiText.T("может участвовать", "eligible")}\n" +
                 $"{UiText.Academy}: {Rules.CannotEnter(t, GlobalValues.DataTeam?.GetAcademyTeam()) ?? UiText.T("может участвовать", "eligible")}"
         };

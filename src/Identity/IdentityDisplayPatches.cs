@@ -103,11 +103,7 @@ internal static class OrganizationListItemIdentityPatch
 internal static class GlobalTeamLabelIdentityPatch
 {
     [HarmonyPostfix]
-    private static void Postfix(TopMenuLogoAndName __instance)
-    {
-        IdentityDisplay.TeamName(GlobalValues.DataTeam, __instance._team);
-        DualRoster.ClubManagement.CareerClubMenu.Bind(__instance);
-    }
+    private static void Postfix(TopMenuLogoAndName __instance) => IdentityDisplay.TeamName(GlobalValues.DataTeam, __instance._team);
 }
 
 [HarmonyPatch(typeof(SquadWindow), nameof(SquadWindow.Renew))]

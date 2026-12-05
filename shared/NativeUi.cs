@@ -1,4 +1,5 @@
 using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.Injection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,6 +8,8 @@ namespace DualRoster.Shared;
 
 internal static class NativeUi
 {
+    internal static void RegisterPageScope() => ClassInjector.RegisterTypeInIl2Cpp<NativePageScope>();
+
     internal static GameObject Rect(string name, Transform? parent)
     {
         var obj = new GameObject(name, new Il2CppSystem.Type[] { Il2CppType.Of<RectTransform>() });
@@ -50,6 +53,25 @@ internal static class NativeUi
         label.alignment = TextAlignmentOptions.Center;
         return button;
     }
+
+    internal static Button StyledButton(Button sample, Transform parent, string title, Action action, float height)
+    {
+        var template = sample.GetComponentInChildren<TMP_Text>(true);
+        var button = Button(parent, title, template.font, action, height: height);
+        button.colors = sample.colors;
+        var source = sample.targetGraphic?.TryCast<Image>();
+        var target = button.targetGraphic?.TryCast<Image>();
+        if (source != null && target != null)
+        {
+            target.sprite = source.sprite;
+            target.type = source.type;
+            target.color = source.color;
+        }
+        var label = button.GetComponentInChildren<TMP_Text>();
+        label.color = template.color;
+        label.fontStyle = template.fontStyle;
+        return button;
+    }
     internal static void Height(GameObject obj, float height)
     {
         var layout = obj.GetComponent<LayoutElement>() ?? obj.AddComponent<LayoutElement>();
@@ -85,5 +107,29 @@ internal static class NativeUi
         var backdrop = Rect("Backdrop", root.transform); Stretch(backdrop);
         backdrop.AddComponent<Image>().color = new Color(.025f, .04f, .06f, 1);
         return root;
+    }
+
+    internal static GameObject InPage(Transform parent, string name, out TMP_FontAsset font)
+    {
+        font = parent.GetComponentInChildren<TMP_Text>(true)?.font ?? Font()
+            ?? throw new InvalidOperationException("No native font is available yet.");
+        var root = Rect(name, parent);
+        Stretch(root);
+        var image = root.AddComponent<Image>();
+        image.color = new Color(.086f, .106f, .133f, 1);
+        root.AddComponent<NativePageScope>();
+        return root;
+    }
+}
+
+public sealed class NativePageScope : MonoBehaviour
+{
+    public NativePageScope(IntPtr pointer) : base(pointer) { }
+
+    public void OnDisable()
+    {
+        if (gameObject == null || !gameObject.activeSelf) return;
+        gameObject.SetActive(false);
+        UnityEngine.Object.Destroy(gameObject);
     }
 }

@@ -8,6 +8,7 @@ namespace DualRoster.MapRotation;
 
 internal sealed class MapRotationPanel
 {
+    internal const string RootName = "DualRosterMapRotation";
     private readonly GameObject _root;
     private readonly TMP_FontAsset _font;
     private GameObject? _body;
@@ -17,19 +18,22 @@ internal sealed class MapRotationPanel
 
     private MapRotationPanel(Transform parent)
     {
-        _root = NativeUi.Overlay(parent, "DualRosterMapRotation", out _font);
-        _root.GetComponent<Canvas>().sortingOrder = 204;
+        _root = NativeUi.InPage(parent, RootName, out _font);
         Render();
     }
 
-    internal static void Show(Transform parent) => _ = new MapRotationPanel(parent);
+    internal static void Show(Transform parent)
+    {
+        if (parent.Find(RootName)?.gameObject.activeSelf != true) _ = new MapRotationPanel(parent);
+    }
 
     private void Render()
     {
         if (_body != null) { _body.SetActive(false); UnityEngine.Object.Destroy(_body); }
         _body = NativeUi.Column(_root.transform, "MapRotationBody", 0, 12);
-        NativeUi.Stretch(_body, 64, 48, 64, 48);
+        NativeUi.Stretch(_body, 24, 24, 24, 20);
         var heading = NativeUi.Row(_body.transform, "MapRotationHeading", 48);
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         NativeUi.Label(heading.transform, UiText.T("Ротация карт и буткемп", "Map rotation and bootcamp"), _font, 28);
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, () =>
         {
@@ -61,8 +65,11 @@ internal sealed class MapRotationPanel
         NativeUi.Label(body, UiText.T(
             "Новые турниры перейдут на этот пул. Уже начатые турниры доиграют с прежними картами.",
             "New events use the updated pool. Events already underway retain their maps."), _font, 18, 56);
-        ShowRosterCamp(body, main, UiText.Main, state);
-        if (main.GetAcademyTeam() is { } academy) ShowRosterCamp(body, academy, UiText.Academy, state);
+        var teams = NativeUi.Row(body, "CampOptions", 100).transform;
+        ShowRosterCamp(teams, main, UiText.Main, state);
+        if (main.GetAcademyTeam() is { } academy) ShowRosterCamp(teams, academy, UiText.Academy, state);
+        NativeUi.Label(body, UiText.T("Во время буткемпа команда тренирует новую карту.",
+            "At bootcamp the roster practices the incoming map."), _font, 18, 40);
     }
 
     private void ShowRosterCamp(Transform body, DataTeam team, string roster, MapRotationState state)
@@ -84,7 +91,6 @@ internal sealed class MapRotationPanel
                 _notice = MapRotationService.BookCamp(team) ?? UiText.T("Буткемп оплачен, занятия начнутся завтра.", "Bootcamp paid. Sessions start tomorrow.");
                 Render();
             });
-        NativeUi.Label(card.transform, UiText.T("В дни буткемпа тренировка карт посвящена новой карте.", "Map practice focuses on the incoming map during bootcamp."), _font, 18, 40);
     }
 
     private void ShowPlanner(Transform body, int[] active)

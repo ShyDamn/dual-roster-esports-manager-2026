@@ -1,5 +1,6 @@
 using DualRoster.Shared;
 using DualRoster.Identity;
+using DualRoster;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,12 +21,19 @@ internal sealed class ClubOperationsPanel
 
     private ClubOperationsPanel(Transform parent)
     {
-        _root = NativeUi.Overlay(parent, "DualRosterClubOperations", out _font);
-        _root.GetComponent<Canvas>().sortingOrder = 201;
+        _root = NativeUi.InPage(parent, "DualRosterClubOperations", out _font);
         Render();
     }
 
-    internal static void Show(Transform parent) => _ = new ClubOperationsPanel(parent);
+    internal static void Show(Transform parent) => Show(parent, GlobalValues.DataTeam);
+
+    internal static void Show(Transform parent, DataTeam? contextTeam)
+    {
+        var main = GlobalValues.DataTeam;
+        var academy = main?.GetAcademyTeam();
+        if (!NativeAcademyAccessPolicy.CanManageAcademy(contextTeam?.Id, main?.Id, academy?.Id)) return;
+        _ = new ClubOperationsPanel(parent);
+    }
 
     private void Render()
     {
@@ -37,6 +45,7 @@ internal sealed class ClubOperationsPanel
         _body = NativeUi.Column(_root.transform, "OperationsBody", gap: 10);
         NativeUi.Stretch(_body, 64, 48, 64, 48);
         var heading = NativeUi.Row(_body.transform, "Heading");
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         NativeUi.Label(heading.transform, UiText.T("Управление составами", "Roster operations"), _font, 28);
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, () =>
         {

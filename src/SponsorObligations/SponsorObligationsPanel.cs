@@ -8,6 +8,7 @@ namespace DualRoster.SponsorObligations;
 
 internal sealed class SponsorObligationsPanel
 {
+    internal const string RootName = "DualRosterSponsorObligations";
     private readonly GameObject _root;
     private readonly TMP_FontAsset _font;
     private GameObject? _body;
@@ -18,12 +19,14 @@ internal sealed class SponsorObligationsPanel
 
     private SponsorObligationsPanel(Transform parent)
     {
-        _root = NativeUi.Overlay(parent, "DualRosterSponsorObligations", out _font);
-        _root.GetComponent<Canvas>().sortingOrder = 201;
+        _root = NativeUi.InPage(parent, RootName, out _font);
         Render();
     }
 
-    internal static void Show(Transform parent) => _ = new SponsorObligationsPanel(parent);
+    internal static void Show(Transform parent)
+    {
+        if (parent.Find(RootName)?.gameObject.activeSelf != true) _ = new SponsorObligationsPanel(parent);
+    }
 
     private void Render()
     {
@@ -33,12 +36,14 @@ internal sealed class SponsorObligationsPanel
             UnityEngine.Object.Destroy(_body);
         }
         _body = NativeUi.Column(_root.transform, "SponsorObligationsBody", gap: 10);
-        NativeUi.Stretch(_body, 64, 42, 64, 42);
+        NativeUi.Stretch(_body, 24, 24, 24, 20);
 
         var heading = NativeUi.Row(_body.transform, "Heading");
+        heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         NativeUi.Label(heading.transform, UiText.T("Договорные обязательства спонсора", "Sponsor obligations"), _font, 28);
         var close = NativeUi.Button(heading.transform, UiText.T("Закрыть", "Close"), _font, Close);
         close.GetComponent<LayoutElement>().preferredWidth = 150;
+        close.GetComponent<LayoutElement>().flexibleWidth = 0;
 
         var main = GlobalValues.DataTeam;
         if (main == null)

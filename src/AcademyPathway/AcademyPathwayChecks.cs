@@ -15,6 +15,18 @@ internal static class AcademyPathwayChecks
         var main = GlobalValues.DataTeam;
         var academy = main.GetAcademyTeam();
         FeatureChecks.Check(academy != null, "academy pipeline fixture has an academy");
+        FeatureChecks.Check(DualRoster.NativeAcademyAccessPolicy.CanManageAcademy(main.Id, main.Id, academy.Id),
+            "native academy actions are available on the player's own main squad");
+        FeatureChecks.Check(DualRoster.NativeAcademyAccessPolicy.CanManageAcademy(academy.Id, main.Id, academy.Id),
+            "native academy actions are available after GoToAcademy selects the owned academy page");
+        FeatureChecks.Check(!DualRoster.NativeAcademyAccessPolicy.CanManageAcademy("rival", main.Id, academy.Id),
+            "native academy actions are hidden on another club's squad");
+        FeatureChecks.Check(!DualRoster.NativeAcademyAccessPolicy.CanManageAcademy(main.Id, main.Id, null),
+            "native academy actions require an academy that belongs to the club");
+        FeatureChecks.Check(DualRoster.NativeAcademyAccessPolicy.CanOpenYouthReport(true, main.Id) &&
+            !DualRoster.NativeAcademyAccessPolicy.CanOpenYouthReport(false, main.Id) &&
+            !DualRoster.NativeAcademyAccessPolicy.CanOpenYouthReport(true, null),
+            "youth report is restricted to the player scouting tab and career");
         FeatureChecks.FreeRosters(main, academy);
         var candidates = DataPlayers.List;
         var count = candidates.Cast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<DataPlayer>>().Count;

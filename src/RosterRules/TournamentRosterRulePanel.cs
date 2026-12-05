@@ -38,9 +38,18 @@ internal static class TournamentRosterRulePanel
 
     internal static void Refresh() => Render();
 
+    internal static void CloseFor(TournamentOverview view)
+    {
+        if (_view == view) Close();
+    }
+
     internal static void Close()
     {
-        if (_canvas != null) UnityEngine.Object.Destroy(_canvas);
+        if (_canvas != null)
+        {
+            _canvas.SetActive(false);
+            UnityEngine.Object.Destroy(_canvas);
+        }
         _canvas = null;
         _view = null;
         _tournament = null;
@@ -51,23 +60,18 @@ internal static class TournamentRosterRulePanel
     private static void Render()
     {
         if (_view == null || _tournament == null || _team == null) return;
-        if (_canvas != null) UnityEngine.Object.Destroy(_canvas);
+        if (_canvas != null)
+        {
+            _canvas.SetActive(false);
+            UnityEngine.Object.Destroy(_canvas);
+        }
 
         var view = _view;
         var tournament = _tournament;
         var team = _team;
         var record = TournamentRosterRuleService.GetSubmission(tournament, team);
 
-        _canvas = new GameObject("DualRosterRuleCanvas", new Il2CppSystem.Type[] { Il2CppType.Of<RectTransform>() });
-        _canvas.transform.SetParent(view.transform, false);
-        var canvas = _canvas.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 200;
-        var scaler = _canvas.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = .5f;
-        _canvas.AddComponent<GraphicRaycaster>();
+        _canvas = NativeUi.InPage(view.transform, "DualRosterRuleCanvas", out _);
 
         var panel = RectObject("RosterRulePanel", _canvas.transform);
         var rect = panel.GetComponent<RectTransform>();

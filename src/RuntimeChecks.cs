@@ -11,6 +11,7 @@ internal static class RuntimeChecks
     {
 #if DUALROSTER_TESTING
         var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
+        if (advanced?.StartsWith("native-", StringComparison.Ordinal) == true) { NativeCareerUiChecks.Run(advanced); return; }
         if (advanced is "continuous" or "continuous-reload" or "continuous-resume") { ContinuousCareerChecks.Begin(advanced); return; }
         if (advanced == "calendar-profile") { ContinuousCareerChecks.ProfileSavedDay(); return; }
         if (advanced is "journey" or "tournament")

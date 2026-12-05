@@ -1,3 +1,4 @@
+using DualRoster.RosterRules;
 using HarmonyLib;
 
 namespace DualRoster;
@@ -5,13 +6,18 @@ namespace DualRoster;
 [HarmonyPatch(typeof(TournamentOverview), "Renew")]
 internal static class OverviewPatch
 {
-	private static void Postfix(TournamentOverview __instance)
-	{
-		DataTournament tournament = __instance._tournament;
-		if (tournament != null && tournament.State == TournamentState.Registration && RosterPanel.Bind(__instance))
-		{
-			__instance._registrationYes?.SetActive(value: false);
-			__instance._registrationAlready?.SetActive(value: false);
-		}
-	}
+    private static void Postfix(TournamentOverview __instance)
+    {
+        if (!RosterPanel.Bind(__instance)) return;
+        __instance._registrationYes?.SetActive(false);
+        __instance._registrationAlready?.SetActive(false);
+        __instance._registrationNo?.SetActive(false);
+        __instance._registrationNoPartici?.SetActive(false);
+    }
+}
+
+[HarmonyPatch(typeof(TournamentOverview), nameof(TournamentOverview.OnDisable))]
+internal static class TournamentOverviewDisablePatch
+{
+    private static void Postfix(TournamentOverview __instance) => TournamentRosterRulePanel.CloseFor(__instance);
 }

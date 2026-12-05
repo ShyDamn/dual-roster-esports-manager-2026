@@ -16,7 +16,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.7.6";
+    public const string Version = "0.7.7";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -57,6 +57,7 @@ public sealed class Plugin : BasePlugin
 #endif
         }
 
+        NativeUi.RegisterPageScope();
         new Harmony(Id).PatchAll(typeof(Plugin).Assembly);
         IdentityMedia.WorkshopImageRecovery.Refresh();
         AddComponent<RosterPanel>();
