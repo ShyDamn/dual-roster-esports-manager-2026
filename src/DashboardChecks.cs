@@ -1,4 +1,6 @@
 #if DUALROSTER_TESTING
+using DualRoster.Identity;
+using DualRoster.IdentityMessaging;
 using Il2CppInterop.Runtime;
 using TMPro;
 using UnityEngine;
@@ -35,17 +37,24 @@ internal static class DashboardChecks
         selector!.Find("Academy").GetComponent<Button>().onClick.Invoke();
         Check(StickerDashboard.Team(section)?.Id == academy.Id, "academy button changes selected roster");
         var texts = Texts();
+        Check(texts.Contains(Shared.UiText.Academy + " · " + IdentityAliasRuntime.TeamDisplayName(academy)),
+            "the sticker roster selector shows the academy's real team name");
         long earned = 0;
         for (int i=0; i<academy.StickerPayouts.Count; i++) earned += academy.StickerPayouts[i].Earned;
         Check(texts.Contains(FinancesStickersSection.Money(earned)), "academy cumulative earnings rendered");
         var payout = academy.StickerPayouts[academy.StickerPayouts.Count-1];
         var nicks = new List<string>();
-        for(int i=0;i<payout.Stickers.Count;i++) if(!payout.Stickers[i].IsTeamSticker) nicks.Add(payout.Stickers[i].Nick);
+        for (var i = 0; i < payout.Stickers.Count; i++)
+            if (!payout.Stickers[i].IsTeamSticker)
+                nicks.Add(IdentityMessageDisplay.RestoreVisibleNames(payout.Stickers[i].Nick));
         Check(nicks.Count >= 5 && nicks.All(n => texts.Contains(n)), "academy autograph nicknames rendered");
         Check(texts.Contains(FinancesStickersSection.Money(payout.Remaining)), "academy remaining sticker sales rendered");
         Check(StickerDashboard.Context == null && GlobalValues.DataTeam.Id == main.Id, "sticker render restores context without changing the club");
         Check(FinancesStickersSection.SetsOf(main).Count == main.StickerPayouts.Count, "other native calls still read their requested roster");
-        var uniqueNick=nicks.FirstOrDefault(n => !Enumerable.Range(0,main.StickerPayouts.Count).Any(i => Enumerable.Range(0,main.StickerPayouts[i].Stickers.Count).Any(j=>main.StickerPayouts[i].Stickers[j].Nick==n)));
+        var mainNicks = main.StickerPayouts.ToArray().SelectMany(set => set.Stickers.ToArray())
+            .Where(sticker => !sticker.IsTeamSticker).Select(sticker => IdentityMessageDisplay.RestoreVisibleNames(sticker.Nick))
+            .ToHashSet(StringComparer.Ordinal);
+        var uniqueNick = nicks.FirstOrDefault(nick => !mainNicks.Contains(nick));
         body.transform.Find("DualRosterStickerSelector").Find("Main").GetComponent<Button>().onClick.Invoke();
         Check(StickerDashboard.Team(section)?.Id == main.Id && (uniqueNick == null || !Texts().Contains(uniqueNick)), "switching back restores main-team autograph data");
         Check(DataFinances.LedgerOfUserSquad(main).TotalBudget == mainBudget && DataFinances.LedgerOfUserSquad(academy).TotalBudget == academyBudget, "view switching never changes either budget");

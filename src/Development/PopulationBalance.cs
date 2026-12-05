@@ -1,5 +1,4 @@
 using BepInEx;
-using HarmonyLib;
 using DualRoster.Development;
 
 namespace DualRoster;
@@ -80,21 +79,5 @@ internal static class PopulationBalance
         if (original < 0) return;
         try { PlayerGeneration._wonderkidPercent = original; }
         catch (Exception e) { Plugin.Logger.LogError($"Native generation setting restore failed: {e.Message}"); }
-    }
-}
-
-[HarmonyPatch(typeof(PlayerGeneration), nameof(PlayerGeneration.ChecForCreateEvent))]
-internal static class NativeYouthGenerationPatch
-{
-    private static void Prefix(PlayerGeneration __instance, out float __state)
-    {
-        __state = -1;
-        if (PopulationBalance.TryApply(__instance, out var original)) __state = original;
-    }
-
-    private static Exception? Finalizer(PlayerGeneration __instance, float __state, Exception? __exception)
-    {
-        PopulationBalance.Restore(__instance, __state);
-        return __exception;
     }
 }

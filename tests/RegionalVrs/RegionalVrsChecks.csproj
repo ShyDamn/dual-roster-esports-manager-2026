@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/RegionalVrs/VrsRegion.cs" Link="VrsRegion.cs" />
+    <Compile Include="../../src/RegionalVrs/RegionalInvitePlan.cs" Link="RegionalInvitePlan.cs" />
+  </ItemGroup>
+</Project>

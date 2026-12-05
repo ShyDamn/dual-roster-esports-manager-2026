@@ -81,9 +81,11 @@ internal static class FinanceChecks
                 new StickerMoneyContent(payout, StickerLetterReason.Launch));
             email.Subject = "Наклейки Мажора";
             StickerLabels.Apply(email); var subject = email.Subject; StickerLabels.Apply(email);
-            Check(email.Subject == subject && email.Subject.Contains(team.Name), "sticker subject identifies roster without duplicate suffix");
+            var displayedTeam = Identity.IdentityAliasRuntime.TeamDisplayName(team);
+            Check(email.Subject == subject && email.Subject.EndsWith(displayedTeam, StringComparison.Ordinal),
+                "the sticker subject identifies the real roster without a duplicate suffix");
             email.Initialize();
-            Check(email.BodyAfterContent.Contains(team.Name), "sticker summary identifies payment roster");
+            Check(email.BodyAfterContent.Contains(displayedTeam), "the sticker summary identifies the real roster");
         }
         Plugin.Logger.LogInfo("STICKER CHECKS PASSED");
         DashboardChecks.Run();

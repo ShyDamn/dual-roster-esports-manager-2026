@@ -5,8 +5,6 @@ using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using UnityEngine;
 using DualRoster.Shared;
-using DualRoster.ClubManagement;
-using DualRoster.RosterRules;
 using TeamList = Il2CppSystem.Collections.Generic.List<DataTeam>;
 using TeamSet = Il2CppSystem.Collections.Generic.HashSet<string>;
 
@@ -16,7 +14,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.7.7";
+    public const string Version = "0.8.0";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -61,8 +59,7 @@ public sealed class Plugin : BasePlugin
         new Harmony(Id).PatchAll(typeof(Plugin).Assembly);
         IdentityMedia.WorkshopImageRecovery.Refresh();
         AddComponent<RosterPanel>();
-        AddComponent<FinanceReportPanel>();
-        AddComponent<DevelopmentPanel>();
+        AddComponent<CareerLocaleMonitor>();
 #if DUALROSTER_TESTING
         AddComponent<LongRunChecks>();
         AddComponent<ContinuousCareerChecks>();
@@ -97,9 +94,6 @@ internal static class Rules
         if (t == null || t.State != TournamentState.Registration) return UiText.T("Регистрация закрыта", "Registration closed");
         if (team == null || team.IsDisbanded) return UiText.T("Нет активного состава", "No active roster");
         if (Registered(t, team)) return UiText.T("Заявка подана", "Registered");
-        if (!team.IsAcademy && IsPlayerTeam(team) && AcademyEntries.IsSupported(t)
-            && team.GetAcademyTeam() is { } academy && Registered(t, academy) && AcademyEntries.Players(t, academy) != null)
-            return UiText.T("Здесь заявлена отдельная пятёрка академии", "An independent academy lineup is registered here");
         if (t.Tier == TournamentType.Major && Plugin.SingleRosterMajor.Value && IsPlayerTeam(team))
         {
             var main = GlobalValues.DataTeam;
@@ -111,6 +105,10 @@ internal static class Rules
         if (count < 5) return UiText.T($"Игроков: {count}/5 — нужно ещё {5 - count}", $"Players: {count}/5 — need {5 - count} more");
         if (!TournamentEngine.CanParticipateInTournament(t, team))
         {
+            var regionalInvite = false;
+            if (t.Tier == TournamentType.Major &&
+                !RegionalVrs.RegionalMajorEligibility.AllowNative(t, team, ref regionalInvite) && !regionalInvite)
+                return UiText.T("Нет действующего приглашения по региональному рейтингу", "No valid regional standings invitation");
             // These are the exact rank limits in this fingerprinted native build.
             var limit = t.Tier switch { TournamentType.T1 => 24, TournamentType.T2 => 64, TournamentType.Major => 32, TournamentType.T3 => 128, _ => int.MaxValue };
             var rank = DataTeams.GetFullSquadERSPlace(team);
@@ -119,8 +117,6 @@ internal static class Rules
         }
         if (DataTournaments.TryGetTeamActiveTournament(team.Id, out var active))
             return UiText.T($"Занят: {active.Name} (до {active.DateEnd.ToString("dd.MM.yyyy")})", $"Busy: {active.Name} (until {active.DateEnd.ToString("yyyy-MM-dd")})");
-        if (!TournamentRosterRuleService.CanRegister(t, team, out var rosterRule))
-            return rosterRule ?? UiText.T("Турнирная заявка не проходит проверку состава.", "The entry does not meet the roster rules.");
         return null;
     }
 }

@@ -1,7 +1,6 @@
 using DualRoster.AcademyPathway;
 using DualRoster.ClubManagement;
 using DualRoster.Shared;
-using HarmonyLib;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -133,55 +132,5 @@ internal static class NativeAcademyScreens
         rect.pivot = new Vector2(1, .5f);
         rect.sizeDelta = new Vector2(454, 48);
         rect.anchoredPosition = new Vector2(-8, 0);
-    }
-}
-
-[HarmonyPatch(typeof(SquadWindow), nameof(SquadWindow.Renew))]
-internal static class NativeAcademySquadPatch
-{
-    private static void Postfix(SquadWindow __instance)
-    {
-        try { NativeAcademyScreens.BindAcademy(__instance); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Native academy actions were not mounted: {e.Message}"); }
-    }
-}
-
-[HarmonyPatch(typeof(SquadWindow), nameof(SquadWindow.GoToAcademy))]
-internal static class NativeAcademyNavigationPatch
-{
-    private static void Postfix(SquadWindow __instance)
-    {
-        try { NativeAcademyScreens.BindAcademy(__instance); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Native academy actions did not refresh after opening the academy page: {e.Message}"); }
-    }
-}
-
-[HarmonyPatch(typeof(ScoutingWindow), nameof(ScoutingWindow.ShowPlayer))]
-internal static class NativeYouthScoutingPatch
-{
-    private static void Postfix(ScoutingWindow __instance)
-    {
-        try { NativeAcademyScreens.BindYouthReport(__instance, true); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Native youth report button was not mounted: {e.Message}"); }
-    }
-}
-
-[HarmonyPatch(typeof(ScoutingWindow), nameof(ScoutingWindow.Renew))]
-internal static class NativeScoutingRenewPatch
-{
-    private static void Postfix(ScoutingWindow __instance)
-    {
-        try { NativeAcademyScreens.BindYouthReport(__instance, __instance._playerScouting?.gameObject.activeSelf == true); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Native youth report button was not refreshed: {e.Message}"); }
-    }
-}
-
-[HarmonyPatch(typeof(ScoutingWindow), nameof(ScoutingWindow.ShowStaffs))]
-internal static class NativeStaffScoutingPatch
-{
-    private static void Postfix(ScoutingWindow __instance)
-    {
-        try { NativeAcademyScreens.BindYouthReport(__instance, false); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Native youth report button state was not updated: {e.Message}"); }
     }
 }

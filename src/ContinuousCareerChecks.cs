@@ -47,12 +47,6 @@ public sealed class ContinuousCareerChecks : MonoBehaviour
         if (!Plugin.TestMode || !File.Exists(EvidencePath(".dualroster-fresh-career")))
             throw new InvalidOperationException("The calendar profile requires a copy of a marked test career.");
         var calendar = CalendarController.Instance ?? throw new InvalidOperationException("The calendar is unavailable.");
-        if (Environment.GetEnvironmentVariable("DUALROSTER_PROFILE_SKIP_CIRCUIT") == "1")
-        {
-            var target = HarmonyLib.AccessTools.Method(typeof(TournamentEngine), nameof(TournamentEngine.CheckEvents));
-            var patch = HarmonyLib.AccessTools.Method(typeof(Circuit.AnnualCircuitPayoutPatch), "Postfix");
-            new HarmonyLib.Harmony(Plugin.Id).Unpatch(target, patch);
-        }
         var days = int.TryParse(Environment.GetEnvironmentVariable("DUALROSTER_PROFILE_DAYS"), out var requested)
             ? Math.Clamp(requested, 1, 5) : 1;
         var firstProfileDate = NativeDate.AddDays(1);

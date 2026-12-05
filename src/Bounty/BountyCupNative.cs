@@ -134,6 +134,15 @@ internal static class BountyCupNative
 
     internal static void Recover(BountyCupState state)
     {
+        RecoverBookedMatches(state);
+        if (!BountyCupStore.TryGet(state.SeasonYear, out var current) || current == null) return;
+        current = CompleteComputerPicks(current);
+        if (current.Phase is BountyCupPhase.Ready or BountyCupPhase.InProgress) ScheduleRound(current);
+    }
+
+    // Historic saves may own actual native matches. Finish and pay for those only.
+    internal static void RecoverBookedMatches(BountyCupState state)
+    {
         foreach (var pairing in state.CurrentRoundMatches.ToArray())
         {
             if (!BountyCupStore.TryGetForMatch(pairing.MatchId, out var latest) || latest?.Phase == BountyCupPhase.Drafting) continue;
@@ -144,8 +153,6 @@ internal static class BountyCupNative
 
         if (!BountyCupStore.TryGet(state.SeasonYear, out var current) || current == null) return;
         PostBankedWinnings(current);
-        current = CompleteComputerPicks(current);
-        if (current.Phase is BountyCupPhase.Ready or BountyCupPhase.InProgress) ScheduleRound(current);
     }
 
     internal static BountyCupState CompleteComputerPicks(BountyCupState state)
@@ -391,9 +398,6 @@ internal static class BountyRuntime
         }
 
         BountyCupNative.PostBankedWinnings(settled.State);
-        var next = BountyCupNative.CompleteComputerPicks(settled.State);
-        if (next.Phase is BountyCupPhase.Ready or BountyCupPhase.InProgress)
-            BountyCupNative.ScheduleRound(next);
     }
 
     private static bool IsValidSeriesResult(DataMatch match, SeriesResult result)
@@ -457,11 +461,11 @@ internal static class BountyBatchAiMatchPatch
 }
 
 [HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.NextDay))]
-internal static class BountyDailyRecoveryPatch
+internal static class BookedBountyMatchRecoveryPatch
 {
     private static void Postfix()
     {
-        foreach (var cup in BountyCupStore.All()) BountyCupNative.Recover(cup);
+        foreach (var cup in BountyCupStore.All()) BountyCupNative.RecoverBookedMatches(cup);
     }
 }
 

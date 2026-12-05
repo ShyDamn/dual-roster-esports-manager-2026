@@ -3,6 +3,8 @@ using Il2CppInterop.Runtime;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using DualRoster.Identity;
+using DualRoster.IdentityMessaging;
 using DualRoster.Shared;
 
 namespace DualRoster;
@@ -19,8 +21,8 @@ internal static class StickerDashboard
         {
             if (entry.Main == null || entry.Academy == null) continue;
             var main = GlobalValues.DataTeam; var academy = main?.GetAcademyTeam();
-            entry.Main.text = UiText.Main + " · " + main?.Name;
-            entry.Academy.text = UiText.Academy + " · " + (academy?.Name ?? UiText.T("нет состава", "no roster"));
+            entry.Main.text = UiText.Main + " · " + IdentityAliasRuntime.TeamDisplayName(main);
+            entry.Academy.text = UiText.Academy + " · " + AcademyCaption(academy);
         }
     }
 
@@ -57,11 +59,14 @@ internal static class StickerDashboard
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
-        var mainLabel = MakeButton(row.transform, section, false, UiText.Main + " · " + main.Name, true, selected?.Id == main.Id);
-        var academyLabel = MakeButton(row.transform, section, true, UiText.Academy + " · " + (academy?.Name ?? UiText.T("нет состава", "no roster")), academy != null, selected?.Id == academy?.Id);
+        var mainLabel = MakeButton(row.transform, section, false, UiText.Main + " · " + IdentityAliasRuntime.TeamDisplayName(main), true, selected?.Id == main.Id);
+        var academyLabel = MakeButton(row.transform, section, true, UiText.Academy + " · " + AcademyCaption(academy), academy != null, selected?.Id == academy?.Id);
         Labels[section.Pointer] = (section, mainLabel, academyLabel);
         LayoutRebuilder.ForceRebuildLayoutImmediate(section._content.Cast<RectTransform>());
     }
+
+    private static string AcademyCaption(DataTeam? academy) =>
+        IdentityAliasRuntime.TeamDisplayName(academy, UiText.T("нет состава", "no roster"));
 
     private static TMP_Text MakeButton(Transform parent, FinancesStickersSection section, bool academy, string title, bool enabled, bool selected)
     {
@@ -120,4 +125,13 @@ internal static class StickerDashboardTeamPatch
 {
     static void Prefix(ref DataTeam __0)
     { if (StickerDashboard.Context != null) __0 = StickerDashboard.Context; }
+}
+
+[HarmonyPatch(typeof(FinancesStickersSection), nameof(FinancesStickersSection.Line))]
+internal static class StickerDashboardNamePatch
+{
+    private static void Prefix(ref string __1)
+    {
+        if (StickerDashboard.Context != null) __1 = IdentityMessageDisplay.RestoreVisibleNames(__1);
+    }
 }

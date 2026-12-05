@@ -1,6 +1,5 @@
 using DualRoster.Identity;
 using DualRoster.Shared;
-using HarmonyLib;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -419,39 +418,4 @@ internal sealed class AnnualCircuitIncentivePanel
                 $"Events {row.EventsAttended} · declines {row.EventsSkipped}/2 this year, {row.RollingDeclines}/{row.RollingDeclineLimit} over two years · V {row.ViewershipPoints:0.##} · contribution {row.ContributionPoints:0.##} · calculated share {UiText.Money(row.Payout)}"), _font, 17, 35);
         }
     }
-}
-
-[HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.CheckEvents))]
-internal static class AnnualCircuitPayoutPatch
-{
-    [HarmonyPriority(Priority.Last)]
-    private static void Postfix()
-    {
-#if DUALROSTER_TESTING
-        var started = System.Diagnostics.Stopwatch.GetTimestamp();
-#endif
-        try { AnnualCircuitIncentive.ProcessGameDate(new DateTime(GlobalValues.CurrentDate.Ticks)); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Annual Circuit check failed: {e.Message}"); }
-#if DUALROSTER_TESTING
-        finally { AnnualCircuitIncentive.DailyPayoutMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000 / System.Diagnostics.Stopwatch.Frequency; }
-#endif
-    }
-}
-
-[HarmonyPatch(typeof(SlotController), nameof(SlotController.ResetGameData))]
-internal static class AnnualCircuitCareerResetPatch
-{
-    private static void Prefix() => AnnualCircuitIncentive.ResetDailyPayout();
-}
-
-[HarmonyPatch]
-internal static class AnnualCircuitHistoryUpdatePatch
-{
-    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
-    {
-        yield return AccessTools.Method(typeof(DataTournament), nameof(DataTournament.Finish));
-        yield return AccessTools.Method(typeof(DataTournament), nameof(DataTournament.RestoreLostFinish));
-    }
-
-    private static void Postfix(DataTournament __instance) => AnnualCircuitIncentive.HistoricalTournamentCompleted(__instance);
 }

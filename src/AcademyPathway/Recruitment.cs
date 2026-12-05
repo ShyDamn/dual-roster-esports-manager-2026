@@ -1,6 +1,5 @@
 using DualRoster.ClubManagement;
 using DualRoster.Shared;
-using HarmonyLib;
 
 namespace DualRoster.AcademyPathway;
 
@@ -52,32 +51,8 @@ internal static class Recruitment
         return PathwayBook.Write(state with { Trials = state.Trials.Where(x => x.PlayerId != playerId).ToArray() }) ? null : StorageError;
     }
 
-    internal static string? OpenContract(DataTeam academy, DataPlayer player, Action closePanel)
-    {
-        var state = PathwayBook.Read(academy);
-        var trial = state?.Trials.FirstOrDefault(x => x.PlayerId == player.Id);
-        if (trial?.State(AcademyOperations.Today, Eligible(player, academy)) != TrialState.Ready)
-            return UiText.T("Сначала кандидат должен завершить просмотр.", "The applicant must finish the trial first.");
-        var popup = PopupCreator.Instance;
-        if (popup == null) return UiText.T("Окно контракта сейчас недоступно.", "Contract negotiations are unavailable right now.");
-        closePanel();
-        AcademyContractDestinationPatch.Requested = player.Id;
-        try { popup.ShowOffer(player); }
-        finally { AcademyContractDestinationPatch.Requested = null; }
-        return null;
-    }
+    internal static string OpenContract(DataTeam academy, DataPlayer player, Action closePanel) =>
+        UiText.T("Используй штатный экран трансферов.", "Use the game's transfer screen.");
 
     internal static string StorageError => UiText.T("Данные набора недоступны.", "Academy intake data is unavailable.");
-}
-
-[HarmonyPatch(typeof(ContractOfferPopup), nameof(ContractOfferPopup.Init))]
-internal static class AcademyContractDestinationPatch
-{
-    [ThreadStatic] internal static string? Requested;
-
-    private static void Postfix(ContractOfferPopup __instance, DataUser __0)
-    {
-        if (__0 == null || Requested != __0.Id || !__instance._canChooseDestination || __instance._destinationDropdown == null) return;
-        if (__instance._destinationDropdown.options.Count > 1) __instance._destinationDropdown.value = 1;
-    }
 }

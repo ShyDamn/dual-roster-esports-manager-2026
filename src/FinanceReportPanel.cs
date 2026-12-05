@@ -1,6 +1,5 @@
 using DualRoster.ClubManagement;
 using DualRoster.Shared;
-using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using TMPro;
 using UnityEngine;
@@ -283,26 +282,4 @@ public sealed class FinanceReportPanel : MonoBehaviour
         _state!.SelectCircuitYear(year);
         Render();
     }
-}
-
-[HarmonyPatch(typeof(FinancesStickersSection), nameof(FinancesStickersSection.BuildStrip))]
-internal static class FinanceReportTabPatch
-{
-    static void Postfix(FinancesStickersSection __instance)
-    {
-        try { FinanceReportPanel.Bind(__instance); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Native finance tab unavailable: {e.Message}"); }
-    }
-}
-
-[HarmonyPatch(typeof(FinancesStickersSection), nameof(FinancesStickersSection.ShowReports))]
-internal static class NativeFinanceReportsNavigationPatch
-{
-    private static void Prefix(FinancesStickersSection __instance) => FinanceReportPanel.CloseFor(__instance);
-}
-
-[HarmonyPatch(typeof(FinancesStickersSection), nameof(FinancesStickersSection.ShowStickers))]
-internal static class NativeFinanceStickersNavigationPatch
-{
-    private static void Prefix(FinancesStickersSection __instance) => FinanceReportPanel.CloseFor(__instance);
 }

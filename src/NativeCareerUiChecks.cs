@@ -1,6 +1,7 @@
 #if DUALROSTER_TESTING
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace DualRoster;
@@ -15,50 +16,30 @@ internal static class NativeCareerUiChecks
         string visible;
         switch (page)
         {
-            case "native-sponsors":
-                menu.SwitchWindows("sponsors");
-                var sponsors = menu._sponsors.TryCast<SponsorsWindow>();
-                DumpMenu(sponsors?._topMenu);
-                if (sponsors?._overview?._sponsors?._offerBtn != null)
-                    Dump(sponsors._overview._sponsors._offerBtn.transform, "native sponsor offer");
-                visible = SponsorObligations.SponsorObligationsPanel.RootName;
-                VerifySheet(menu, "sponsors", sponsors!, NativeClubActions.SponsorAction, visible);
-                ClickByPrefix(GameObject.Find(visible).transform, "Принять кампанию");
-                FeatureChecks.Check(SponsorObligations.SponsorObligationsService.ActiveCampaign(GlobalValues.DataTeam, out _) != null,
-                    "the native sponsor action creates a campaign for the selected roster");
-                break;
-            case "native-training":
-                menu.SwitchWindows("training");
-                var training = menu._training.TryCast<TrainingWindow>();
-                training?.ClickMapTraining();
-                DumpMenu(training?._topMenu);
-                if (training?._mapTraining?._selectedCountText != null)
-                    Dump(training._mapTraining._selectedCountText.transform, "native map selection");
-                visible = MapRotation.MapRotationPanel.RootName;
-                VerifySheet(menu, "training", training!, NativeClubActions.MapAction, visible);
-                ClickByPrefix(GameObject.Find(visible).transform, "Объявить ротацию");
-                FeatureChecks.Check(MapRotation.MapRotationService.State()?.Rotation != null,
-                    "the native training action schedules a map rotation");
-                break;
             case "native-mail":
                 visible = "DualRosterDeclineInvitation";
                 afterCapture = VerifyMail(menu);
                 break;
             case "native-settings":
-                SwitchSettings(menu);
-                visible = IdentityMedia.NativePhotoSettings.ActionName;
+                menu.SwitchWindows("settings");
+                var settings = UnityEngine.Object.FindObjectOfType<SettingsWindow>();
+                FeatureChecks.Check(settings != null && settings.gameObject.activeInHierarchy &&
+                    GameObject.Find("DualRosterOfflinePhotos") == null,
+                    "native settings open without a separate photo toggle");
+                visible = settings.gameObject.name;
                 break;
-            case "native-scout":
-                menu.SwitchWindows("scouting");
-                var scouting = menu._scouting.Cast<ScoutingWindow>();
-                scouting.ShowPlayer();
-                visible = "DualRosterNativeYouthReportButton";
-                afterCapture = () =>
-                {
-                    CareerJourneyCapture.VerifyScoutingPlacement();
-                    CheckContext(scouting, visible).GetComponent<Button>().onClick.Invoke();
-                    CheckContext(scouting, "DualRosterScoutingReport");
-                };
+            case "native-scope":
+                VerifyRestoredRoutes(menu);
+                visible = menu._tournaments.gameObject.name;
+                break;
+            case "native-ranking":
+                menu.SwitchWindows("home");
+                var home = UnityEngine.Object.FindObjectOfType<HomeWindow_rd2>();
+                FeatureChecks.Check(home != null, "the native home ranking is active");
+                visible = RegionalVrs.RegionalRankingDisplay.FilterName;
+                var filters = CheckContext(home, visible);
+                filters.Find("VrsRegionAsia").GetComponent<Button>().onClick.Invoke();
+                afterCapture = () => VerifyRankingButtons(home, filters);
                 break;
             default:
                 VerifyTournament(menu);
@@ -76,31 +57,51 @@ internal static class NativeCareerUiChecks
         });
     }
 
-    private static void SwitchSettings(MainWindows menu)
+    private static void VerifyRestoredRoutes(MainWindows menu)
     {
-        menu.SwitchWindows("settings");
-        var settings = UnityEngine.Object.FindObjectOfType<SettingsWindow>();
-        CheckContext(settings, IdentityMedia.NativePhotoSettings.ActionName);
+        VerifyStockPage(menu, "squad", menu._squad, "DualRosterNativeAcademyActions");
+        menu._squad.Cast<SquadWindow>().GoToAcademy();
+        AssertAbsent(menu._squad, "DualRosterNativeAcademyActions");
+        VerifyStockPage(menu, "staffsquad", menu._staffsquad, "DualRosterClubOperations");
+        VerifyStockPage(menu, "scouting", menu._scouting, "DualRosterNativeYouthReportButton");
+        menu._scouting.Cast<ScoutingWindow>().ShowPlayer();
+        AssertAbsent(menu._scouting, "DualRosterNativeYouthReportButton");
+        VerifyStockPage(menu, "training", menu._training, "DualRosterMapTrainingActions");
+        VerifyStockPage(menu, "sponsors", menu._sponsors, "DualRosterSponsorActions");
+        VerifyStockPage(menu, "finances", menu._finances, "NativeFinanceTab");
+        VerifyStockPage(menu, "tournaments", menu._tournaments, "DualRosterTournamentExtras");
     }
 
-    private static void ClickByPrefix(Transform panel, string prefix)
+    private static void VerifyStockPage(MainWindows menu, string route, Windows window, string removedControl)
     {
-        var button = panel.GetComponentsInChildren<TMP_Text>()
-            .FirstOrDefault(text => text.text.StartsWith(prefix, StringComparison.Ordinal))?.GetComponentInParent<Button>();
-        FeatureChecks.Check(button != null && button.interactable, "the native sheet has the action " + prefix);
-        button.onClick.Invoke();
-    }
-
-    private static void VerifySheet(MainWindows menu, string route, Component owner, string button, string sheet)
-    {
-        CheckContext(owner, button).GetComponent<Button>().onClick.Invoke();
-        var panel = CheckContext(owner, sheet);
-        menu.SwitchWindows("home");
-        FeatureChecks.Check(!panel.gameObject.activeInHierarchy, "leaving the native page hides its controls and sheet");
         menu.SwitchWindows(route);
-        FeatureChecks.Check(!panel.gameObject.activeInHierarchy, "returning opens the native page without a stale sheet");
-        CheckContext(owner, button).GetComponent<Button>().onClick.Invoke();
-        CheckContext(owner, sheet);
+        FeatureChecks.Check(window != null && window.gameObject.activeInHierarchy, "the game can still open " + route);
+        AssertAbsent(window, removedControl);
+    }
+
+    private static void AssertAbsent(Windows window, string control) =>
+        FeatureChecks.Check(!window.GetComponentsInChildren<RectTransform>(true).Any(item => item.name == control),
+            "the native window has no retired action " + control);
+
+    private static void VerifyRankingButtons(HomeWindow_rd2 home, Transform filter)
+    {
+        foreach (var button in filter.GetComponentsInChildren<Button>())
+        {
+            var bounds = button.GetComponent<RectTransform>();
+            var canvas = bounds.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(camera, bounds.TransformPoint(bounds.rect.center))
+            };
+            var hits = new Il2CppSystem.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            FeatureChecks.Check(hits.Count != 0 && hits[0].gameObject.GetComponentInParent<Button>() == button,
+                "the ranking filter can receive a pointer click " + button.name);
+        }
+        RegionalVrs.NativeRegionalVrsChecks.VerifyRankingButtons(home);
+        filter.Find("VrsRegionall").GetComponent<Button>().onClick.Invoke();
+        FeatureChecks.Check(ClubManagement.ClubMenuChecks.HasHomeRanking(), "world standings can be restored in place");
     }
 
     private static void VerifyTournament(MainWindows menu)
@@ -218,12 +219,5 @@ internal static class NativeCareerUiChecks
         Plugin.Logger.LogInfo($"{label} {transform.name} parent={transform.parent?.name}, width={r.rect.width:F0}, height={r.rect.height:F0}, active={transform.gameObject.activeInHierarchy}, position={r.anchoredPosition}, anchors={r.anchorMin}/{r.anchorMax}, caption={text}");
     }
 
-    private static void DumpMenu(TopMenu? menu)
-    {
-        if (menu == null) return;
-        Dump(menu.transform, "native top menu");
-        foreach (var button in menu._topbuttons)
-            if (button != null) Dump(button.transform, "native top menu button");
-    }
 }
 #endif

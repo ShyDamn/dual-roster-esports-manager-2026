@@ -1,4 +1,3 @@
-using HarmonyLib;
 using DualRoster.Shared;
 using DualRoster.ClubManagement;
 
@@ -462,42 +461,4 @@ internal static class TournamentRosterRuleService
         RosterRuleFailure.MajorSubstituteRegionChanged => UiText.T("Запасной для Major меняет региональное большинство; для неизвестной группы нужна та же страна.", "The Major substitute changes regional assignment; unmapped groups require the same country."),
         _ => UiText.T("Правила состава турнира нарушены.", "Tournament roster rules are not satisfied.")
     };
-}
-
-[HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.RegisterPlayer))]
-internal static class TournamentRosterCommitPatch
-{
-    private static void Postfix(DataTournament __0, DataTeam __1) =>
-        TournamentRosterRuleService.CaptureAfterRegistration(__0, __1);
-}
-
-[HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.UnregisterPlayer))]
-internal static class TournamentRosterUnregisterPatch
-{
-    private static void Postfix(DataTournament __0, DataTeam __1) =>
-        TournamentRosterRuleService.AfterUnregister(__0, __1);
-}
-
-[HarmonyPatch(typeof(MatchWatch), nameof(MatchWatch.Start))]
-internal static class TournamentRosterMatchStartPatch
-{
-    private static bool Prefix(DataMatch __0)
-    {
-        if (__0 == null || DataTournaments.Get(__0.TournamentId) is not { } tournament ||
-            GlobalValues.DataTeam is not { } main) return true;
-
-        var team = __0.Team1Id == main.Id ? main : __0.Team2Id == main.Id ? main : null;
-        var academy = main.GetAcademyTeam();
-        if (team == null && academy != null)
-            team = __0.Team1Id == academy.Id || __0.Team2Id == academy.Id ? academy : null;
-        if (team == null || TournamentRosterRuleService.GetSubmission(tournament, team) is not { Locked: true }) return true;
-        if (TournamentRosterRuleService.CanFieldCurrentLineup(tournament, team, out var reason)) return true;
-
-        var title = UiText.T("Состав турнира не соответствует заявке", "Tournament lineup does not match the entry");
-        var detail = reason ?? UiText.T("Проверь зафиксированную пятёрку и именного запасного.", "Check the locked five and named substitute.");
-        try { PopupCreator.Instance?.ShowNotification(title, detail); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Tournament lineup warning could not be displayed: {e.Message}"); }
-        Plugin.Logger.LogWarning($"Watched match blocked by roster rules: tournament={tournament.Name}; team={team.Name}; reason={detail}");
-        return false;
-    }
 }

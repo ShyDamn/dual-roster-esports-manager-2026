@@ -1,4 +1,26 @@
-﻿Dual Roster 0.7.7 beta — validation, 2026-12-05
+﻿Dual Roster 0.8.0 — validation, 2026-12-05
+Windows x64, Esports Manager 2026 Steam build 26012398
+GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
+
+- Silent Team Spirit careers opened native Squad, Staff, Scouting, Training,
+  Sponsors, Finance and Tournaments without the removed controls. Dual entries,
+  independent withdrawal and refusal in the native inbox were verified.
+- Native calendar checks found 58 scheduled events for each season in the test
+  setup. In 2026 there were eight additions and 14 matched entries. In 2027
+  there were eight additions and 12 matched entries. Both calendar runs kept two
+  native Majors and verified their IDs, brackets and payout compatibility.
+  The 2027 check generated a temporary season without advancing the save.
+- The existing save fixture verified native travel/prize routing per roster,
+  monthly sticker posting to both budgets, no double credit, and the native
+  academy autograph page with real display names. Pure economy, identity,
+  identity messaging and World Updated academy checks passed.
+- Regional VRS uses the available in-game standings. A native registration and
+  qualification fixture verified two separate invitations for the player's
+  rosters, 32 seats, replacement within the original region and stage, and the
+  regional quota in each of the three native invite stages. The fixture used a
+  temporary standings promotion to exercise both registrations.
+
+Dual Roster 0.7.7 beta — validation, 2026-12-05
 Windows x64, Esports Manager 2026 Steam build 26012398
 GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
 

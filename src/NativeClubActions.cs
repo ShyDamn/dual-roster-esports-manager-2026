@@ -1,7 +1,6 @@
 using DualRoster.MapRotation;
 using DualRoster.Shared;
 using DualRoster.SponsorObligations;
-using HarmonyLib;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,20 +34,4 @@ internal static class NativeClubActions
         bounds.anchoredPosition = new Vector2(-16, 0);
         bounds.sizeDelta = new Vector2(260, 40);
     }
-}
-
-[HarmonyPatch(typeof(TrainingWindow), nameof(TrainingWindow.Renew))]
-internal static class NativeMapTrainingActionsPatch
-{
-    private static void Postfix(TrainingWindow __instance) => NativeClubActions.Add(__instance._topMenu,
-        NativeClubActions.MapAction, UiText.T("Ротация и буткемп", "Map rotation and bootcamp"),
-        () => MapRotationPanel.Show(__instance.transform));
-}
-
-[HarmonyPatch(typeof(SponsorsWindow), nameof(SponsorsWindow.Renew))]
-internal static class NativeSponsorActionsPatch
-{
-    private static void Postfix(SponsorsWindow __instance) => NativeClubActions.Add(__instance._topMenu,
-        NativeClubActions.SponsorAction, UiText.T("Обязательства", "Sponsor obligations"),
-        () => SponsorObligationsPanel.Show(__instance.transform));
 }

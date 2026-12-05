@@ -32,6 +32,11 @@ internal static class LanTravelProfileStore
             return Load().Assignments.TryGetValue(tournamentId, out var assignment) ? assignment : null;
     }
 
+    internal static string[] AssignedTournamentIds()
+    {
+        lock (Sync) return Load().Assignments.Keys.ToArray();
+    }
+
     internal static bool TryResolve(
         string tournamentId,
         string tournamentName,

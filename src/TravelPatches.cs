@@ -118,28 +118,13 @@ internal static class UnmanagedHotelPatch
 [HarmonyPatch(typeof(FinancesEventEngine), nameof(FinancesEventEngine.FinanceOperation))]
 internal static class TravelLedgerPatch
 {
-    static void Prefix(FinanceType __1, ref int __0, ref string __2, ref BudgetLedger __3)
+    static void Prefix(FinanceType __1, ref string __2, ref BudgetLedger __3)
     {
         var team = Travel.PayingTeam;
         if (team == null || (__1 != FinanceType.TICKETS && __1 != FinanceType.HOTEL)) return;
-        var tournament = Travel.EventFor(team);
-        var profile = __0 < 0 && tournament != null ? BookingProfile(tournament) : null;
-        __0 = TravelEconomy.AdjustNativeExpense(tournament, team, __1, __0, profile);
         __3 = DataFinances.LedgerOfUserSquad(team);
         __2 = $"{__2} · {team.Name}";
-        if (__0 < 0 && tournament != null && profile != null)
-            __2 = LanTravelNativeWriter.BookingMarker(tournament, team, __1, profile) + " · " + __2;
         Plugin.Logger.LogInfo($"Travel expense: {__1}, roster={team.Name}");
-    }
-
-    private static LanTravelProfile? BookingProfile(DataTournament tournament)
-    {
-        var today = new DateTime(GlobalValues.CurrentDate.Ticks).Date;
-        var start = new DateTime(tournament.DateStart.Ticks).Date;
-        if (!LanTravelProfileStore.TryResolve(tournament.Id, tournament.Name, tournament.Name, out var profile, out var assignedAt) ||
-            profile == null || assignedAt > start || assignedAt > today) return null;
-        if (LanTravelProfileStore.Assignment(tournament.Id) != null) return profile;
-        return today <= start && LanTravelProfileStore.TryAssign(tournament.Id, profile.Id, today) ? profile : null;
     }
 }
 

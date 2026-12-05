@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>DualRoster</AssemblyName>
-    <Version>0.7.7</Version>
+    <Version>0.8.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefineConstants Condition="'$(TestBuild)' == 'true'">$(DefineConstants);DUALROSTER_TESTING</DefineConstants>
@@ -29,6 +29,14 @@
     <Reference Include="$(InteropRoot)/Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(InteropRoot)/Unity.Localization.dll" Private="false" />
     <Reference Include="$(InteropRoot)/UnityEngine.ScreenCaptureModule.dll" Private="false" Condition="'$(TestBuild)' == 'true'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestBuild)' != 'true'">
+    <Compile Remove="NativeAcademyScreens.cs;NativeAcademyAccessPolicy.cs;NativeClubActions.cs;NativeTournamentExtras.cs" />
+    <Compile Remove="Development/DevelopmentPanel.cs;FinanceReportPanel.cs;NativeFinance*.cs" />
+    <Compile Remove="ClubManagement/ClubBudgetForecast.cs;ClubManagement/BudgetProjection.cs;ClubManagement/ClubOperationsPanel.cs" />
+    <Compile Remove="AcademyPathway/*.cs;OpenCups/*.cs" />
+    <Compile Remove="MapRotation/MapRotationPanel.cs;SponsorObligations/SponsorObligationsPanel.cs;Bounty/BountyCupPanel.cs" />
+    <Compile Remove="LanTravel/LanTravelProfilePanel.cs;RosterRules/TournamentRosterRulePanel.cs" />
   </ItemGroup>
 </Project>
 

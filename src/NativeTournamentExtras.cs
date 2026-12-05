@@ -1,7 +1,6 @@
 using DualRoster.Bounty;
 using DualRoster.OpenCups;
 using DualRoster.Shared;
-using HarmonyLib;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -57,11 +56,4 @@ internal static class NativeTournamentExtras
         layout.minWidth = layout.preferredWidth = 246;
         layout.flexibleWidth = 1;
     }
-}
-
-[HarmonyPatch(typeof(Tournaments), nameof(Tournaments.Renew))]
-internal static class NativeTournamentExtrasRenewPatch
-{
-    [HarmonyPostfix]
-    private static void Postfix(Tournaments __instance) => NativeTournamentExtras.Attach(__instance);
 }

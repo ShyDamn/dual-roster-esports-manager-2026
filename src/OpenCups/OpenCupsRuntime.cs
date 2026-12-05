@@ -1,4 +1,3 @@
-using HarmonyLib;
 using DualRoster.Shared;
 using UnityEngine;
 
@@ -398,11 +397,4 @@ public static class OpenCups
     public static void Show(Transform parent) => OpenCupsPanel.Show(parent);
 
     public static void OnDay(DateTime date) => OpenCupsRuntime.OnDay(date);
-}
-
-[HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.CheckEvents))]
-internal static class OpenCupsDayPatch
-{
-    [HarmonyPriority(Priority.Last)]
-    private static void Postfix() => OpenCups.OnDay(new DateTime(GlobalValues.CurrentDate.Ticks));
 }

@@ -1,23 +1,36 @@
 using HarmonyLib;
+using DualRoster.Identity;
 using DualRoster.Shared;
 
 namespace DualRoster;
 
 internal static class StickerLabels
 {
+    private const string LegacyMarker = "\n\n[Dual Roster] ";
+    private const string RussianMarker = "\n\nВыплата за наклейки · ";
+    private const string EnglishMarker = "\n\nSticker payout · ";
+
     internal static void Apply(DataEmail? email)
     {
         var payout = email?.Content?.TryCast<StickerMoneyContent>()?.Payout;
         if (payout == null || email == null) return;
         var team = DataTeams.Get(payout.TeamId);
         if (!Rules.IsPlayerTeam(team)) return;
-        var suffix = $" · {team.Name}";
-        if (!(email.Subject ?? "").EndsWith(suffix, StringComparison.Ordinal)) email.Subject += suffix;
-        const string marker = "\n\n[Dual Roster] ";
+        var name = IdentityAliasRuntime.TeamDisplayName(team);
+        if (name.Length == 0) return;
+        var suffix = $" · {name}";
+        var subject = email.Subject ?? "";
+        if (!subject.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            var legacySuffix = $" · {team.Name}";
+            if (subject.EndsWith(legacySuffix, StringComparison.Ordinal)) subject = subject[..^legacySuffix.Length];
+            email.Subject = subject + suffix;
+        }
         var body = email.BodyAfterContent ?? "";
-        var old = body.IndexOf(marker, StringComparison.Ordinal);
-        if (old >= 0) body = body[..old];
-        email.BodyAfterContent = body + marker + team.Name + "\n" + UiText.T(
+        var markerStart = new[] { LegacyMarker, RussianMarker, EnglishMarker }
+            .Select(marker => body.LastIndexOf(marker, StringComparison.Ordinal)).Max();
+        if (markerStart >= 0) body = body[..markerStart];
+        email.BodyAfterContent = body + UiText.T(RussianMarker, EnglishMarker) + name + "\n" + UiText.T(
             $"Бюджет: {(team.IsAcademy ? "академия" : "основа")}. Начислено за всё время: {UiText.Money(payout.Earned)}. Осталось к продаже: {UiText.Money(payout.Remaining)}.",
             $"Budget: {(team.IsAcademy ? "academy" : "main team")}. Earned so far: {UiText.Money(payout.Earned)}. Remaining sales: {UiText.Money(payout.Remaining)}.");
     }

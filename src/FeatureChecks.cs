@@ -17,8 +17,7 @@ internal static class FeatureChecks
         var canvas = root.AddComponent<Canvas>(); canvas.enabled = false;
         var style = NativeUi.Label(root.transform, "font", NativeUi.Font()!);
         var section = FinancesStickersSection.Create(root.transform, style);
-        FinanceReportPanel.Show(section);
-        if (Environment.GetEnvironmentVariable("DUALROSTER_UI_FORECAST") == "1") FinanceReportPanel.PreviewForecast();
+        section.ShowStickers();
         UiPreviewChecks.Begin();
         Plugin.Logger.LogInfo("UI PREVIEW READY: " + language);
     }
@@ -102,11 +101,10 @@ internal static class FeatureChecks
         Check(report.Events.TryGetValue(t.Id, out var eventRow), "new transactions have an exact event link");
         Check(eventRow!.Prize == 1801, "both roster prizes attributed without double counting");
         var engine = FinancesEventEngine.Instance;
-        var expectedFlights = (long)TravelEconomy.AdjustNativeExpense(t, main, FinanceType.TICKETS, -engine._businessTicketsPrice)
-            + TravelEconomy.AdjustNativeExpense(t, academy, FinanceType.TICKETS, -engine._businessTicketsPrice);
-        var expectedHotel = (long)TravelEconomy.AdjustNativeExpense(t, main, FinanceType.HOTEL, -engine._fourHotelPrice)
-            + TravelEconomy.AdjustNativeExpense(t, academy, FinanceType.HOTEL, -engine._fourHotelPrice);
-        Check(eventRow.Tickets == expectedFlights && eventRow.Hotel == expectedHotel, "both roster travel costs attributed to the event");
+        var expectedFlights = -2L * engine._businessTicketsPrice;
+        var expectedHotel = -2L * engine._fourHotelPrice;
+        Check(eventRow.Tickets == expectedFlights && eventRow.Hotel == expectedHotel,
+            "the game charges its standard travel prices once for each roster");
         FinanceJournal.ForgetCache();
         Check(FinanceReport.Build(ReportScope.Club, false).Events[t.Id].Net == eventRow.Net, "event attribution survives journal reload");
         var mb = m.TotalBudget; var ab = a.TotalBudget;
@@ -116,20 +114,12 @@ internal static class FeatureChecks
         var font = NativeUi.Font() ?? throw new InvalidOperationException("No UI font");
         var style = NativeUi.Label(root.transform, "font", font);
         var section = FinancesStickersSection.Create(root.transform, style);
-        var reportAction = section._strip.transform.Find("NativeFinanceTab")?.GetComponent<Button>();
-        Check(reportAction != null, "the native finance strip contains the new report entry");
-        reportAction.onClick.Invoke();
-        var reportPage = section.GetComponentsInChildren<RectTransform>().FirstOrDefault(view => view.name == "NativeFinanceReportsView");
-        Check(reportPage != null && reportPage.GetComponentsInChildren<TMP_Text>().Any(text => text.text.Contains(t.Name)),
-            "the native finance report draws real event rows");
-        var forecastAction = section.GetComponentsInChildren<Button>().First(button => button.name == "NativeFinanceForecastTab");
-        forecastAction.onClick.Invoke();
-        Check(section.GetComponentsInChildren<TMP_Text>().Any(text => text.text.StartsWith("+90 дней")),
-            "the native forecast shows the Russian 90-day checkpoint");
-        UiText.LanguageProvider = () => "en";
-        FinanceReportPanel.PreviewForecast();
-        Check(section.GetComponentsInChildren<TMP_Text>().Any(text => text.text.StartsWith("+90 days")),
-            "the native forecast shows the English 90-day checkpoint");
+        Check(section._strip.transform.Find("NativeFinanceTab") == null, "no additional reports or forecasts in finance");
+        section.ShowStickers();
+        var academySelector = section._content?.Find("DualRosterStickerSelector/Academy")?.GetComponent<Button>();
+        Check(academySelector is { interactable: true }, "the native sticker dashboard offers the academy filter");
+        academySelector.onClick.Invoke();
+        Check(StickerDashboard.Team(section)?.Id == academy.Id, "the native dashboard opens the academy sticker history");
 
         UnityEngine.Object.Destroy(root);
         UiText.LanguageProvider = provider;

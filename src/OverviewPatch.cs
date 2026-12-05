@@ -1,4 +1,3 @@
-using DualRoster.RosterRules;
 using HarmonyLib;
 
 namespace DualRoster;
@@ -14,10 +13,4 @@ internal static class OverviewPatch
         __instance._registrationNo?.SetActive(false);
         __instance._registrationNoPartici?.SetActive(false);
     }
-}
-
-[HarmonyPatch(typeof(TournamentOverview), nameof(TournamentOverview.OnDisable))]
-internal static class TournamentOverviewDisablePatch
-{
-    private static void Postfix(TournamentOverview __instance) => TournamentRosterRulePanel.CloseFor(__instance);
 }

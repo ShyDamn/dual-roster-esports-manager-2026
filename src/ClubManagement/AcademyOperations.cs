@@ -1,5 +1,4 @@
 using DualRoster.Shared;
-using HarmonyLib;
 
 namespace DualRoster.ClubManagement;
 
@@ -103,66 +102,5 @@ internal static class AcademyOperations
             ledger.Transactions.Add(transaction);
         }
         return null;
-    }
-}
-
-[HarmonyPatch(typeof(SlotController), nameof(SlotController.MoveAcademyStaffToParentClub))]
-internal static class AcademyStaffMigrationPatch
-{
-    [ThreadStatic] private static string? _loadingTeamId;
-
-    internal static void SetLoadingTeam(string teamId) => _loadingTeamId = teamId;
-
-    private static void Prefix(ref Il2CppSystem.Collections.Generic.IEnumerable<DataStaff> __0)
-    {
-        var mainId = _loadingTeamId ?? GlobalValues.DataTeam?.Id;
-        _loadingTeamId = null;
-        if (__0 == null || string.IsNullOrEmpty(mainId)) return;
-        var staffList = __0.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyList<DataStaff>>();
-        var staffCount = staffList?.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<DataStaff>>()?.Count;
-        if (staffList == null || staffCount == null) return;
-        var filtered = new Il2CppSystem.Collections.Generic.List<DataStaff>();
-        for (var i = 0; i < staffCount.Value; i++)
-        {
-            var staff = staffList[i];
-            if (staff == null) continue;
-            var team = string.IsNullOrEmpty(staff.TeamId) ? null : DataTeams.Get(staff.TeamId);
-            if (team?.IsAcademy == true && team.OriginTeamId == mainId && staff.Role is (StaffRole.Coach or StaffRole.PrManager)) continue;
-            filtered.Add(staff);
-        }
-        __0 = filtered.Cast<Il2CppSystem.Collections.Generic.IEnumerable<DataStaff>>();
-    }
-}
-
-// In this game build the save loader passes the incoming club id to this repair
-// directly before academy staff migration, before GlobalValues.DataTeam is set.
-[HarmonyPatch(typeof(SlotController), nameof(SlotController.HealLeftoverTutorialClubs))]
-internal static class LoadedClubIdentityPatch
-{
-    private static void Postfix(string __1) => AcademyStaffMigrationPatch.SetLoadingTeam(__1);
-}
-
-[HarmonyPatch(typeof(MapTrainingEngine), nameof(MapTrainingEngine.NextDay))]
-internal static class AcademyMapTrainingPatch
-{
-    private static string? _lastTick;
-
-    private static void Postfix()
-    {
-        var team = GlobalValues.DataTeam?.GetAcademyTeam();
-        if (team == null || team.IsDisbanded) return;
-        var tick = $"{SlotController.CurrentSlot}|{team.Id}|{GlobalValues.CurrentDate.Ticks}";
-        if (_lastTick == tick) return;
-        _lastTick = tick;
-        if (PlayerAvailability.Busy(team, 1) || MapRotation.MapRotationService.CanTrainToday(team)) return;
-        var coach = DataStaffs.GetByRoleAndTeam(StaffRole.Coach, team.Id);
-        var facility = AcademyOperations.FacilityEnd(DataFinances.Academy) > AcademyOperations.Today;
-        var gain = (coach?.PhysicalStatus?.CurrentStatus == PhysicalStatusType.Active ? .12f : 0f) + (facility ? .18f : 0f);
-        if (gain <= 0 || team.MapTraining == null) return;
-        foreach (var map in MapTrainingEngine.GetEffectiveTrainingMaps(team))
-        {
-            team.MapTraining.TryGetValue(map, out var skill);
-            team.MapTraining[map] = Math.Clamp(skill + gain, 0f, 100f);
-        }
     }
 }

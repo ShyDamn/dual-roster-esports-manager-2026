@@ -57,6 +57,22 @@ internal static class LanTravelNativeWriter
         return LanTravelPostingPolicy.ProcessDue(estimate, today, assignedAt, wallet, spend, writer, dryRun);
     }
 
+    internal static void CreditBookedTravel(DataTournament tournament, DataTeam team, DateTime today)
+    {
+        if (!Rules.Registered(tournament, team) || !LanTravelProfileStore.TryResolve(tournament.Id, tournament.Name, tournament.Name,
+                out var profile, out var assignedAt) || profile == null) return;
+        var estimate = Estimate(tournament, profile);
+        var engine = FinancesEventEngine.Instance;
+        var ledger = DataFinances.LedgerOfUserSquad(team);
+        if (estimate == null || engine == null || ledger == null) return;
+
+        var wallet = team.IsAcademy ? "academy" : "main";
+        var spend = LinkedSpend(ledger, wallet, tournament, team, profile);
+        var writer = new NativeLedgerWriter(engine, ledger, wallet, tournament);
+        foreach (var credit in LanTravelPostingPolicy.PlanDue(estimate, today, assignedAt, wallet, spend))
+            if (credit.IsCredit && credit.Amount <= int.MaxValue && !writer.Contains(credit.Marker)) writer.Post(credit);
+    }
+
     internal static IReadOnlyList<LanTravelForecastInput>? Forecast(DataTournament tournament, DataTeam team, DateTime today)
     {
         if (tournament == null || team == null || !tournament.IsLan || !Rules.IsPlayerTeam(team)
@@ -336,29 +352,24 @@ internal static class LanTravelNativeWriter
 }
 
 [HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.CheckEvents))]
-internal static class LanTravelDailyPostingPatch
+internal static class LegacyLanBookingCreditsPatch
 {
-    static void Postfix()
+    private static void Postfix()
     {
-        try { ProcessToday(); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"LAN travel settlement skipped: {e.Message}"); }
-    }
-
-    private static void ProcessToday()
-    {
-        var team = GlobalValues.DataTeam;
-        if (team == null) return;
-        var today = new DateTime(GlobalValues.CurrentDate.Ticks).Date;
-        var from = new Il2CppSystem.DateTime(today.AddDays(-730).Ticks);
-        var through = new Il2CppSystem.DateTime(today.AddDays(90).Ticks);
-        var tournaments = DataTournaments.GetByDateRange(from, through, null);
-        var academy = team.GetAcademyTeam();
-        for (var i = 0; i < tournaments.Count; i++)
+        var main = GlobalValues.DataTeam;
+        if (main == null) return;
+        try
         {
-            var tournament = tournaments[i];
-            if (tournament == null || !tournament.IsLan) continue;
-            LanTravelNativeWriter.ProcessDue(tournament, team);
-            if (academy != null) LanTravelNativeWriter.ProcessDue(tournament, academy);
+            var today = new DateTime(GlobalValues.CurrentDate.Ticks).Date;
+            var academy = main.GetAcademyTeam();
+            foreach (var tournamentId in LanTravelProfileStore.AssignedTournamentIds())
+            {
+                var tournament = DataTournaments.Get(tournamentId);
+                if (tournament == null || !tournament.IsLan || tournament.DateStart.Ticks > GlobalValues.CurrentDate.Ticks) continue;
+                LanTravelNativeWriter.CreditBookedTravel(tournament, main, today);
+                if (academy != null) LanTravelNativeWriter.CreditBookedTravel(tournament, academy, today);
+            }
         }
+        catch (Exception error) { Plugin.Logger.LogWarning($"Legacy LAN reimbursement skipped: {error.Message}"); }
     }
 }
