@@ -18,6 +18,13 @@ Dual Roster позволяет заявить основу и академию �
 
 На главной рейтинг можно посмотреть по Европе, Америке и Азии. Регион определяется по гражданству игроков стартовой пятёрки. Приглашения и замены на мажоре идут по порядку внутри региона, по результатам симуляции игры. [Регламент мажоров Valve](https://github.com/ValveSoftware/counter-strike_rules_and_regs/blob/main/major-supplemental-rulebook.md)
 
+### Сезон 0.9.0
+
+- Ранние приглашения на поддерживаемые Major и LAN приходят в обычную почту по срезу рейтинга. Ответ резервирует место до штатной даты регистрации. Команды ИИ учитывают календарь и нагрузку, а освободившиеся места передаются дальше по списку приглашений.
+- В письме о продаже игрока виден турнир, на который повлияет сделка. Заявленный запасной отмечается в штатном «Составе». Допуск зависит от формата события и состава на дату приглашения. [Правила прямых приглашений Valve](https://github.com/ValveSoftware/counter-strike_rules_and_regs/blob/main/tournament-operation-requirements.md)
+- Игрок может сам попросить отдых в почте. Согласованные три дня подбираются с учётом известных матчей и поездок. Молодые игроки получают небольшой прирост навыка и репутации за результаты в официальных сериях. Генерация продолжает использовать штатную замену завершивших карьеру игроков.
+- Европейские кубки ESL Challenger League Season 52 связаны со штатным региональным финалом и ESL Pro League 25. Отбор и приглашения идут через обычные турниры и почту. В карьере используется сетка игры. [Формат сезона ESL](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
+
 ### Установка
 
 Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
@@ -39,6 +46,13 @@ Verified aliases also apply to existing careers. They appear in profiles, standi
 The built-in calendar uses confirmed names and final dates for 22 events in 2026 and 20 announced events in 2027, alongside the game's own tournaments. The game generates start dates, qualifying rounds and brackets. The catalog applies when a season is generated. A loaded career keeps events already on its calendar. [Event catalog and sources](src/RealTournamentCalendar/RealTournamentCatalog.cs)
 
 Switch the Home standings between Europe, the Americas and Asia. The starting five's citizenship determines a roster's region. Major invitations and replacements follow the simulated standings within that region. [Valve Major rules](https://github.com/ValveSoftware/counter-strike_rules_and_regs/blob/main/major-supplemental-rulebook.md)
+
+### Season 0.9.0
+
+- Early invitations for supported Majors and LANs appear in the game inbox and use a standings snapshot. Replies carry forward to the native registration date. AI teams consider scheduling conflicts and workload, and vacant spots pass down the invite list.
+- Outgoing transfer emails name the affected tournament. The native Squad screen shows the registered reserve. Eligibility follows the event format and the roster on the invitation date. [Valve direct invite rules](https://github.com/ValveSoftware/counter-strike_rules_and_regs/blob/main/tournament-operation-requirements.md)
+- Players can request rest in the inbox. An approved three-day break avoids known scheduling conflicts. Young players earn small skill and reputation gains from official series. The game continues to produce newcomers through native retirement replacements.
+- European ESL Challenger League Season 52 cups feed the regional final and ESL Pro League Season 25. Qualification and invitations use the game's events and inbox. Matches use the native brackets. [ESL season format](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
 
 ### Setup
 

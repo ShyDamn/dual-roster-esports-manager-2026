@@ -14,7 +14,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.8.0";
+    public const string Version = "0.9.0";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -103,6 +103,9 @@ internal static class Rules
         }
         var count = team.MainSquad?.Count ?? 0;
         if (count < 5) return UiText.T($"Игроков: {count}/5 — нужно ещё {5 - count}", $"Players: {count}/5 — need {5 - count} more");
+        if (RosterRules.AutomaticTournamentRosters.InvitationRestriction(t, team) is { } restriction) return restriction;
+        if (CareerInvitations.EarlyInvites.Eligibility(t, team) == false)
+            return UiText.T("Нет подтверждённого приглашения по VRS", "No confirmed VRS invitation");
         if (!TournamentEngine.CanParticipateInTournament(t, team))
         {
             var regionalInvite = false;

@@ -41,7 +41,7 @@ internal sealed class RealTournamentSchedule
     {
         foreach (var tournament in _schedule)
         {
-            if (tournament.Tier != edition.Tier || !tournament.IsLan) continue;
+            if (tournament.Tier != edition.Tier || tournament.IsLan != edition.IsLan) continue;
             if (StringComparer.Ordinal.Equals(tournament.Id, edition.Key) ||
                 StringComparer.OrdinalIgnoreCase.Equals(tournament.Name, edition.Name) ||
                 edition.Aliases.Contains(tournament.Name, StringComparer.OrdinalIgnoreCase))
@@ -58,7 +58,7 @@ internal sealed class RealTournamentSchedule
             CupId = edition.Key,
             Tier = edition.Tier,
             Rating = edition.Tier == TournamentType.T1 ? 3.5f : 2.25f,
-            IsLan = true,
+            IsLan = edition.IsLan,
         };
         ApplyEdition(tournament, edition);
         return tournament;

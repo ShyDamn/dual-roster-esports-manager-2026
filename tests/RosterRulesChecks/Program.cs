@@ -14,6 +14,20 @@ var retainedThree = new[] { "a", "b", "c", "x", "y" };
 var retainedTwo = new[] { "a", "b", "x", "y", "z" };
 var substitute = "sub";
 
+var submission = new DeclaredFive(invited, substitute);
+var normal = submission.Field(invited, _ => true);
+Check(normal.SequenceEqual(invited), "the declared lineup keeps its five and playing order");
+var temporary = submission.Field(invited, id => id != "b");
+Check(temporary.SequenceEqual(new[] { "a", "sub", "c", "d", "e" }), "the named substitute fills the missing player's slot");
+var chosenInSquad = submission.Field(new[] { "a", "b", "sub", "d", "e" }, _ => true);
+Check(chosenInSquad.SequenceEqual(new[] { "a", "b", "sub", "d", "e" }), "the native squad can field its named substitute");
+Check(submission.Field(new[] { "a", "b", "unregistered", "d", "e" }, _ => true).SequenceEqual(invited),
+    "an undeclared new signing cannot silently replace a starter for this event");
+Check(submission.Field(invited, id => id != "b" && id != "c").Length == 3,
+    "two absences do not admit undeclared players");
+Check(submission.Field(invited, id => id != "b" && id != substitute).Length == 4,
+    "an unavailable substitute does not enter the native lineup");
+
 Failure(RosterRuleFailure.None,
     RosterRulePolicy.ValidateSubmission(TournamentRosterMode.Disabled, null, null, null),
     "normal registration has no roster restrictions");

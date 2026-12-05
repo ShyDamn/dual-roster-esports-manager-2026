@@ -8,10 +8,12 @@ public sealed class UiPreviewChecks : MonoBehaviour
     public UiPreviewChecks(IntPtr pointer) : base(pointer) { }
     private static float _start;
     private static CareerJourneyCapture? _journey;
+    private static Action? _beforeCapture;
     private static Action? _afterCapture;
     private bool _captured;
-    internal static void Begin(Action? afterCapture = null)
+    internal static void Begin(Action? afterCapture = null, Action? beforeCapture = null)
     {
+        _beforeCapture = beforeCapture;
         _afterCapture = afterCapture;
         _start = Time.unscaledTime;
     }
@@ -37,6 +39,18 @@ public sealed class UiPreviewChecks : MonoBehaviour
         if (_start == 0) return;
         var path = Environment.GetEnvironmentVariable("DUALROSTER_UI_SCREENSHOT");
         if (string.IsNullOrEmpty(path)) return;
+        if (_beforeCapture is { } prepare && Time.unscaledTime > _start + 2.5f)
+        {
+            _beforeCapture = null;
+            try { prepare(); }
+            catch (Exception error)
+            {
+                _start = 0;
+                Plugin.Logger.LogError($"UI CAPTURE PREPARATION FAILED: {error}");
+                Application.Quit(1);
+            }
+            return;
+        }
         if (!_captured && Time.unscaledTime > _start + 3)
         {
             _captured = true; ScreenCapture.CaptureScreenshot(path);

@@ -1,4 +1,5 @@
 #if DUALROSTER_TESTING
+using DualRoster.CareerQualifiers;
 using NativeSchedule = Il2CppSystem.Collections.Generic.List<DataTournament>;
 using NativeScheduleView = Il2CppSystem.Collections.Generic.IReadOnlyList<DataTournament>;
 
@@ -81,7 +82,12 @@ internal static class RealTournamentCalendarChecks
             var matches = scheduled.Where(tournament => tournament.Name == edition.Name).ToArray();
             Check(matches.Length == 1, $"one native entry for {edition.Name}");
             var tournament = matches[0];
-            Check(tournament.HasSchedule && tournament.Stages.Count > 0 && tournament.DateEnd.Ticks == edition.FinalDay?.Ticks,
+            var finalDay = edition.FinalDay!.Value.Ticks;
+            var dateMatches = edition.Key == EclSeason52.EuropeFinals.Key
+                ? tournament.DateEnd.Ticks >= finalDay &&
+                    tournament.DateQualification.Ticks > EclSeason52.EuropeCups[^1].FinalDay.Ticks
+                : tournament.DateEnd.Ticks == finalDay;
+            Check(tournament.HasSchedule && tournament.Stages.Count > 0 && dateMatches && tournament.IsLan == edition.IsLan,
                 $"native bracket and calendar date for {edition.Name}");
             Check(tournament.DateStart.Ticks < tournament.DateEnd.Ticks &&
                 tournament.DateRegistration.Ticks < tournament.DateQualification.Ticks &&

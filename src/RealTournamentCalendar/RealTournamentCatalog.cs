@@ -1,7 +1,9 @@
+using DualRoster.CareerQualifiers;
+
 namespace DualRoster.RealTournamentCalendar;
 
 internal sealed record RealTournamentEdition(string Key, string Name, TournamentType Tier, DateTime? FinalDay,
-    string Country, string City, int PrizeFund, string Source, string[] Aliases);
+    string Country, string City, int PrizeFund, string Source, string[] Aliases, bool IsLan = true);
 
 /// <summary>Officially announced editions. The native game supplies the bracket and match schedule.</summary>
 internal static class RealTournamentCatalog
@@ -13,7 +15,7 @@ internal static class RealTournamentCatalog
 
     internal static IReadOnlyList<RealTournamentEdition> ForYear(int year) => year switch
     {
-        2026 => Season2026,
+        2026 => Season2026WithQualifiers,
         2027 => Season2027,
         _ => Array.Empty<RealTournamentEdition>()
     };
@@ -68,6 +70,12 @@ internal static class RealTournamentCatalog
             Pgl + "pgl-major-singapore-2026/", "PGL Major Singapore", "Legacy Global Major")
     };
 
+    private static readonly RealTournamentEdition[] Season2026WithQualifiers = Season2026
+        .Concat(EclSeason52.EuropeCups.Append(EclSeason52.EuropeFinals).Select(edition => new RealTournamentEdition(
+            edition.Key, edition.Name, TournamentType.T2, edition.FinalDay, "", "", edition.PrizeFund,
+            edition.Source, Array.Empty<string>(), IsLan: false)))
+        .ToArray();
+
     private static readonly RealTournamentEdition[] Season2027 =
     {
         Lan(2027, "blast-bounty-1", "BLAST Premier Bounty S1 2027", 1, 24, "Malta", "", 1_250_000,
@@ -79,7 +87,7 @@ internal static class RealTournamentCatalog
             Esl + "cs/krakow/", "IEM Katowice", "Nova Pro League"),
         Lan(2027, "pgl-cluj", "PGL Cluj-Napoca 2027", 2, 21, "Romania", "Cluj-Napoca", 0,
             "https://news.pglesports.com/news/1794488573936"),
-        Lan(2027, "epl-25", "ESL Pro League Season 25", 3, 14, "Saudi Arabia", "", 0,
+        Lan(2027, "epl-25", EclSeason52.ProLeagueName, 3, 14, "Saudi Arabia", "", 0,
             Esl + "2026/05/esl-pro-league-season-25-additional-information/", "ESL Pro League", "Prime Strike League"),
         Lan(2027, "blast-open-singapore", "BLAST Premier Open Singapore 2027", 3, 28, "Singapore", "Singapore", 1_250_000,
             "https://www.prnewswire.com/apac/news-releases/blast-premier-open-set-to-take-place-in-singapore-in-march-2027-302745541.html",

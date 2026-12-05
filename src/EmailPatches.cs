@@ -1,4 +1,5 @@
 using HarmonyLib;
+using DualRoster.CareerInvitations;
 using DualRoster.Shared;
 
 namespace DualRoster;
@@ -26,6 +27,7 @@ internal static class Invitations
     // activity from both rosters; vanilla deactivates every letter after one entry.
     internal static void Sync(DataEmail? email)
     {
+        if (EarlyInvites.TrySync(email)) return;
         var content = Content(email);
         if (content == null || email == null || !email.IsIncoming) return;
         if (DeclineSuffix(email.BodyAfterContent) is { } marker && marker != DeclineText)
@@ -49,6 +51,7 @@ internal static class Invitations
 
     internal static EmailActionState State(TournamentRegistrationContent? content, bool academy)
     {
+        if (EarlyInvites.State(content, academy) is { } early) return early;
         var team = academy ? GlobalValues.DataTeam?.GetAcademyTeam() : GlobalValues.DataTeam;
         var t = content?.TournamentData;
         var registered = t != null && Rules.Registered(t, team);
@@ -62,6 +65,7 @@ internal static class Invitations
 
     internal static void Register(TournamentRegistrationContent? content, bool academy)
     {
+        if (EarlyInvites.TryAccept(content, academy)) return;
         var t = content?.TournamentData;
         var team = academy ? GlobalValues.DataTeam?.GetAcademyTeam() : GlobalValues.DataTeam;
         // Recheck at click time, including when a stale letter is open.
@@ -79,6 +83,7 @@ internal static class Invitations
     // The visible marker is part of the normal serialized email, so refusal survives reload.
     internal static void Decline(DataEmail email)
     {
+        if (EarlyInvites.TryDecline(email)) return;
         var t = Content(email)?.TournamentData;
         if (t?.State != TournamentState.Registration || Declined(email)) return;
         var matches = new List<DataEmail> { email };
@@ -98,6 +103,7 @@ internal static class Invitations
 
     internal static UserMessage Message(TournamentRegistrationContent content)
     {
+        if (EarlyInvites.Message(content) is { } early) return early;
         var t = content.TournamentData;
         return new UserMessage
         {

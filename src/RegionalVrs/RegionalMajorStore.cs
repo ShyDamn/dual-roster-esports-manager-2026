@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DualRoster.CareerInvitations;
 
 namespace DualRoster.RegionalVrs;
 
@@ -21,6 +22,7 @@ internal sealed class RegionalMajorStore
     public Dictionary<string, MajorRegistration> Registrations { get; init; } = new(StringComparer.Ordinal);
     public List<MajorOutcome> Outcomes { get; init; } = new();
     public List<RegionalRosterMonth> Months { get; init; } = new();
+    public Dictionary<string, EarlyEventInvitation> EarlyInvitations { get; init; } = new(StringComparer.Ordinal);
 
     internal static RegionalMajorStore? Active()
     {
@@ -37,7 +39,7 @@ internal sealed class RegionalMajorStore
             if (new FileInfo(file).Length > 8 * 1024 * 1024) throw new InvalidDataException("Regional VRS state exceeds 8 MB.");
             using var stream = File.OpenRead(file);
             _active = JsonSerializer.Deserialize<RegionalMajorStore>(stream) is
-                { Schema: 1, Registrations: not null, Outcomes: not null, Months: not null } state
+                { Schema: 1, Registrations: not null, Outcomes: not null, Months: not null, EarlyInvitations: not null } state
                 ? state : throw new InvalidDataException("Regional VRS state schema is unsupported.");
             return _active;
         }

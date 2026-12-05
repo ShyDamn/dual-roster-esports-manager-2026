@@ -1,4 +1,26 @@
-﻿Dual Roster 0.8.0 — validation, 2026-12-05
+﻿Dual Roster 0.9.0 — validation, 2026-12-05
+Windows x64, Esports Manager 2026 Steam build 26012398
+GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
+
+- Silent fresh Team Spirit careers verified separate early invitations,
+  the VRS snapshot, native reply and visible deadline, and native replacement
+  of a booked AI roster in Major and direct-invite fields.
+- Native transfer mail named the affected event. The usual Squad screen
+  identified its reserve. A simulated academy match recorded the declared
+  substitute and kept the injured starter out. The active roster lists and
+  contracts survived the match unchanged.
+- Fourteen European cups and the regional final were present in the calendar.
+  Native cup signup, the last cup winner's finals invitation and the finals
+  winner's ESL Pro League Season 25 qualification all passed.
+- Real simulated maps in the fixture triggered a player's inbox request and
+  visible youth development. Approval started the three-day break on its
+  scheduled date. Deferral left the other player available. In a focused 2039
+  fixture, native retirement replacement supplied four young free agents.
+- Existing dual entries and invitation refusal passed through the normal UI.
+  A copied older save confirmed separate travel, prizes, sticker payments and
+  academy autograph display, including replay without a second sticker payout.
+
+Dual Roster 0.8.0 — validation, 2026-12-05
 Windows x64, Esports Manager 2026 Steam build 26012398
 GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
 

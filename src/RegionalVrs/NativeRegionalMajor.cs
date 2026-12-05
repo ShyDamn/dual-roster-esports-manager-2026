@@ -1,4 +1,5 @@
 using HarmonyLib;
+using DualRoster.CareerInvitations;
 
 namespace DualRoster.RegionalVrs;
 
@@ -15,22 +16,10 @@ internal static class NativeRegionalMajor
             tournament.Participants == null || tournament.Participants.Count != 0) return false;
         if (RegionalMajorStore.Active() is not { } store) return false;
 
-        var today = Today.Date;
-        var start = new DateTime(tournament.DateStart.Ticks);
-        var previous = start.Year > 2026 ? store.Outcomes.Where(value => value.Finished < today.Ticks)
-            .MaxBy(value => value.Finished) : null;
-        var available = engine.GetAvailableTeams();
-        if (available == null) return false;
-        var availableIds = AsManaged(available).Select(team => team.Id).ToHashSet(StringComparer.Ordinal);
-        var candidates = CurrentRosterTable().Where(team => (availableIds.Contains(team.Id) || Rules.IsPlayerTeam(DataTeams.Get(team.Id))) &&
-            !store.WasInAnotherRegion(team, today)).ToArray();
-#if DUALROSTER_TESTING
-        if (Plugin.TestMode && TestInviteStanding is { } transform) candidates = candidates.Select(transform).ToArray();
-#endif
-        var registered = new MajorRegistration(today.Ticks, start.Ticks, candidates,
-            previous?.StageTwoAdvancers ?? Array.Empty<VrsRegion>(), previous?.PlayoffTeams ?? Array.Empty<VrsRegion>(), null);
-        var plan = registered.Plan();
-        if (plan == null || plan.Resolve(team => !Rules.IsPlayerTeam(DataTeams.Get(team.Id))) == null) return false;
+        var early = Current(tournament);
+        var registered = early;
+        if (registered == null && !Snapshot(engine, tournament, store, false, out registered)) return false;
+        if (registered.Plan() is not { } plan) return false;
 
         var applied = new List<string>(32);
         try
@@ -47,12 +36,51 @@ internal static class NativeRegionalMajor
         catch
         {
             foreach (var id in applied) tournament.RemoveParticipant(id);
-            store.Registrations.Remove(tournament.Id);
+            if (early == null) store.Registrations.Remove(tournament.Id);
             store.Save();
             throw;
         }
         Plugin.Logger.LogInfo($"Regional Major invitations: {tournament.Id}, {FormatField(plan.Initial)}.");
         return true;
+    }
+
+    internal static bool Snapshot(TournamentEngine engine, DataTournament tournament, RegionalMajorStore store, bool advance,
+        out MajorRegistration registration)
+    {
+        var today = Today.Date;
+        var start = new DateTime(tournament.DateStart.Ticks);
+        var previous = start.Year > 2026 ? store.Outcomes.Where(value => value.Finished < today.Ticks)
+            .MaxBy(value => value.Finished) : null;
+        var availableIds = advance ? null : AsManaged(engine.GetAvailableTeams()).Select(team => team.Id).ToHashSet(StringComparer.Ordinal);
+        var candidates = CurrentRosterTable().Where(team => (availableIds == null || availableIds.Contains(team.Id) ||
+                Rules.IsPlayerTeam(DataTeams.Get(team.Id))) && !store.WasInAnotherRegion(team, today)).ToArray();
+#if DUALROSTER_TESTING
+        if (Plugin.TestMode && TestInviteStanding is { } transform) candidates = candidates.Select(transform).ToArray();
+#endif
+        registration = new MajorRegistration(today.Ticks, start.Ticks, candidates,
+            previous?.StageTwoAdvancers ?? Array.Empty<VrsRegion>(), previous?.PlayoffTeams ?? Array.Empty<VrsRegion>(), null);
+
+        var calendar = new AiTournamentCalendar(tournament);
+        var available = candidates.Where(candidate => DataTeams.Get(candidate.Id) is { } team &&
+            !calendar.ShouldDecline(team, candidate.Standing)).ToArray();
+        var proposed = registration with { Candidates = available };
+        if (HasReserves(proposed))
+        {
+            registration = proposed;
+            if (available.Length != candidates.Length)
+                Plugin.Logger.LogInfo($"Regional Major schedule refusals: {tournament.Name}, teams={candidates.Length - available.Length}.");
+            return true;
+        }
+        return HasReserves(registration);
+    }
+
+    private static bool HasReserves(MajorRegistration registration) =>
+        registration.Plan()?.Resolve(team => !Rules.IsPlayerTeam(DataTeams.Get(team.Id))) != null;
+
+    internal static IReadOnlyList<string>? InvitedCore(DataTournament tournament, DataTeam team)
+    {
+        if (tournament.Tier != TournamentType.Major || Current(tournament) is not { } registration) return null;
+        return (registration.Field ?? registration.Plan()?.Initial)?.FirstOrDefault(seat => seat.Team.Id == team.Id)?.Team.Players;
     }
 
     internal static bool? Invited(DataTournament? tournament, DataTeam? team)
@@ -74,7 +102,8 @@ internal static class NativeRegionalMajor
         var participants = tournament.Participants;
         var existing = new Dictionary<string, TeamTournamentState>(StringComparer.Ordinal);
         foreach (var entry in participants) existing.Add(entry.Key, entry.Value);
-        var valid = state.Candidates.Where(team => CanTakeClosedSeat(team, existing.ContainsKey(team.Id)))
+        var calendar = new AiTournamentCalendar(tournament);
+        var valid = state.Candidates.Where(team => CanTakeClosedSeat(team, existing.ContainsKey(team.Id), calendar))
             .Select(team => team.Id).ToHashSet(StringComparer.Ordinal);
         var chosen = plan.Resolve(team => valid.Contains(team.Id));
         if (chosen == null)
@@ -133,6 +162,9 @@ internal static class NativeRegionalMajor
         foreach (var id in store.Registrations.Where(entry => entry.Value.Starts < month.AddMonths(-4).Ticks)
                      .Select(entry => entry.Key).ToArray())
             store.Registrations.Remove(id);
+        foreach (var id in store.EarlyInvitations.Where(entry => entry.Value.Starts < month.AddMonths(-4).Ticks)
+                     .Select(entry => entry.Key).ToArray())
+            store.EarlyInvitations.Remove(id);
         store.Save();
     }
 
@@ -155,11 +187,12 @@ internal static class NativeRegionalMajor
     private static bool IsIntact(RegionalRoster roster, DataTeam team) =>
         !team.IsDisbanded && team.MainSquad is { Count: 5 } line && RegionalInvitePlan.HasSameFive(roster, AsManaged(line));
 
-    private static bool CanTakeClosedSeat(RegionalRoster roster, bool hasEntry)
+    private static bool CanTakeClosedSeat(RegionalRoster roster, bool hasEntry, AiTournamentCalendar calendar)
     {
         var team = DataTeams.Get(roster.Id);
         if (team == null || !IsIntact(roster, team)) return false;
-        return hasEntry || (!Rules.IsPlayerTeam(team) && !DataTournaments.IsTeamActiveInAnyTournament(team.Id));
+        if (Rules.IsPlayerTeam(team)) return hasEntry;
+        return !calendar.ShouldDecline(team, roster.Standing);
     }
 
     private static VrsRegion[] ObservedRegions(IEnumerable<string> ids, IReadOnlyDictionary<string, VrsRegion>? preEvent) => ids

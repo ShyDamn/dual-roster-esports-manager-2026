@@ -25,6 +25,10 @@ internal static class RuntimeChecks
         if (advanced == "workshop-academies") { WorldWorkshopAcademyChecks.Run(); return; }
         if (advanced == "real-tournament-calendar") { RealTournamentCalendar.RealTournamentCalendarChecks.Run(); return; }
         if (advanced == "regional-vrs") { RegionalVrs.NativeRegionalVrsChecks.Run(); return; }
+        if (advanced == "early-invites") { CareerInvitations.EarlyInvitationNativeChecks.Run(); return; }
+        if (advanced == "automatic-roster") { RosterRules.AutomaticRosterNativeChecks.Run(); return; }
+        if (advanced == "linked-qualifiers") { CareerQualifiers.LinkedQualifierNativeChecks.Run(); return; }
+        if (advanced == "career-people") { CareerPeople.CareerPeopleChecks.Run(); return; }
         if (advanced == "new-portrait") { IdentityMedia.IdentityMediaChecks.CaptureNewPortrait(); return; }
         if (advanced is "local-kit" or "local-kit-preview") { IdentityMedia.LocalKitChecks.Run(advanced == "local-kit-preview"); return; }
 #endif

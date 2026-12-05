@@ -12,6 +12,7 @@ internal sealed class RosterRuleRecord
     public string[] RegisteredCorePlayerIds { get; set; } = Array.Empty<string>();
     public string? EmergencySubstitutePlayerId { get; set; }
     public bool Locked { get; set; }
+    public bool Automatic { get; set; }
 
     internal RosterRuleRecord Copy() => new()
     {
@@ -21,7 +22,8 @@ internal sealed class RosterRuleRecord
         InvitedCorePlayerIds = InvitedCorePlayerIds.ToArray(),
         RegisteredCorePlayerIds = RegisteredCorePlayerIds.ToArray(),
         EmergencySubstitutePlayerId = EmergencySubstitutePlayerId,
-        Locked = Locked
+        Locked = Locked,
+        Automatic = Automatic
     };
 }
 
@@ -82,6 +84,13 @@ internal sealed class RosterRuleStore
     internal bool TrySave(RosterRuleRecord record, out string? error)
     {
         if (!TryLoad(out var document, out error)) return false;
+        if (document.Entries.Count >= 256)
+        {
+            foreach (var key in document.Entries.Where(pair => pair.Value.Automatic &&
+                         DataTournaments.Get(pair.Value.TournamentId) is { State: TournamentState.Finished })
+                     .Select(pair => pair.Key).ToArray())
+                document.Entries.Remove(key);
+        }
         document.Entries[Key(record.TournamentId, record.TeamId)] = record.Copy();
         return TryWrite(document, out error);
     }

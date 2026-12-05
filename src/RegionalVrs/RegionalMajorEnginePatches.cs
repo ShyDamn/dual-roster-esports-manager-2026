@@ -1,4 +1,5 @@
 using HarmonyLib;
+using DualRoster.CareerInvitations;
 
 namespace DualRoster.RegionalVrs;
 
@@ -36,6 +37,11 @@ internal static class RegionalMajorEligibility
     {
         try
         {
+            if (EarlyInvites.Eligibility(tournament, team) is { } early)
+            {
+                result = early;
+                return false;
+            }
             if (NativeRegionalMajor.Invited(tournament, team) is not { } invited) return true;
             result = invited;
             return false;
