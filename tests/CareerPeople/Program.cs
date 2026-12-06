@@ -18,9 +18,21 @@ Expect(RestPolicy.FindGap(date, day => day < date.AddDays(RestPolicy.SearchDays)
     "A request cannot schedule an unbounded break");
 var lowerTier = TalentPolicy.Assess(new TalentEvidence(19, 8, 0, 2, 0, 7));
 var topTier = TalentPolicy.Assess(new TalentEvidence(20, 3, 6, 1, 2, 6));
-Expect(lowerTier.Reputation > 0 && lowerTier.SkillProgress > 0, "Consistent standouts in smaller events advance");
-Expect(topTier.Reputation > lowerTier.Reputation && topTier.SkillProgress <= .02f,
-    "Form against a stronger field advances no more than two points on the displayed skill scale");
+Expect(lowerTier.Reputation > 0 && lowerTier.SkillProgressFraction > 0, "Consistent standouts in smaller events advance");
+Expect(topTier.Reputation > lowerTier.Reputation && topTier.SkillProgressFraction <= .02f,
+    "Form against a stronger field advances no more than two percent of the skill scale");
+Expect(Math.Abs(TalentPolicy.SkillAfterReward(10f, .70f, 0f, 20f, lowerTier) - 10.20f) < .001f,
+    "Native skill 10 grows by 0.20 under a 70-percent ceiling");
+Expect(Math.Abs(TalentPolicy.SkillAfterReward(10f, .70f, 0f, 20f, topTier) - 10.30f) < .001f,
+    "The stronger reward adds 0.30 native skill");
+Expect(TalentPolicy.SkillAfterReward(13.95f, .70f, 0f, 20f, topTier) == 14f,
+    "An earned reward stops at the normalized ceiling converted to native skill");
+Expect(TalentPolicy.SkillAfterReward(15f, .70f, 0f, 20f, topTier) == 15f,
+    "An existing skill above the ceiling is preserved");
+Expect(TalentPolicy.SkillAfterReward(19.90f, 1f, 0f, 20f, topTier) == 20f,
+    "The native maximum is still the absolute cap");
+Expect(TalentPolicy.SkillAfterReward(10f, float.NaN, 0f, 20f, topTier) == 10f,
+    "Invalid native growth data does not mutate the attribute");
 Expect(TalentPolicy.Assess(new TalentEvidence(19, 10, 0, 8, 0, 1)) == default, "One opponent cannot farm prospect progression");
 Expect(TalentPolicy.Assess(new TalentEvidence(23, 10, 9, 5, 5, 10)) == default, "Established players do not get the youth bonus");
 Expect(TalentPolicy.Assess(new TalentEvidence(19, 20, 1, 0, 1, 12)) == default, "Appearances alone do not create a star");
@@ -28,4 +40,4 @@ Expect(TalentPolicy.BalancedWonderkidProbability(.02f, 1500, 0, 0, 12) > .02f, "
 Expect(TalentPolicy.BalancedWonderkidProbability(.14f, 1500, 0, 0, 12) <= .15f, "The bias remains within the cap");
 Expect(TalentPolicy.BalancedWonderkidProbability(.02f, 1500, 160, 20, 12) == .02f, "A healthy youth pool keeps normal native odds");
 Expect(TalentPolicy.BalancedWonderkidProbability(.02f, 1500, 0, 0, 0) == .02f, "The mod does not manufacture recruitment when retirement owes no players");
-Console.WriteLine("16 career people policy checks passed.");
+Console.WriteLine("22 career people policy checks passed.");

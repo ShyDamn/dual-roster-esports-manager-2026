@@ -53,10 +53,8 @@ internal sealed class ProspectDevelopment
         if (attributes?.AttributesDictionary?.ContainsKey(AttributeType.Skill) != true)
             return player.PrRating != beforeReputation;
         var beforeSkill = attributes.GetValue(AttributeType.Skill);
-        var ceiling = Math.Min(Attributes.MaxValue, player.GrowthCeiling);
-        if (!float.IsFinite(ceiling) || !float.IsFinite(beforeSkill) || beforeSkill >= ceiling)
-            return player.PrRating != beforeReputation;
-        attributes.SetValue(AttributeType.Skill, Math.Min(ceiling, beforeSkill + reward.SkillProgress), false, false);
+        var skill = TalentPolicy.SkillAfterReward(beforeSkill, player.GrowthCeiling, Attributes.MinValue, Attributes.MaxValue, reward);
+        if (skill > beforeSkill) attributes.SetValue(AttributeType.Skill, skill, false, false);
         return attributes.GetValue(AttributeType.Skill) > beforeSkill || player.PrRating != beforeReputation;
     }
 

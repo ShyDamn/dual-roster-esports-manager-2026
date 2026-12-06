@@ -29,8 +29,11 @@ internal static class CareerPeopleChecks
         var interestedTeam = DataTeams.Get(data[0].Team2Id);
         var beforeValuation = player.GetTransferCostBeforeFloorForTest(interestedTeam);
         FeatureChecks.Check(growth.RewardEarnedProgress() == 1, "competitive maps advance one qualified young player");
-        FeatureChecks.Check(player.Attributes.GetValue(AttributeType.Skill) > beforeSkill || player.PrRating > beforeReputation,
-            "the new progress is visible to the game's native player profile");
+        var afterSkill = player.Attributes.GetValue(AttributeType.Skill);
+        var expectedGain = .01f * (Attributes.MaxValue - Attributes.MinValue);
+        Plugin.Logger.LogInfo(FormattableString.Invariant($"PROSPECT NATIVE SKILL: {player.Nick} {beforeSkill:F3} -> {afterSkill:F3}; expected gain {expectedGain:F3}."));
+        FeatureChecks.Check(Math.Abs(afterSkill - beforeSkill - expectedGain) < .001f && player.PrRating >= beforeReputation,
+            "the real native Skill attribute gains the earned fraction of its full scale");
         var afterValuation = player.GetTransferCostBeforeFloorForTest(interestedTeam);
         Plugin.Logger.LogInfo($"PROSPECT NATIVE VALUATION: ${beforeValuation:F0} -> ${afterValuation:F0}.");
         VerifyNativeGeneration(date);
@@ -108,15 +111,12 @@ internal static class CareerPeopleChecks
         foreach (var player in team.GetMainSquadThenBench())
         {
             var attributes = player.Attributes;
-            if (!team.MainSquad.Contains(player.Id) || player.Age is not (>= 16 and <= 22) || attributes == null) continue;
-            var ceiling = Math.Min(Attributes.MaxValue, player.GrowthCeiling);
-            if (!float.IsFinite(ceiling) || ceiling - .25f < Attributes.MinValue) continue;
-            var current = attributes.AttributesDictionary?.ContainsKey(AttributeType.Skill) == true
-                ? attributes.GetValue(AttributeType.Skill)
-                : ceiling;
-            if (current + .015f >= ceiling)
-                attributes.SetValue(AttributeType.Skill, ceiling - .25f);
-            Plugin.Logger.LogInfo($"CAREER PEOPLE FIXTURE: age={player.Age}; skill={attributes.GetValue(AttributeType.Skill):F2}; ceiling={ceiling:F2}.");
+            if (!team.MainSquad.Contains(player.Id) || player.Age is not (>= 16 and <= 22) ||
+                attributes?.AttributesDictionary?.ContainsKey(AttributeType.Skill) != true) continue;
+            var ceiling = Attributes.MinValue + player.GrowthCeiling * (Attributes.MaxValue - Attributes.MinValue);
+            var current = attributes.GetValue(AttributeType.Skill);
+            if (!float.IsFinite(ceiling) || current < 1f || current + .3f > ceiling) continue;
+            Plugin.Logger.LogInfo(FormattableString.Invariant($"CAREER PEOPLE FIXTURE: {player.Nick}; age={player.Age}; unmodified skill={current:F2}; raw ceiling={ceiling:F2}."));
             return player;
         }
         throw new InvalidOperationException("The fixture has no young academy player below the native growth limit.");

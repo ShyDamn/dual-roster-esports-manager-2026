@@ -25,6 +25,8 @@ Dual Roster позволяет заявить основу и академию �
 - Игрок может сам попросить отдых в почте. Согласованные три дня подбираются с учётом известных матчей и поездок. Молодые игроки получают небольшой прирост навыка и репутации за результаты в официальных сериях. Генерация продолжает использовать штатную замену завершивших карьеру игроков.
 - Европейские кубки ESL Challenger League Season 52 связаны со штатным региональным финалом и ESL Pro League 25. Отбор и приглашения идут через обычные турниры и почту. В карьере используется сетка игры. [Формат сезона ESL](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
 
+В 0.9.1 исправлена шкала развития. Заработанная прибавка применяется к игровому навыку и ограничивается индивидуальным потолком роста.
+
 ### Установка
 
 Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
@@ -53,6 +55,8 @@ Switch the Home standings between Europe, the Americas and Asia. The starting fi
 - Outgoing transfer emails name the affected tournament. The native Squad screen shows the registered reserve. Eligibility follows the event format and the roster on the invitation date. [Valve direct invite rules](https://github.com/ValveSoftware/counter-strike_rules_and_regs/blob/main/tournament-operation-requirements.md)
 - Players can request rest in the inbox. An approved three-day break avoids known scheduling conflicts. Young players earn small skill and reputation gains from official series. The game continues to produce newcomers through native retirement replacements.
 - European ESL Challenger League Season 52 cups feed the regional final and ESL Pro League Season 25. Qualification and invitations use the game's events and inbox. Matches use the native brackets. [ESL season format](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
+
+Version 0.9.1 fixes the skill scale. Earned progress increases the game attribute up to the player's individual growth limit.
 
 ### Setup
 

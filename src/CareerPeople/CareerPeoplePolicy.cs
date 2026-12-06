@@ -34,7 +34,7 @@ internal static class RestPolicy
 internal readonly record struct TalentEvidence(int Age, int LowerTierSeries, int UpperTierSeries,
     int LowerTierMvp, int UpperTierMvp, int DistinctOpponents);
 
-internal readonly record struct TalentReward(int Reputation, float SkillProgress);
+internal readonly record struct TalentReward(int Reputation, float SkillProgressFraction);
 
 internal static class TalentPolicy
 {
@@ -44,6 +44,18 @@ internal static class TalentPolicy
         if (evidence.UpperTierSeries >= 5 && evidence.UpperTierMvp >= 2) return new(2, .015f);
         if (evidence.LowerTierSeries >= 6 && evidence.LowerTierMvp >= 2) return new(1, .010f);
         return default;
+    }
+
+    internal static float SkillAfterReward(float skill, float ceilingFraction, float minimum, float maximum, TalentReward reward)
+    {
+        var range = maximum - minimum;
+        var progress = reward.SkillProgressFraction;
+        if (!float.IsFinite(range) || range <= 0f || !float.IsFinite(skill) || skill < minimum ||
+            !float.IsFinite(ceilingFraction) || ceilingFraction is < 0f or > 1f ||
+            !float.IsFinite(progress) || progress is <= 0f or > 1f) return skill;
+
+        var ceiling = minimum + ceilingFraction * range;
+        return skill < ceiling ? Math.Min(ceiling, skill + progress * range) : skill;
     }
 
     internal static float BalancedWonderkidProbability(float original, int activePlayers, int upToAge20,
