@@ -53,6 +53,13 @@ Dual Roster позволяет заявить основу и академию �
 
 Открой профиль своего клуба через «Состав» и выбери «Название и логотип». Можно изменить полное название, сокращение и загрузить PNG с прозрачностью размером до 2048 × 2048. После сохранения игра подставляет новое оформление в этой карьере. Идентификатор клуба и результаты матчей сохраняются.
 
+### Турниры, VRS и переходы в 0.9.7
+
+- В «Турнирах» фильтр «Допуск» показывает события, доступные основе, академии или любому из составов. Отдельно можно посмотреть свои заявки и участие.
+- В профиле команды через «Состав → Подробно» видны её мировая и региональная позиции VRS. Текущий регион определяется гражданством активной пятёрки. Например, пять монгольских игроков переводят состав в Азию. Уже выданное приглашение опирается на записанный на дату среза состав.
+- В календарь добавлены 26 событий с опубликованными датами на 2028 год, включая оба окна мейджоров, и семь турниров ESL на 2029 год. Для загруженной карьеры обновляются будущие турниры до регистрации и приглашений. Даты финалов берутся из анонсов. Старт, отбор и сетку рассчитывает игра.
+- Десять направлений найма игроков и штаба можно настроить в разделе `Recruitment` конфигурации мода. Два направления дают отказ, остальные повышают зарплатный ориентир на 10%, 25% или 40%. Старые значения по умолчанию обновляются автоматически, пользовательские строки сохраняются.
+
 ### Установка
 
 Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
@@ -109,6 +116,13 @@ High-potential players aged 16–19 can progress faster if they have strong offi
 ### Club name and logo in 0.9.6
 
 Open your club's profile from Squad and choose Name and logo. Edit the full and short names, and choose a PNG up to 2048 × 2048. Transparent logos are supported. Save to apply the new branding in this career. The club ID and past match results remain intact.
+
+### Events, VRS and recruitment in 0.9.7
+
+- Use the Entry filters in Tournaments to show events open to the main roster, the academy, or either squad. A separate view shows your entries and active participation.
+- The team profile shows global and regional VRS positions. The active five's citizenship determines its current region. Five Mongolian starters move the roster into Asia. Invitations use the lineup recorded on the ranking snapshot date.
+- The calendar covers 26 dated events in 2028, including both Major windows, and seven ESL events in 2029. Existing careers gain upcoming events before registration and invitations. The game determines the start dates, qualifiers, and brackets from the published final dates.
+- Configure ten directional player and staff recruitment rules in the `Recruitment` settings. Two routes refuse new offers. The other rules raise the salary benchmark by 10%, 25%, or 40%. Old defaults migrate automatically. Custom values are preserved.
 
 ### Setup
 

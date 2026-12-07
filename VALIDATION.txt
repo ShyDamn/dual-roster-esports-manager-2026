@@ -1,4 +1,23 @@
-﻿Dual Roster 0.9.6 — Phantom Esports club branding validation, 2026-12-07
+﻿Dual Roster 0.9.7 — tournament navigation and career validation, 2026-12-07
+Windows x64, Esports Manager 2026 Steam build 26012398
+
+- Six eligibility modes filtered the native tournament list on a muted
+  Phantom copy. The existing linked European cup and overview still opened.
+- Squad → More Info displayed separate world and regional VRS positions.
+  Replacing the five starters in memory with five distinct Mongolian players
+  changed the profile's region from Europe to Asia. Renew reused the label.
+- The native scheduler generated 26 catalog entries in 2028 and seven in
+  2029 with ordered registration, qualification and bracket dates. A March
+  2028 save gained 20 future events, including both dated Major windows.
+  Finished events retained their matches. Reload used the saved events
+  directly and did not rerun the upgrade.
+- Native negotiations exercised player and staff barriers and reproduced
+  the larger wage benchmarks, including High and Severe. Booked deals and
+  intra-club renewals stayed available as applicable. Pure suites passed
+  10 eligibility, 17 regional VRS, and 19 country-mobility checks.
+- The exact production DLL loaded in a muted test client.
+
+Dual Roster 0.9.6 — Phantom Esports club branding validation, 2026-12-07
 Windows x64, Esports Manager 2026 Steam build 26012398
 
 - Opened the owned club profile with the native squad information button.

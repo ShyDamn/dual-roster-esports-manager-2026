@@ -13,6 +13,13 @@ internal static class RuntimeChecks
         var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
         if (advanced == "native-phantom-branding") { ClubBranding.ClubBrandingChecks.Run(); return; }
         if (advanced == "native-phantom-branding-reload") { ClubBranding.ClubBrandingChecks.Reload(); return; }
+        if (advanced == "native-phantom-real-calendar-upgrade" || advanced == "native-phantom-real-calendar-upgrade-reload")
+        {
+            RealTournamentCalendar.RealTournamentCalendarChecks.CheckMigratedCareer(advanced.EndsWith("-reload", StringComparison.Ordinal));
+            return;
+        }
+        if (advanced == "native-phantom-real-calendar") { RealTournamentCalendar.RealTournamentCalendarChecks.RunFutureSeasons(); return; }
+        if (advanced == "native-phantom-vrs-team") { RegionalVrs.NativeRegionalVrsChecks.RunTeamMenu(); return; }
         if (advanced == "native-phantom-sponsors") { SponsorMarket.SponsorMarketChecks.Run(); return; }
         if (advanced == "native-phantom-travel") { FinanceChecks.CheckEconomyBookings(); return; }
         if (advanced == "native-phantom-scout") { ScoutAssignments.ScoutAssignmentChecks.Run(); return; }
