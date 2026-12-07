@@ -1,21 +1,32 @@
 namespace DualRoster.CareerMobility;
 
-internal enum MobilityBarrier { None, Moderate, High, Refusal }
+internal enum MobilityBarrier { None, Moderate, High, Severe, Refusal }
 
 internal sealed class CountryMobilityPolicy
 {
     internal const string DefaultRestrictions = "Ukraine > Russia; Cyprus > Turkey";
     internal const string DefaultModerate = "Belarus > Lithuania";
-    internal const string DefaultHigh = "Russia > Poland";
+    internal const string DefaultHigh = "Russia > Poland; Russia > Latvia; Turkey > Cyprus; Belarus > Latvia; Pakistan > India";
+    internal const string DefaultSevere = "Russia > Czechia; Belarus > Czechia";
+    internal const string LegacyDefaultRestrictions = "Ukraine > Russia; Cyprus > Turkey";
+    internal const string LegacyDefaultModerate = "Belarus > Lithuania";
+    internal const string LegacyDefaultHigh = "Russia > Poland";
     private readonly Dictionary<(string Nationality, string ClubCountry), MobilityBarrier> _barriers = new();
 
     private CountryMobilityPolicy() { }
 
-    internal static CountryMobilityPolicy Parse(string? setting, string? moderate = null, string? high = null)
+    internal static string MigrateLegacyDefault(string? savedValue, string legacyDefault, string currentDefault) =>
+        savedValue == null || string.Equals(savedValue, legacyDefault, StringComparison.Ordinal)
+            ? currentDefault
+            : savedValue;
+
+    internal static CountryMobilityPolicy Parse(string? setting, string? moderate = null, string? high = null,
+        string? severe = null)
     {
         var policy = new CountryMobilityPolicy();
-        policy.ReadPairs(moderate, MobilityBarrier.Moderate);
+        policy.ReadPairs(severe, MobilityBarrier.Severe);
         policy.ReadPairs(high, MobilityBarrier.High);
+        policy.ReadPairs(moderate, MobilityBarrier.Moderate);
         policy.ReadPairs(setting, MobilityBarrier.Refusal);
         return policy;
     }
@@ -27,7 +38,13 @@ internal sealed class CountryMobilityPolicy
         _barriers.GetValueOrDefault((CountryKey(nationality), CountryKey(clubCountry)));
 
     internal static int WagePremium(MobilityBarrier barrier) =>
-        barrier switch { MobilityBarrier.Moderate => 10, MobilityBarrier.High => 25, _ => 0 };
+        barrier switch
+        {
+            MobilityBarrier.Moderate => 10,
+            MobilityBarrier.High => 25,
+            MobilityBarrier.Severe => 40,
+            _ => 0
+        };
 
     internal static int NegotiationWage(int current, MobilityBarrier barrier)
     {
@@ -48,8 +65,10 @@ internal sealed class CountryMobilityPolicy
         if (pair.Length != 2) return;
         var nationality = CountryKey(pair[0]);
         var country = CountryKey(pair[1]);
-        if (nationality.Length != 0 && country.Length != 0 && nationality != country)
-            _barriers[(nationality, country)] = barrier;
+        if (nationality.Length == 0 || country.Length == 0 || nationality == country) return;
+        var key = (nationality, country);
+        if (!_barriers.TryGetValue(key, out var current) || barrier > current)
+            _barriers[key] = barrier;
     }
 
     private static string CountryKey(string? value)
@@ -64,6 +83,10 @@ internal sealed class CountryMobilityPolicy
             "BY" or "BLR" or "REPUBLIC OF BELARUS" or "БЕЛАРУСЬ" or "БЕЛОРУССИЯ" => "BELARUS",
             "LT" or "LTU" or "REPUBLIC OF LITHUANIA" or "ЛИТВА" => "LITHUANIA",
             "PL" or "POL" or "REPUBLIC OF POLAND" or "ПОЛЬША" => "POLAND",
+            "CZ" or "CZE" or "CZECH REPUBLIC" or "CZECHIA" or "ЧЕХИЯ" => "CZECHIA",
+            "LV" or "LVA" or "REPUBLIC OF LATVIA" or "ЛАТВИЯ" => "LATVIA",
+            "IN" or "IND" or "REPUBLIC OF INDIA" or "BHARAT" or "ИНДИЯ" => "INDIA",
+            "PK" or "PAK" or "ISLAMIC REPUBLIC OF PAKISTAN" or "ПАКИСТАН" => "PAKISTAN",
             _ => key
         };
     }

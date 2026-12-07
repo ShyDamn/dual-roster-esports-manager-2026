@@ -21,6 +21,9 @@ internal static class MobilityNativeChecks
             VerifyPair(club, player, staff, "Cyprus", "Turkey");
             VerifyRelocation(club, player, "Belarus", "Lithuania", MobilityBarrier.Moderate);
             VerifyRelocation(club, staff, "Russia", "Poland", MobilityBarrier.High);
+            VerifyRelocation(club, player, "Belarus", "Latvia", MobilityBarrier.High);
+            VerifyRelocation(club, player, "Belarus", "Czechia", MobilityBarrier.Severe);
+            VerifyRelocation(club, player, "Pakistan", "India", MobilityBarrier.High);
             club.Country = "Poland";
             FeatureChecks.Check(MarketBook.MayJoinByGender(player, club) == MarketVerdict.Allowed &&
                 MarketBook.MayJoinByGender(staff, club) == MarketVerdict.Allowed,
