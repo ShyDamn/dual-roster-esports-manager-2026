@@ -37,6 +37,7 @@ internal static class CareerPeopleChecks
         var afterValuation = player.GetTransferCostBeforeFloorForTest(interestedTeam);
         Plugin.Logger.LogInfo($"PROSPECT NATIVE VALUATION: ${beforeValuation:F0} -> ${afterValuation:F0}.");
         VerifyNativeGeneration(date);
+        VerifyEmergingTalent(date);
 
         RestRequests.Tick(date);
         var request = DataEmails.Emails.ToArray().FirstOrDefault(mail => RestRequests.IsRequest(mail) && mail.Author.AuthorId == player.Id)
@@ -168,5 +169,60 @@ internal static class CareerPeopleChecks
             GlobalValues.CurrentDate = MatchParticipation.NativeDate(reset);
         }
     }
+
+    private static void VerifyEmergingTalent(DateTime reset)
+    {
+        var existingPlayers = DevelopmentDiagnostics.CaptureWorld().Select(player => player.Id).ToHashSet();
+        var baseline = PlayerGeneration._wonderkidPercent;
+        var debt = RetirementRoll.BirthsOwed;
+        var date = reset.AddMonths(3);
+        try
+        {
+            PlayerGeneration._wonderkidPercent = .3f;
+            DataPlayer? prospect = null;
+            for (var attempt = 0; attempt < 16 && prospect == null; attempt++)
+            {
+                GlobalValues.CurrentDate = MatchParticipation.NativeDate(date.AddDays(3 * attempt));
+                GenerateReplacements(8);
+                prospect = NewEliteProspects(existingPlayers).SingleOrDefault();
+            }
+            if (prospect == null)
+            {
+                var sampled = DevelopmentDiagnostics.CaptureWorld().Where(player => !existingPlayers.Contains(player.Id))
+                    .OrderByDescending(player => player.Potential).Take(12);
+                var evidence = string.Join(", ", sampled.Select(player => FormattableString.Invariant(
+                    $"{player.Name}: {player.Age}y p={player.Potential:F3} team={player.TeamId} overall={player.Rating:F2}")));
+                throw new InvalidOperationException($"Native replacement batches produced no early star profile. {evidence}");
+            }
+            FeatureChecks.Check(string.IsNullOrEmpty(prospect.TeamId) && prospect.Rating >= 14.7f &&
+                DataPlayers.Get(prospect.Id)?.Pointer == prospect.Pointer,
+                "the early prospect starts as a competitive native free agent in the player registry");
+            Plugin.Logger.LogInfo(FormattableString.Invariant(
+                $"EARLY NATIVE PROFILE: {prospect.Nick}, age {prospect.Age}, rating {prospect.Rating:F2}, potential {prospect.Potential:F3}."));
+
+            GenerateReplacements(8);
+            FeatureChecks.Check(NewEliteProspects(existingPlayers).Select(player => player.Id).SequenceEqual(new[] { prospect.Id }),
+                "a second native replacement batch does not repeat the rare profile during its cooldown");
+        }
+        finally
+        {
+            PlayerGeneration._wonderkidPercent = baseline;
+            RetirementRoll.BirthsOwed = debt;
+            GlobalValues.CurrentDate = MatchParticipation.NativeDate(reset);
+        }
+    }
+
+    private static void GenerateReplacements(int count)
+    {
+        RetirementRoll.BirthsOwed = count;
+        PlayerGeneration.Instance.ChecForCreateEvent();
+        FeatureChecks.Check(RetirementRoll.BirthsOwed == 0, "the native generation consumes the retirement replacement quota");
+    }
+
+    private static IEnumerable<DataPlayer> NewEliteProspects(HashSet<string> existingPlayers) =>
+        DevelopmentDiagnostics.CaptureWorld().Where(player => !existingPlayers.Contains(player.Id))
+            .Select(player => DataPlayers.Get(player.Id))
+            .Where(player => player is { Age: >= 15 and <= 17, Potential: >= .94f } &&
+                player.Attributes.GetValue(AttributeType.Skill) >= .9f * (Attributes.MaxValue - Attributes.MinValue) + Attributes.MinValue);
 }
 #endif

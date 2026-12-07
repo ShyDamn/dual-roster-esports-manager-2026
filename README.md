@@ -27,6 +27,12 @@ Dual Roster позволяет заявить основу и академию �
 
 В 0.9.1 исправлена шкала развития. Заработанная прибавка применяется к игровому навыку и ограничивается индивидуальным потолком роста.
 
+### Ранние звёзды в 0.9.2
+
+Среди новых свободных агентов 15–17 лет с высоким потенциалом иногда появляется игрок с сильным стартовым профилем для своей роли. Между такими появлениями проходит минимум 330 игровых дней. Подписание, состав и участие в турнирах определяет штатная логика клубов.
+
+Игроки 16–19 лет с высоким потенциалом могут ускорить развитие за сильные официальные выступления в последние 90 дней. Учитываются карты, результативность, уровень турниров и число разных соперников. Претендовать на ускорение могут и лидеры академий. Ежемесячно его получают до двух игроков в мире, прибавка ограничена индивидуальным потолком.
+
 ### Установка
 
 Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
@@ -57,6 +63,12 @@ Switch the Home standings between Europe, the Americas and Asia. The starting fi
 - European ESL Challenger League Season 52 cups feed the regional final and ESL Pro League Season 25. Qualification and invitations use the game's events and inbox. Matches use the native brackets. [ESL season format](https://pro.eslgaming.com/tour/2026/05/esl-challenger-league-season-52-additional-information/)
 
 Version 0.9.1 fixes the skill scale. Earned progress increases the game attribute up to the player's individual growth limit.
+
+### Early stars in 0.9.2
+
+A new high-potential free agent aged 15–17 can occasionally enter the market with a strong profile for their role. These prospects appear at least 330 game days apart. Clubs handle signings, lineup changes and tournament selection through the game's existing systems.
+
+High-potential players aged 16–19 can progress faster if they have strong official results over the past 90 days. The mod checks maps played, round impact, event tier and the number of distinct opponents. Standout academy players can qualify too. Up to two players worldwide receive accelerated development each month, within their individual growth limits.
 
 ### Setup
 

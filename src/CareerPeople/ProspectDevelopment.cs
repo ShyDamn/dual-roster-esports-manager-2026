@@ -5,12 +5,15 @@ namespace DualRoster.CareerPeople;
 internal sealed class ProspectDevelopment
 {
     private readonly Dictionary<string, SeasonForm> _performances = new(StringComparer.Ordinal);
+    private readonly long _recentSince;
+
+    internal ProspectDevelopment(DateTime recentSince = default) => _recentSince = recentSince.Date.Ticks;
 
     internal static void Process(DateTime today)
     {
         if (today.Day != 1 || !MonthMarker.TryOpen(out var marker) || !marker.Ready(today)) return;
-        var development = new ProspectDevelopment();
-        foreach (var match in MatchParticipation.OfficialSeries(today.AddMonths(-1), today.AddDays(-1)))
+        var development = new ProspectDevelopment(today.AddMonths(-1));
+        foreach (var match in MatchParticipation.OfficialSeries(today.AddDays(-BreakoutDevelopmentPolicy.ObservationDays), today.AddDays(-1)))
             development.Record(match);
         marker.Complete(today);
         development.RewardEarnedProgress();
@@ -23,7 +26,8 @@ internal sealed class ProspectDevelopment
         var tier = tournament.Tier;
         if (tier is not (TournamentType.T4 or TournamentType.T3 or TournamentType.T2 or TournamentType.T1 or TournamentType.Major)) return;
         var upper = tier is TournamentType.T2 or TournamentType.T1 or TournamentType.Major;
-        var played = new HashSet<string>(StringComparer.Ordinal);
+        var recent = match.Date.Ticks >= _recentSince;
+        var players = new Dictionary<string, SeriesForm?>(StringComparer.Ordinal);
         for (var i = 0; i < maps.Count; i++)
         {
             var map = maps[i];
@@ -32,16 +36,28 @@ internal sealed class ProspectDevelopment
             foreach (var entry in stats)
             {
                 var id = entry.Key;
-                if (!played.Add(id)) continue;
-                var player = DataPlayers.Get(id);
-                if (player == null || player.Retired || player.Age is < 16 or > 22) continue;
-                var team = map!.GetPlayerTeam(id);
-                var opponent = team == match.Team1Id ? match.Team2Id : team == match.Team2Id ? match.Team1Id : null;
-                if (string.IsNullOrEmpty(opponent)) continue;
-                if (!_performances.TryGetValue(id, out var form)) _performances.Add(id, form = new SeasonForm());
-                form.Record(opponent, upper, string.Equals(match.MVPId, id, StringComparison.Ordinal));
+                if (!players.TryGetValue(id, out var series))
+                    players.Add(id, series = StartSeries(match, map!, id, recent));
+                if (series is { TrackImpact: true } && entry.Value is { } record) series.RecordMap(record);
             }
         }
+        foreach (var (id, series) in players)
+        {
+            if (series == null) continue;
+            if (!_performances.TryGetValue(id, out var form)) _performances.Add(id, form = new SeasonForm());
+            form.Record(series, upper, recent, string.Equals(match.MVPId, id, StringComparison.Ordinal));
+        }
+    }
+
+    private static SeriesForm? StartSeries(DataMatch match, MapOverallRecord map, string id, bool recent)
+    {
+        var player = DataPlayers.Get(id);
+        if (player == null || player.Retired || player.Age is < 16 or > 22) return null;
+        var trackImpact = BreakoutDevelopmentPolicy.CanAccelerate(player.Age, player.Potential);
+        if (!recent && !trackImpact) return null;
+        var team = map.GetPlayerTeam(id);
+        var opponent = team == match.Team1Id ? match.Team2Id : team == match.Team2Id ? match.Team1Id : null;
+        return string.IsNullOrEmpty(opponent) ? null : new SeriesForm(opponent, trackImpact);
     }
 
     internal static bool Apply(DataPlayer player, TalentReward reward)
@@ -49,40 +65,126 @@ internal sealed class ProspectDevelopment
         if (reward.Reputation == 0 || player.Retired) return false;
         var beforeReputation = player.PrRating;
         player.AddPrWithinCeiling(reward.Reputation);
+        return ImproveAttribute(player, AttributeType.Skill, reward.SkillProgressFraction) || player.PrRating != beforeReputation;
+    }
+
+    private static bool ImproveAttribute(DataPlayer player, AttributeType type, float progress)
+    {
         var attributes = player.Attributes;
-        if (attributes?.AttributesDictionary?.ContainsKey(AttributeType.Skill) != true)
-            return player.PrRating != beforeReputation;
-        var beforeSkill = attributes.GetValue(AttributeType.Skill);
-        var skill = TalentPolicy.SkillAfterReward(beforeSkill, player.GrowthCeiling, Attributes.MinValue, Attributes.MaxValue, reward);
-        if (skill > beforeSkill) attributes.SetValue(AttributeType.Skill, skill, false, false);
-        return attributes.GetValue(AttributeType.Skill) > beforeSkill || player.PrRating != beforeReputation;
+        if (attributes?.AttributesDictionary?.ContainsKey(type) != true) return false;
+        var before = attributes.GetValue(type);
+        var next = TalentPolicy.SkillAfterReward(before, player.GrowthCeiling, Attributes.MinValue, Attributes.MaxValue, new TalentReward(0, progress));
+        if (next <= before || !float.IsFinite(next)) return false;
+        attributes.SetValue(type, next, false, false);
+        return attributes.GetValue(type) > before;
+    }
+
+    internal static bool ApplyBreakout(DataPlayer player, BreakoutReward reward)
+    {
+        if (player.Retired || reward == default) return false;
+        var attributes = player.Attributes;
+        var awp = attributes?.AttributesDictionary?.ContainsKey(AttributeType.Awp) == true ? attributes.GetValue(AttributeType.Awp) : 0f;
+        var rifle = attributes?.AttributesDictionary?.ContainsKey(AttributeType.Rifle) == true ? attributes.GetValue(AttributeType.Rifle) : 0f;
+        var weapon = awp > rifle ? AttributeType.Awp : AttributeType.Rifle;
+        var main = Apply(player, reward.Skill);
+        var weaponImproved = ImproveAttribute(player, weapon, reward.WeaponProgressFraction);
+        var reaction = ImproveAttribute(player, AttributeType.Reaction, reward.ReactionProgressFraction);
+        var clutch = ImproveAttribute(player, AttributeType.Clutch, reward.ClutchProgressFraction);
+        return main || weaponImproved || reaction || clutch;
     }
 
     internal int RewardEarnedProgress()
     {
+        var accelerated = SelectBreakouts();
         var changed = 0;
         foreach (var (id, form) in _performances)
         {
             var player = DataPlayers.Get(id);
-            if (player != null && Apply(player, TalentPolicy.Assess(form.Evidence(player.Age)))) changed++;
+            if (player == null) continue;
+            if (accelerated.TryGetValue(id, out var breakthrough))
+            {
+                if (!ApplyBreakout(player, breakthrough)) continue;
+                Plugin.Logger.LogInfo($"Sustained competitive form accelerated {player.Nick}'s development at age {player.Age}.");
+                changed++;
+            }
+            else if (Apply(player, TalentPolicy.Assess(form.RegularEvidence(player.Age)))) changed++;
         }
         if (changed > 0) Plugin.Logger.LogInfo($"Competitive form advanced {changed} young players through native development.");
         return changed;
     }
 
+    private Dictionary<string, BreakoutReward> SelectBreakouts()
+    {
+        var candidates = new List<(string Id, BreakoutEvidence Evidence, BreakoutReward Reward)>();
+        foreach (var (id, form) in _performances)
+        {
+            if (!form.HasBreakoutEvidence || DataPlayers.Get(id) is not { Retired: false } player) continue;
+            var evidence = form.BreakoutEvidence(player.Age, player.Potential);
+            var reward = BreakoutDevelopmentPolicy.Assess(evidence);
+            if (reward != default) candidates.Add((id, evidence, reward));
+        }
+        return candidates.OrderByDescending(candidate => candidate.Evidence.StrongEventSeries)
+            .ThenByDescending(candidate => (double)candidate.Evidence.Kills / candidate.Evidence.Rounds)
+            .ThenBy(candidate => candidate.Id, StringComparer.Ordinal)
+            .Take(BreakoutDevelopmentPolicy.MonthlyLimit)
+            .ToDictionary(candidate => candidate.Id, candidate => candidate.Reward, StringComparer.Ordinal);
+    }
+
+    private sealed class SeriesForm
+    {
+        internal string Opponent { get; }
+        internal bool TrackImpact { get; }
+        internal int Maps { get; private set; }
+        internal int Rounds { get; private set; }
+        internal int Kills { get; private set; }
+        internal int Deaths { get; private set; }
+
+        internal SeriesForm(string opponent, bool trackImpact) => (Opponent, TrackImpact) = (opponent, trackImpact);
+
+        internal void RecordMap(MapRecord map)
+        {
+            var rounds = map.RoundCount;
+            if (rounds < 12) return;
+            Maps++;
+            Rounds += rounds;
+            Kills += map.Kills;
+            Deaths += map.Deaths;
+        }
+    }
+
     private sealed class SeasonForm
     {
         private readonly HashSet<string> _opponents = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _breakoutOpponents = new(StringComparer.Ordinal);
         private int _lower, _upper, _lowerMvp, _upperMvp;
+        private int _series, _maps, _kills, _deaths, _rounds, _recentImpactSeries, _strongEventSeries, _mvps;
 
-        internal void Record(string opponent, bool upper, bool mvp)
+        internal bool HasBreakoutEvidence => _series >= 8 && _recentImpactSeries >= 2;
+
+        internal void Record(SeriesForm series, bool upper, bool recent, bool mvp)
         {
-            _opponents.Add(opponent);
-            if (upper) { _upper++; if (mvp) _upperMvp++; }
-            else { _lower++; if (mvp) _lowerMvp++; }
+            if (recent)
+            {
+                _opponents.Add(series.Opponent);
+                if (upper) { _upper++; if (mvp) _upperMvp++; }
+                else { _lower++; if (mvp) _lowerMvp++; }
+            }
+            if (series.Maps == 0) return;
+            _breakoutOpponents.Add(series.Opponent);
+            _series++;
+            _maps += series.Maps;
+            _kills += series.Kills;
+            _deaths += series.Deaths;
+            _rounds += series.Rounds;
+            if (upper) _strongEventSeries++;
+            if (mvp) _mvps++;
+            if (recent && BreakoutDevelopmentPolicy.HasImpact(series.Kills, series.Deaths, series.Rounds)) _recentImpactSeries++;
         }
 
-        internal TalentEvidence Evidence(int age) => new(age, _lower, _upper, _lowerMvp, _upperMvp, _opponents.Count);
+        internal TalentEvidence RegularEvidence(int age) => new(age, _lower, _upper, _lowerMvp, _upperMvp, _opponents.Count);
+
+        internal BreakoutEvidence BreakoutEvidence(int age, float potential) => new(age, potential, _series, _maps,
+            _breakoutOpponents.Count, _recentImpactSeries, _strongEventSeries, _mvps, _rounds, _kills, _deaths);
     }
 
     private sealed class MonthMarker

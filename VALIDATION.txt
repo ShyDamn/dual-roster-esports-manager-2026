@@ -1,4 +1,22 @@
-﻿Dual Roster 0.9.1 — validation, 2026-12-07
+﻿Dual Roster 0.9.2 — early talent validation, 2026-12-07
+Windows x64, Esports Manager 2026 Steam build 26012398
+
+- Forty-one career policy checks passed. The silent native checks confirmed
+  that the game registers the stronger prospect as a free agent and that a
+  second replacement batch cannot issue another profile during the cooldown.
+  Normal retirement replacements and the player-initiated rest flow passed.
+- A fresh silent World Updated Spirit career ran all 729 native days through
+  31 December 2027, resolved 6,322 matches without unresolved entries and
+  reopened its final save. Two boosted newcomers signed with AI clubs.
+- AngelRebel reached #44 at 15 after 52 tier-one/Major maps in 2026. He
+  finished 2027 at #39 with Rating 16.77, 118 tier-one/Major maps, 35 of
+  them on Majors, and a 1.51 K/D over those 118 maps. None of the new
+  under-21 players reached the opening donk Rating of 18.3578.
+- The paired 0.9.1 career used the same database, seed, player IDs and
+  opening donk profile. Some other initial player attributes differed.
+  This comparison measures the observed careers on both versions.
+
+Dual Roster 0.9.1 — validation, 2026-12-07
 Windows x64, Esports Manager 2026 Steam build 26012398
 GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
 

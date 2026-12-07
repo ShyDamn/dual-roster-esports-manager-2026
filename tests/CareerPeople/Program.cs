@@ -40,4 +40,28 @@ Expect(TalentPolicy.BalancedWonderkidProbability(.02f, 1500, 0, 0, 12) > .02f, "
 Expect(TalentPolicy.BalancedWonderkidProbability(.14f, 1500, 0, 0, 12) <= .15f, "The bias remains within the cap");
 Expect(TalentPolicy.BalancedWonderkidProbability(.02f, 1500, 160, 20, 12) == .02f, "A healthy youth pool keeps normal native odds");
 Expect(TalentPolicy.BalancedWonderkidProbability(.02f, 1500, 0, 0, 0) == .02f, "The mod does not manufacture recruitment when retirement owes no players");
-Console.WriteLine("22 career people policy checks passed.");
+var upperBreakout = new BreakoutEvidence(17, .94f, 9, 17, 7, 2, 4, 2, 360, 285, 222);
+var academyBreakout = new BreakoutEvidence(16, .91f, 11, 22, 8, 3, 0, 4, 420, 349, 255);
+var breakthrough = BreakoutDevelopmentPolicy.Assess(upperBreakout);
+Expect(breakthrough.Skill.SkillProgressFraction > topTier.SkillProgressFraction &&
+    breakthrough.WeaponProgressFraction > 0 && breakthrough.ReactionProgressFraction > 0 &&
+    breakthrough.ClutchProgressFraction > 0,
+    "A teenager proving sustained form in stronger events earns faster native development");
+Expect(BreakoutDevelopmentPolicy.Assess(academyBreakout) != default,
+    "Exceptional academy form can qualify before a top-tier invitation");
+Expect(BreakoutDevelopmentPolicy.Assess(academyBreakout with { Mvps = 1 }) == default,
+    "Ordinary academy form is not enough to accelerate development");
+Expect(BreakoutDevelopmentPolicy.Assess(upperBreakout with { Opponents = 2 }) == default,
+    "Repeated series against the same opponents cannot unlock acceleration");
+Expect(BreakoutDevelopmentPolicy.Assess(upperBreakout with { RecentImpactSeries = 1 }) == default,
+    "A prior hot streak cannot keep paying after form cools");
+Expect(BreakoutDevelopmentPolicy.Assess(upperBreakout with { Maps = 4 }) == default,
+    "One strong tournament run with a small map sample cannot unlock acceleration");
+Expect(BreakoutDevelopmentPolicy.Assess(upperBreakout with { Kills = 220, Deaths = 130 }) == default,
+    "A passive high kill-death ratio is insufficient without round impact");
+Expect(BreakoutDevelopmentPolicy.Assess(upperBreakout with { Potential = .79f }) == default &&
+    BreakoutDevelopmentPolicy.Assess(upperBreakout with { Age = 20 }) == default,
+    "Routine senior development and lower ceilings remain on the standard path");
+Expect(TalentPolicy.SkillAfterReward(18.6f, .94f, 0f, 20f, breakthrough.Skill) <= 18.80001f,
+    "Breakout development respects the individual native ceiling");
+Console.WriteLine("31 career people policy checks passed.");
