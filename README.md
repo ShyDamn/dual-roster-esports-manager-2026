@@ -43,6 +43,12 @@ Dual Roster позволяет заявить основу и академию �
 - Правила новых переходов настраиваются в конфигурации мода. По умолчанию действуют прямые отказы Украина → Россия и Кипр → Турция. В переговорах Беларусь → Литва и Россия → Польша зарплатный ориентир выше на 10% и 25% соответственно.
 - После отпуска игрок автоматически занимает прежнее место в пятёрке, если оно свободно или занято назначенным на время резервистом.
 
+### Карьера в 0.9.5
+
+- Навыки сотрудников растут за отработанные месяцы до индивидуального потолка. Это касается и созданного тобой менеджера. В штатной подсказке навыка видны потолок и прибавка за последний месяц.
+- Если игрок травмирован, в обзоре турнира можно назначить штатного тренера запасным и выпустить его в быстром матче. На мейджоре тренера нужно заранее заявить в единственный резервный слот. После возвращения исходной пятёрки повторной замены тренером на этом мейджоре нет.
+- Подтверждённые матчи и турниры имеют приоритет перед мероприятиями PR. Если даты пересекаются, мероприятие переносится на первый свободный период, а новая дата приходит в почту.
+
 ### Установка
 
 Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
@@ -89,6 +95,12 @@ High-potential players aged 16–19 can progress faster if they have strong offi
 - Staff transfer offers show the selling club's buyout. Free-agent staff signings can be sold after 90 game days.
 - Directional recruitment rules are configurable. Ukraine → Russia and Cyprus → Turkey refuse new hires by default. Belarus → Lithuania and Russia → Poland use 10% and 25% higher wage benchmarks in negotiations respectively.
 - A healthy starter returns to their former lineup spot after vacation when it is vacant or occupied by their designated temporary reserve.
+
+### Career improvements in 0.9.5
+
+- Staff gain professional skills in months worked, including the created manager. Native skill tooltips show the individual ceiling and the latest monthly gain.
+- When a player is injured, you can designate the employed coach as a substitute in the tournament overview and field them in Quick Match. Majors require the coach to be named in the single substitute slot before the roster deadline. Returning to the original five uses up the substitution.
+- Confirmed matches and tournament commitments take priority over PR activities. A conflicting activity moves to the first clear window, with the new date shown in an inbox message.
 
 ### Setup
 

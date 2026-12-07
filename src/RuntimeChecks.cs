@@ -17,6 +17,12 @@ internal static class RuntimeChecks
         if (advanced == "native-phantom-mobility") { CareerMobility.MobilityNativeChecks.Run(); return; }
         if (advanced == "native-phantom-quick-match") { QuickMatchOvertime.QuickMatchOvertimeNativeChecks.Run(); return; }
         if (advanced == "native-phantom-staff") { StaffMarket.StaffMarketChecks.Run(); return; }
+        if (advanced == "native-phantom-staff-development") { StaffDevelopment.StaffDevelopmentNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-staff-development-reload") { StaffDevelopment.StaffDevelopmentNativeChecks.VerifyReloaded(); return; }
+        if (advanced == "native-phantom-coach") { CoachStandIns.CoachStandInNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-coach-reload") { CoachStandIns.CoachStandInNativeChecks.RunReload(); return; }
+        if (advanced == "native-phantom-career-calendar-conflicts") { CareerCalendarConflicts.AttendanceCalendarChecks.Run(); return; }
+        if (advanced == "native-phantom-career-calendar-conflicts-reload") { CareerCalendarConflicts.AttendanceCalendarChecks.VerifyReloaded(); return; }
         if (advanced == "native-phantom-discovery") { TournamentDiscovery.NativeTournamentDiscoveryChecks.Run(); return; }
         if (advanced == "native-phantom-march") { TournamentDiscovery.NativeTournamentDiscoveryChecks.RunMarch(); return; }
         if (advanced == "native-phantom-vacation") { CareerPeople.VacationReturnChecks.Run(); return; }

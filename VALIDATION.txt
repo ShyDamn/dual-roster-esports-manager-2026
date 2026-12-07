@@ -1,4 +1,27 @@
-﻿Dual Roster 0.9.4 — Phantom Esports career validation, 2026-12-07
+﻿Dual Roster 0.9.5 — Phantom Esports career validation, 2026-12-07
+Windows x64, Esports Manager 2026 Steam build 26012398
+
+- A muted Phantom copy advanced staff skills on September 1. K4rma gained
+  0.30 Leadership, Kuben gained 0.24 Rifle, and the AI coach hally gained
+  0.24 Skill. The native tooltip displayed potential and monthly growth.
+  Free agents, active wages and nonprofessional attributes passed.
+  Replaying the month boundary and reloading caused no additional gain.
+- For an injured starter in the copied IEM Cologne fixture, the native
+  tournament controls designated Kuben and selected him for Quick Match.
+  Phantom versus PARIVISION produced a played map with five players on
+  each side. Native match records credited Kuben and preserved the club
+  roster. Reloading showed Kuben in the historical match row and linked to
+  the actual staff profile. When the starter recovered, the replacement ended.
+- The August career reproduced a weekly PR activity conflicting with the
+  team's IEM matches on August 7 and 8. Confirming the activity on August 2
+  proposed August 16 in a native message and deferred the original effects.
+  Reloading the planned activity started it on August 16 once. Rechecking
+  the same date posted no additional transaction. The quick-match guard
+  cleared PR attendance for an official fixture while preserving a separate
+  injury and leaving the match result untouched.
+
+
+Dual Roster 0.9.4 — Phantom Esports career validation, 2026-12-07
 Windows x64, Esports Manager 2026 Steam build 26012398
 
 - The native sponsor Filters button shows the country control. Poland returned
