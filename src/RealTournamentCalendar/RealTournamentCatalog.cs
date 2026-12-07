@@ -11,7 +11,7 @@ internal sealed record RealTournamentEdition(string Key, string Name, Tournament
 internal sealed record PublishedInvitationPlaces(int Direct, int Qualifier, string Source);
 
 /// <summary>Officially announced editions. The native game supplies the bracket and match schedule.</summary>
-internal static class RealTournamentCatalog
+internal static partial class RealTournamentCatalog
 {
     private const string Blast = "https://blast.tv/cs/tournaments/";
     private const string Pgl = "https://www.pglesports.com/cs2/";
@@ -22,6 +22,8 @@ internal static class RealTournamentCatalog
     {
         2026 => Season2026WithQualifiers,
         2027 => Season2027,
+        2028 => Season2028,
+        2029 => Season2029,
         _ => Array.Empty<RealTournamentEdition>()
     };
 

@@ -44,22 +44,28 @@ internal sealed class RealTournamentSchedule
             ?? existing.FirstOrDefault(tournament => Matches(tournament, edition, true));
     }
 
-    private static bool Matches(DataTournament tournament, RealTournamentEdition edition, bool aliases) =>
+    internal static bool Matches(DataTournament tournament, RealTournamentEdition edition, bool aliases) =>
         (tournament.Tier == TournamentType.Major) == (edition.Tier == TournamentType.Major) &&
         (StringComparer.Ordinal.Equals(tournament.Id, edition.Key) || StringComparer.Ordinal.Equals(tournament.CupId, edition.Key) ||
             StringComparer.OrdinalIgnoreCase.Equals(tournament.Name, edition.Name) ||
             aliases && tournament.IsLan == edition.IsLan &&
             edition.Aliases.Contains(tournament.Name, StringComparer.OrdinalIgnoreCase));
 
-    private static DataTournament Create(RealTournamentEdition edition)
+    internal static DataTournament Create(RealTournamentEdition edition, DataTournament? original = null)
     {
         var tournament = new DataTournament
         {
-            Id = edition.Key,
-            CupId = edition.Key,
+            Id = original?.Id ?? edition.Key,
+            CupId = original?.CupId ?? edition.Key,
+            LogoKey = original?.LogoKey ?? edition.Key,
+            Name = original?.Name ?? "",
+            Description = original?.Description ?? "",
             Tier = edition.Tier,
-            Rating = edition.Tier == TournamentType.T1 ? 3.5f : 2.25f,
+            Rating = original?.Rating ?? (edition.Tier == TournamentType.T1 ? 3.5f : 2.25f),
             IsLan = edition.IsLan,
+            Country = original?.Country ?? "",
+            City = original?.City ?? "",
+            PrizeFund = original?.PrizeFund ?? 0,
         };
         ApplyEdition(tournament, edition);
         return tournament;
@@ -107,7 +113,7 @@ internal sealed class RealTournamentSchedule
         return true;
     }
 
-    private static bool IsUncommitted(DataTournament tournament) =>
+    internal static bool IsUncommitted(DataTournament tournament) =>
         tournament is { HasSchedule: true, State: TournamentState.Upcoming, IsHaveTickets: false, IsHaveReservation: false } &&
         !(tournament.Participants?.Count > 0) && !(tournament.MatchIdList?.Count > 0);
 

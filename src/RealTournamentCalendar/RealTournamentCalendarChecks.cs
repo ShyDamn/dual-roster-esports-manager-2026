@@ -14,8 +14,17 @@ internal static class RealTournamentCalendarChecks
         CheckCatalog();
         CheckAdapter();
         CheckNativeCareer();
-        CheckNextYearSchedule();
+        CheckGeneratedSchedule(2027);
+        RunFutureSeasons();
         Plugin.Logger.LogInfo("REAL TOURNAMENT CALENDAR CHECKS PASSED");
+    }
+
+    internal static void RunFutureSeasons()
+    {
+        Check(Plugin.TestMode, "isolated save required");
+        CheckCatalog();
+        foreach (var year in new[] { 2028, 2029 }) CheckGeneratedSchedule(year);
+        Plugin.Logger.LogInfo("REAL FUTURE CALENDAR CHECKS PASSED");
     }
 
     private static void CheckCatalog()
@@ -32,6 +41,14 @@ internal static class RealTournamentCalendarChecks
                 editions.Select(edition => edition.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() == editions.Count,
                 $"unique editions for {year}");
         }
+        var season2028 = RealTournamentCatalog.ForYear(2028);
+        Check(season2028.Count == 26 && season2028.Count(edition => edition.Tier == TournamentType.Major) == 2,
+            "2028 covers 24 organizer events and both Major windows");
+        Check(season2028.Single(edition => edition.Key.EndsWith("iem-beijing", StringComparison.Ordinal)).FinalDay ==
+            new DateTime(2028, 10, 29), "updated IEM Beijing final date");
+        Check(season2028.Count(edition => edition.Key.StartsWith("dr-calendar-2028-pgl-", StringComparison.Ordinal)) == 6,
+            "2028 PGL uses the revised six-event schedule");
+        Check(RealTournamentCatalog.ForYear(2029).Count == 7, "seven announced 2029 ESL events");
         Check(RealTournamentCatalog.ForYear(2039).Count == 0, "unknown years retain native simulation");
     }
 
@@ -71,12 +88,11 @@ internal static class RealTournamentCalendarChecks
         CheckScheduledYear(year, scheduled);
     }
 
-    private static void CheckNextYearSchedule()
+    private static void CheckGeneratedSchedule(int year)
     {
-        const int nextYear = 2027;
         var snapshotDate = GlobalValues.CurrentDate.Ticks;
         var fixture = DataTournamnetTemplates.GetNewTournaments();
-        TournamentYearScheduler.ScheduleYear(fixture.Cast<NativeScheduleView>(), nextYear);
+        TournamentYearScheduler.ScheduleYear(fixture.Cast<NativeScheduleView>(), year);
         var scheduled = fixture.ToArray().Where(tournament => tournament.HasSchedule).ToArray();
         var engine = TournamentEngine.Instance;
         foreach (var tournament in scheduled)
@@ -84,8 +100,32 @@ internal static class RealTournamentCalendarChecks
             var config = engine.GetConfig(tournament.Tier);
             tournament.Setup(config.CalculateMoney(tournament.Rating), config.CalculateeERS(tournament.Rating));
         }
-        CheckScheduledYear(nextYear, scheduled);
+        CheckScheduledYear(year, scheduled);
         Check(GlobalValues.CurrentDate.Ticks == snapshotDate, "next-year fixture did not advance the saved career");
+    }
+
+    internal static void CheckMigratedCareer(bool reopen)
+    {
+        var today = GlobalValues.CurrentDate;
+        Check(Plugin.TestMode && today.Year == 2028 && today.Month == 3, "loaded 2028 Phantom fixture");
+        var start = new Il2CppSystem.DateTime(2028, 1, 1);
+        var scheduled = DataTournaments.GetByDateRange(start, start.AddYears(1), null).ToArray();
+        var beijing = scheduled.SingleOrDefault(item => item.Name == "IEM Beijing 2028");
+        Check(beijing != null && beijing.DateEnd == new Il2CppSystem.DateTime(2028, 10, 29) &&
+            beijing.DateRegistration > today && beijing.State == TournamentState.Upcoming && beijing.Stages.Count > 0,
+            "existing career gains IEM Beijing with a native bracket and upcoming registration");
+        Check(!scheduled.Any(item => item.CupId == "dr-calendar-2028-blast-1"), "January remains free of backfilled events");
+        var majors = scheduled.Where(item => item.Tier == TournamentType.Major).OrderBy(item => item.DateEnd.Ticks).ToArray();
+        Check(majors.Length == 2 && majors[0].DateEnd == new Il2CppSystem.DateTime(2028, 6, 18) &&
+            majors[1].DateEnd == new Il2CppSystem.DateTime(2028, 12, 10), "upgrade retains both native Majors with the 2028 dates");
+        Check(scheduled.Any(item => item.State == TournamentState.Finished && item.MatchIdList.Count > 0),
+            "past match history remains available");
+        if (!reopen)
+        {
+            SlotController.AutoSave();
+            SaveWriter.Drain();
+        }
+        Plugin.Logger.LogInfo(reopen ? "REAL CALENDAR UPGRADE RELOAD CHECKS PASSED" : "REAL CALENDAR UPGRADE CHECKS PASSED");
     }
 
     private static void CheckScheduledYear(int year, DataTournament[] scheduled)
