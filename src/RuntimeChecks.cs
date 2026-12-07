@@ -11,6 +11,22 @@ internal static class RuntimeChecks
     {
 #if DUALROSTER_TESTING
         var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
+        if (advanced == "native-phantom-sponsors") { SponsorMarket.SponsorMarketChecks.Run(); return; }
+        if (advanced == "native-phantom-travel") { FinanceChecks.CheckEconomyBookings(); return; }
+        if (advanced == "native-phantom-scout") { ScoutAssignments.ScoutAssignmentChecks.Run(); return; }
+        if (advanced == "native-phantom-mobility") { CareerMobility.MobilityNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-staff") { StaffMarket.StaffMarketChecks.Run(); return; }
+        if (advanced == "native-phantom-discovery") { TournamentDiscovery.NativeTournamentDiscoveryChecks.Run(); return; }
+        if (advanced == "native-phantom-march") { TournamentDiscovery.NativeTournamentDiscoveryChecks.RunMarch(); return; }
+        if (advanced == "native-phantom-vacation") { CareerPeople.VacationReturnChecks.Run(); return; }
+        if (advanced == "native-phantom-vacation-reload") { CareerPeople.VacationReturnChecks.VerifyReloaded(); return; }
+        if (advanced == "native-phantom-home")
+        {
+            MainWindows.Instance.SwitchWindows("home");
+            var verifyNavigation = RealTournamentCalendar.LoadedTournamentRepairChecks.Run();
+            UiPreviewChecks.Begin(() => Plugin.Logger.LogInfo("PHANTOM HOME NATIVE CHECKS PASSED"), verifyNavigation);
+            return;
+        }
         if (advanced?.StartsWith("native-", StringComparison.Ordinal) == true) { NativeCareerUiChecks.Run(advanced); return; }
         if (advanced is "continuous" or "continuous-reload" or "continuous-resume") { ContinuousCareerChecks.Begin(advanced); return; }
         if (advanced == "calendar-profile") { ContinuousCareerChecks.ProfileSavedDay(); return; }

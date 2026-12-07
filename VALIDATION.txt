@@ -1,4 +1,31 @@
-﻿Dual Roster 0.9.2 — early talent validation, 2026-12-07
+﻿Dual Roster 0.9.3 — Phantom Esports career validation, 2026-12-07
+Windows x64, Esports Manager 2026 Steam build 26012398
+
+- Native checks used two copied Phantom career states. Both clients launched
+  with audio disabled. The October copy preserved Thunderpick's existing
+  participant, fixtures and travel flags, and the archived FISSURE winner.
+  The native Home card opened the existing Thunderpick screen. A future ECL
+  cup filled 16 slots without elite AI teams, and the future PGL field
+  included its strongest available ranked club.
+- The native calendar lists open and ranked events, and the overview shows
+  application details for each squad. The later copy independently showed
+  the February 24 snapshot and Phantom's world rank of 27 for both archived
+  March events, with the game's T1 top-24 threshold.
+- Native travel debits and replay protection passed. The used Katowice
+  fixture charged $704 for tickets and $2,016 for the stay. The comparable
+  Rio flight cost $5,632. Prior debits were kept in the copy.
+- The sponsor country filter returned LOT Polish Airlines and Tymbark for
+  Poland. The native Poland under-22 scouting pool contained 24 eligible
+  players and generated a new matching native report.
+- Native staff offers showed, stored and carried the seller quote through
+  final personal terms. The 90-day free-signing sale hold and the two
+  directional recruitment rules passed in the same copied career.
+- Native vacation end restored the exact starting-five position in empty
+  and temporary-reserve cases. Manual replacements, injuries and transfers
+  did not trigger a restore. A held position survived save and reload.
+
+
+Dual Roster 0.9.2 — early talent validation, 2026-12-07
 Windows x64, Esports Manager 2026 Steam build 26012398
 
 - Forty-one career policy checks passed. The silent native checks confirmed

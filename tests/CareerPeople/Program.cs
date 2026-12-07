@@ -7,6 +7,46 @@ static void Expect(bool condition, string label)
 }
 
 var date = new DateTime(2026, 3, 1);
+var starters = new[] { "entry", "awp", "rifle", "support", "anchor" };
+var afterLeave = new[] { "entry", "rifle", "support", "anchor" };
+var vacant = VacationLineup.Start(null, starters, "awp", date.Ticks, null);
+Expect(vacant!.Order().SequenceEqual(afterLeave) &&
+       vacant.End(afterLeave, "awp", date.Ticks, true)!.Order().SequenceEqual(starters),
+    "A returning starter fills the original slot when the bench has no eligible reserve");
+var covered = VacationLineup.Start(null, starters, "awp", date.Ticks, "reserve");
+var coveredOrder = new[] { "entry", "reserve", "rifle", "support", "anchor" };
+Expect(covered!.Order().SequenceEqual(coveredOrder) &&
+       covered.End(coveredOrder, "awp", date.Ticks, true)!.Order().SequenceEqual(starters),
+    "Returning from leave replaces only the known temporary reserve");
+var manualOrder = new[] { "entry", "manager-pick", "rifle", "support", "anchor" };
+Expect(covered.End(manualOrder, "awp", date.Ticks, true) == null,
+    "A manager's changed starting five prevents automatic restoration");
+Expect(covered.End(coveredOrder, "awp", date.AddDays(1).Ticks, true) == null,
+    "A different vacation cannot use a stale restoration record");
+Expect(covered.End(coveredOrder, "awp", date.Ticks, false)!.Order().SequenceEqual(coveredOrder),
+    "Injury or early interruption keeps the temporary order and cancels restoration");
+var overlap = VacationLineup.Start(covered, coveredOrder, "support", date.AddDays(1).Ticks, "second-reserve")!;
+var afterFirstReturn = overlap.End(overlap.Order(), "awp", date.Ticks, true)!;
+Expect(afterFirstReturn.Order().SequenceEqual(new[] { "entry", "awp", "rifle", "second-reserve", "anchor" }) &&
+       afterFirstReturn.End(afterFirstReturn.Order(), "support", date.AddDays(1).Ticks, true)!.Order().SequenceEqual(starters),
+    "Overlapping vacations return each starter independently");
+var temporaryVacation = VacationLineup.Start(covered, coveredOrder, "reserve", date.AddDays(1).Ticks, "new-reserve")!;
+Expect(temporaryVacation.Order()[1] == "new-reserve" &&
+       temporaryVacation.End(temporaryVacation.Order(), "awp", date.Ticks, true)!.Order().SequenceEqual(starters),
+    "Leave taken by a temporary reserve keeps the original starter's claim");
+var statePath = Path.Combine(Path.GetTempPath(), "DualRoster-vacation-" + Guid.NewGuid().ToString("N") + ".json");
+try
+{
+    VacationLineupFile.Save(statePath, new Dictionary<string, VacationLineup> { ["main"] = covered, ["academy"] = vacant });
+    var stored = VacationLineupFile.Load(statePath);
+    Expect(stored["main"].End(coveredOrder, "awp", date.Ticks, true)!.Order().SequenceEqual(starters) &&
+           stored["academy"].Order().SequenceEqual(afterLeave),
+        "A saved vacation can restore after reload and keeps academy and main states separate");
+}
+finally
+{
+    if (File.Exists(statePath)) File.Delete(statePath);
+}
 Expect(RestPolicy.Assess(0, 0, 0, true) == RestReason.None, "An inactive player with low morale does not request a break from competition");
 Expect(RestPolicy.Assess(8, 2, 1, false) == RestReason.Schedule, "A dense match schedule can trigger a player's request");
 Expect(RestPolicy.Assess(6, 2, 2, false) == RestReason.Schedule, "Separate LAN trips contribute to accumulated workload");
@@ -64,4 +104,4 @@ Expect(BreakoutDevelopmentPolicy.Assess(upperBreakout with { Potential = .79f })
     "Routine senior development and lower ceilings remain on the standard path");
 Expect(TalentPolicy.SkillAfterReward(18.6f, .94f, 0f, 20f, breakthrough.Skill) <= 18.80001f,
     "Breakout development respects the individual native ceiling");
-Console.WriteLine("31 career people policy checks passed.");
+Console.WriteLine("39 career people policy checks passed.");

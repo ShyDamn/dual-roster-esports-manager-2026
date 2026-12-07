@@ -1,0 +1,400 @@
+1	Nvidia	NVIDIA	United States
+2	Samsung	Samsung	South Korea
+3	Intel	Intel	United States
+4	Apple	Apple	United States
+5	AMD	AMD	United States
+6	Dell	Dell	United States
+7	Alienware	Alienware	United States
+8	HP	HP	United States
+9	Lenovo	Lenovo	China
+10	Asus	ASUS	Taiwan
+11	MSI	MSI	Taiwan
+12	Acer	Acer	Taiwan
+13	Gigabyte	GIGABYTE	Taiwan
+14	Razer	Razer	Singapore
+15	Zotac	ZOTAC	Hong Kong
+16	ASRock	ASRock	Taiwan
+17	Western Digital	Western Digital	United States
+18	Seagate	Seagate	United States
+19	Mycron	Micron	United States
+20	Kyngston	Kingston	United States
+21	Crucial	Crucial	United States
+22	Qualcore	Qualcomm	United States
+23	ARMX	Arm	United Kingdom
+24	Chill Master	Cooler Master	Taiwan
+25	NXTZ	NZXT	United States
+26	Thermotech	Thermaltake	Taiwan
+27	Noktua	Noctua	Austria
+28	Logitech	Logitech	Switzerland
+29	Rozer	Razer	Singapore
+30	StilSeries	SteelSeries	Denmark
+31	Corseir	CORSAIR	United States
+32	HyparX	HyperX	United States
+33	Trusty	Trust	Netherlands
+34	Zowee	ZOWIE	Taiwan
+35	Kyngzton Fury	Kingston FURY	United States
+36	Turtul Beach	Turtle Beach	United States
+37	Gloriaus	Glorious	United States
+38	Benkek	BenQ	Taiwan
+39	Meowcatt	ROCCAT	Germany
+40	Scratch Katz	Mad Catz	United States
+41	WootWoot	Wooting	Netherlands
+42	Endnyet Gear	Endgame Gear	Germany
+43	FinalFaux	Finalmouse	United States
+44	Redragin	Redragon	China
+45	MYI Klutch	MSI Clutch	Taiwan
+46	Azuz Tough	ASUS TUF Gaming	Taiwan
+47	PDPips	PDP	United States
+48	Astro Gomish	ASTRO Gaming	United States
+49	Skuffe	SCUF Gaming	United States
+50	Elgecko	Elgato	Germany
+51	Macro Dek	Stream Deck	Germany
+52	Klicky Berry	CHERRY	Germany
+53	SinnHype	Sennheiser	Germany
+54	Audio Tekkie	Audio-Technica	Japan
+55	Microsoft Azure	Microsoft Azure	United States
+56	Amazon Web Services	Amazon Web Services	United States
+57	Google Cloud	Google Cloud	United States
+58	Cisco	Cisco	United States
+59	Oracle	Oracle	United States
+60	Cloudflame	Cloudflare	United States
+61	Broadcom	Broadcom	United States
+62	IBM	IBM	United States
+63	Okamai	Akamai	United States
+64	Kaspersky	Kaspersky	Russia
+65	Palo-Alt Net	Palo Alto Networks	United States
+66	Vmwire	VMware	United States
+67	ZapData	Zapier	United States
+68	Salesforce	Salesforce	United States
+69	Pixel Ocean	DigitalOcean	United States
+70	Fostliink	Fastly	United States
+71	Equanode	Equinix	United States
+72	MungoBase	MongoDB	United States
+73	Dotahound	Datadog	United States
+74	Frostflake	Snowflake	United States
+75	Atlassync	Atlassian	Australia
+76	Fortnett	Fortinet	United States
+77	Junepier Nets	Juniper Networks	United States
+78	Netappz	NetApp	United States
+79	Crimson Cap	Red Hat	United States
+80	Vercell	Vercel	United States
+81	MobStrike	CrowdStrike	United States
+82	Louis Vuitton	Louis Vuitton	France
+83	Nike	Nike	United States
+84	Zar Zar	Zara	Spain
+85	Adidas	adidas	Germany
+86	Yuniklo	UNIQLO	Japan
+87	Poomah	PUMA	Germany
+88	He and Em	H&M	Sweden
+89	Under Shield	Under Armour	United States
+90	Lulumelon	lululemon	Canada
+91	Champyon	Champion	United States
+92	Balenciaga	Balenciaga	Spain
+93	Gucci	Gucci	Italy
+94	Nu Balany	New Balance	United States
+95	Kan Verse	Converse	United States
+96	Vanzz	Vans	United States
+97	Rheebok	Reebok	United Kingdom
+98	Filly	FILA	Italy
+99	Lacoste	Lacoste	France
+100	Deezel	Diesel	Italy
+101	Superdri	Superdry	United Kingdom
+102	Leevies	Levi’s	United States
+103	Carhard	Carhartt	United States
+104	The South Phaze	The North Face	United States
+105	Columbo	Columbia Sportswear	United States
+106	Burvane	Burberry	United Kingdom
+107	Armony Xchange	Armani Exchange	Italy
+108	Off-Whyt	Off-White	Italy
+109	Nestle	Nestlé	Switzerland
+110	Pepsi	Pepsi	United States
+111	Coca-Cola	Coca-Cola	United States
+112	Mondo Lease	Mondelēz International	United States
+113	Red Bull	Red Bull	Austria
+114	M-Beast	MrBeast	United States
+115	Kallogx	Kellogg’s	United States
+116	Morz	Mars	United States
+117	G-Spark	G FUEL	United States
+118	Hyoowl	Huel	United Kingdom
+119	Orano	Oreo	United States
+120	Doritos	Doritos	United States
+121	Prinlegz	Pringles	United States
+122	Snireks	Snickers	United States
+123	LayZee	Lay’s	United States
+124	Spryta	Sprite	United States
+125	Fanda	Fanta	Germany
+126	Mtn Doo	Mountain Dew	United States
+127	7UP	7UP	United States
+128	KitKot	KitKat	United Kingdom
+129	Hairbro	HARIBO	Germany
+130	Cheatoz	Cheetos	United States
+131	Toxis	Takis	Mexico
+132	Missin	Nissin	Japan
+133	Heist	Heinz	United States
+134	Lipton	Lipton	United Kingdom
+135	Rockstar	Rockstar Energy	United States
+136	Idela	IKEA	Sweden
+137	Herman Chiller	Herman Miller	United States
+138	Sacredlab	Secretlab	Singapore
+139	Neonleaf	Nanoleaf	Canada
+140	YEDDI	YETI	United States
+141	Fitbot	Fitbit	United States
+142	Therapunch	Therabody	United States
+143	Moodji	MUJI	Japan
+144	Moleskull	Moleskine	Italy
+145	Leggoz	LEGO	Denmark
+146	Phyllips Who	Philips Hue	Netherlands
+147	Snooze	Sonos	United States
+148	Jabble	JBL	United States
+149	Duston	Dyson	United Kingdom
+150	Kasioh	Casio	Japan
+151	Gormin	Garmin	United States
+152	Braum	Braun	Germany
+153	Fella	Fellow	United States
+154	Umber	Umbra	Canada
+155	Hydro Flops	Hydro Flask	United States
+156	East Oak	East Oak	United States
+157	Iron Box	Steelcase	United States
+158	Groovemade	Grovemade	United States
+159	Bulk-in	Belkin	United States
+160	Sinker	Anker	China
+161	Mootant	Mutant	Canada
+162	Neverlast	Everlast	United States
+163	Vizza	Visa	United States
+164	Mustardcard	Mastercard	United States
+165	Chaser Chaser	JPMorgan Chase	United States
+166	PayPill	PayPal	United States
+167	Koinbase	Coinbase	United States
+168	Lagger	Ledger	France
+169	Revolloot	Revolut	United Kingdom
+170	Swipe	Stripe	United States
+171	Robbinghood	Robinhood	United States
+172	Bebit	Bybit	United Arab Emirates
+173	Byenance	Binance	-
+174	American Express	American Express	United States
+175	Disvoco	Discover	United States
+176	Whyse	Wise	United Kingdom
+177	Skware	Square	United States
+178	Karma	Credit Karma	United States
+179	Venmo	Venmo	United States
+180	NoFi	SoFi	United States
+181	Bonzo	Monzo	United Kingdom
+182	Kroken	Kraken	United States
+183	AToro	eToro	Israel
+184	Stash App	Cash App	United States
+185	Wzill	Zelle	United States
+186	Addy-N	Adyen	Netherlands
+187	Nobank	Nubank	Brazil
+188	Phidelity	Fidelity Investments	United States
+189	Chuck Swab	Charles Schwab	United States
+190	Mega Resorts	MGM Resorts	United States
+191	Flatter Enter	Flutter Entertainment	Ireland
+192	DraftKings	DraftKings	United States
+193	Untain	Entain	United Kingdom
+194	EzBet	EzBet	-
+195	Betway	Betway	United Kingdom
+196	0xbat	1xBet	Cyprus
+197	Stake	Stake	Australia
+198	CS-Mulla	CS.MONEY	Cyprus
+199	DMorket	DMarket	-
+200	Pinnocle	Pinnacle	Curacao
+201	Bet365	bet365	United Kingdom
+202	FonDuel	FanDuel	United States
+203	Unibat	Unibet	Sweden
+204	Barimatch	Parimatch	Ukraine
+205	BetBuom	BetBoom	Russia
+206	Rivolry	Rivalry	Canada
+207	Superbet	Superbet	Romania
+208	Midnita	Midnite	United Kingdom
+209	Roobed	Roobet	-
+210	Sportsbat	Sportsbet	Australia
+211	LeoVegos	LeoVegas	Sweden
+212	Bwin	bwin	Austria
+213	Batfred	Betfred	United Kingdom
+214	Vove	Vave	-
+215	Doelbits	Duelbits	-
+216	Skynport	Skinport	Germany
+217	Disney	Disney	United States
+218	Netflix	Netflix	United States
+219	Worner Bros Discovery	Warner Bros. Discovery	United States
+220	Universal Music Group	Universal Music Group	Netherlands
+221	Nintendo	Nintendo	Japan
+222	Bandye Namco	Bandai Namco	Japan
+223	Crunchyroll	Crunchyroll	United States
+224	Funku	Funko	United States
+225	Epic Games	Epic Games	United States
+226	Razed	Razed	Costa Rica
+227	Marvel	Marvel	United States
+228	DC	DC Comics	United States
+229	Sega	SEGA	Japan
+230	Capcom	Capcom	Japan
+231	Riot Games	Riot Games	United States
+232	Ubisoft	Ubisoft	France
+233	PlayStation	PlayStation	Japan
+234	Xbox	Xbox	United States
+235	Toei Animation	Toei Animation	Japan
+236	Sanrio	Sanrio	Japan
+237	Hosbro	Hasbro	United States
+238	Madtel	Mattel	United States
+239	Paramaunt Pictures	Paramount Pictures	United States
+240	SONY Music	Sony Music	United States
+241	Dark Horse	Dark Horse Comics	United States
+242	Konami	Konami	Japan
+243	Adult Swim	Adult Swim	United States
+244	Duolingo	Duolingo	United States
+245	Skillshare	Skillshare	United States
+246	Odemy	Udemy	United States
+247	Coursera	Coursera	United States
+248	Aim Lab	Aimlabs	United States
+249	MasterClass	MasterClass	United States
+250	Khan Academy	Khan Academy	United States
+251	Codecodemy	Codecademy	United States
+252	IRacing	iRacing	United States
+253	LinkedIn	LinkedIn	United States
+254	Notyon	Notion	United States
+255	Grommarly	Grammarly	United States
+256	Myro	Miro	United States
+257	Trallo	Trello	United States
+258	Slock	Slack	United States
+259	Discord	Discord	United States
+260	Indid	Indeed	United States
+261	Upwurk	Upwork	United States
+262	Fivarr	Fiverr	Israel
+263	Udocity	Udacity	United States
+264	Plurolsight	Pluralsight	United States
+265	DotaCamp	DataCamp	United States
+266	Skyllsoft	Skillsoft	United States
+267	Rozetta Stone	Rosetta Stone	United States
+268	Hiadspace	Headspace	United States
+269	Todoyst	Todoist	-
+270	Obsidian	Obsidian	Canada
+271	Toyota	Toyota	Japan
+272	Volkswagen	Volkswagen	Germany
+273	Mercedes-Benz	Mercedes-Benz	Germany
+274	BMW	BMW	Germany
+275	Tesla	Tesla	United States
+276	Honda	Honda	Japan
+277	Hyundai	Hyundai	South Korea
+278	Ford	Ford	United States
+279	Audi	Audi	Germany
+280	Porsche	Porsche	Germany
+281	Nissan	Nissan	Japan
+282	Lexus	Lexus	Japan
+283	Volvo	Volvo	Sweden
+284	Kia	Kia	South Korea
+285	Chevrolet	Chevrolet	United States
+286	Subaru	Subaru	Japan
+287	Mazda	Mazda	Japan
+288	Renault	Renault	France
+289	Peugeot	Peugeot	France
+290	Ferrari	Ferrari	Italy
+291	Lamborghini	Lamborghini	Italy
+292	Bentley	Bentley	United Kingdom
+293	Jaguar	Jaguar	United Kingdom
+294	Land Rover	Land Rover	United Kingdom
+295	Škoda	Škoda	Czech Republic
+296	BYD	BYD	China
+297	Gillette	Gillette	United States
+298	Axe	Axe	France
+299	L’Oréal	L’Oréal	France
+300	Johnson and Johnson	Johnson & Johnson	United States
+301	Estay Lauder	Estée Lauder	United States
+302	Nivea	NIVEA	Germany
+303	Colgate Palmolive	Colgate-Palmolive	United States
+304	Cuty	Coty	United States
+305	Shisaido	Shiseido	Japan
+306	Manzcaped	MANSCAPED	United States
+307	Dowe	Dove	United States
+308	Olde Spice	Old Spice	United States
+309	Head and Shouldrz	Head & Shoulders	United States
+310	Dove MenCare	Dove Men+Care	United States
+311	Oral-B	Oral-B	United States
+312	Tymbark	Tymbark	Poland
+313	Polmolive	Palmolive	United States
+314	Neutrogeno	Neutrogena	United States
+315	Cetaphil	Cetaphil	United States
+316	Garnier	Garnier	France
+317	Pontene	Pantene	Switzerland
+318	Degri	Degree	United States
+319	Rexona	Rexona	Australia
+320	Biodermo	Bioderma	France
+321	Avino	Aveeno	United States
+322	Cliniqua	Clinique	United States
+323	Amazon	Amazon	United States
+324	UPS	UPS	United States
+325	FedEx	FedEx	United States
+326	DHL	DHL	United States
+327	Uber Eats	Uber Eats	United States
+328	DoorDash	DoorDash	United States
+329	Moersk	Maersk	Denmark
+330	Kuehne Nagal	Kuehne+Nagel	Switzerland
+331	DPD	DPD	France
+332	Glovo	Glovo	Spain
+333	Delivery	Deliveroo	United Kingdom
+334	Just Eat	Just Eat	Denmark
+335	Postmotes	Postmates	United States
+336	Bult	Bolt	Estonia
+337	Bolt	Bolt	Estonia
+338	ShypBob	ShipBob	United States
+339	Instocart	Instacart	United States
+340	Gopuff	Gopuff	United States
+341	ESF Express	SF Express	China
+342	Avri	Evri	United Kingdom
+343	Yodal	Yodel	United Kingdom
+344	Hermez	Hermes	Germany
+345	Rydar	Ryder	United States
+346	XPO Logistix	XPO Logistics	United States
+347	DB Shanker	DB Schenker	Germany
+348	Ceiniao	Cainiao	China
+349	YouTube	YouTube	United States
+350	Meta	Meta	United States
+351	Twitch	Twitch	United States
+352	SONY	Sony	Japan
+353	Tencent	Tencent	China
+354	Comcast	Comcast	United States
+355	Paramaunt Global	Paramount Global	United States
+356	Spotify	Spotify	Sweden
+357	TikTok	TikTok	China
+358	Canal Plus Group	Canal+ Group	France
+359	Dizcord	Discord	United States
+360	Reddid	Reddit	United States
+361	XeroX	Xerox	United States
+362	Snapchad	Snapchat	United States
+363	Kikk	Kick	Australia
+364	Stiam	Steam	United States
+365	Prime Viddy	Prime Video	United States
+366	Holu	Hulu	United States
+367	HBO Max	HBO Max	United States
+368	ESPN	ESPN	United States
+369	DAZNix	DAZN	United Kingdom
+370	NBkUniversal	NBCUniversal	United States
+371	BBC	BBC	United Kingdom
+372	ByteDance	ByteDance	China
+373	Naver	NAVER	South Korea
+374	Lyne	LINE	Japan
+375	LOT	LOT Polish Airlines	Poland
+376	United Airlines	United Airlines	United States
+377	American Airlines	American Airlines	United States
+378	Lufthansa	Lufthansa	Germany
+379	Emirates	Emirates	United Arab Emirates
+380	Qatar Airways	Qatar Airways	Qatar
+381	Air France	Air France	France
+382	Turkish Airlines	Turkish Airlines	Turkey
+383	Booking.com	Booking.com	Netherlands
+384	Exbedia	Expedia	United States
+385	Airbnb	Airbnb	United States
+386	Marriott	Marriott	United States
+387	Hilton	Hilton	United States
+388	Hyott	Hyatt	United States
+389	Occor	Accor	France
+390	IHGee	IHG Hotels & Resorts	United Kingdom
+391	Ryanair	Ryanair	Ireland
+392	EasyJet	easyJet	United Kingdom
+393	Wizz Air	Wizz Air	Hungary
+394	Singapore Airlines	Singapore Airlines	Singapore
+395	ANA	All Nippon Airways	Japan
+396	Japan Airlines	Japan Airlines	Japan
+397	Skyscanner	Skyscanner	United Kingdom
+398	Agoda	Agoda	Singapore
+399	Tripzy	Trip.com	China
+400	Tui	TUI	Germany

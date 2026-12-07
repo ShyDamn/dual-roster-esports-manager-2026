@@ -8,5 +8,7 @@
   <ItemGroup>
     <Compile Include="../../src/CareerPeople/CareerPeoplePolicy.cs" Link="CareerPeoplePolicy.cs" />
     <Compile Include="../../src/CareerPeople/BreakoutDevelopmentPolicy.cs" Link="BreakoutDevelopmentPolicy.cs" />
+    <Compile Include="../../src/CareerPeople/VacationLineup.cs" Link="VacationLineup.cs" />
+    <Compile Include="../../src/CareerPeople/VacationLineupFile.cs" Link="VacationLineupFile.cs" />
   </ItemGroup>
 </Project>

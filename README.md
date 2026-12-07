@@ -33,6 +33,15 @@ Dual Roster позволяет заявить основу и академию �
 
 Игроки 16–19 лет с высоким потенциалом могут ускорить развитие за сильные официальные выступления в последние 90 дней. Учитываются карты, результативность, уровень турниров и число разных соперников. Претендовать на ускорение могут и лидеры академий. Ежемесячно его получают до двух игроков в мире, прибавка ограничена индивидуальным потолком.
 
+### Карьера в 0.9.3
+
+- Стандартные перелёт и гостиница учитывают расстояние, ночи и размер делегации.
+- В «Турнирах» и «Обзоре» видны регион, способ отбора, статус заявки и дата среза VRS. На «Главной» приоритет получают турниры, в которых сейчас играет клуб.
+- В «Спонсоры → Фильтры» можно выбрать страну бренда. В «Скаутинг → Игроки» кнопка «Цель из фильтров» сохраняет страну и возраст для рекомендаций скаута.
+- При покупке сотрудника штатное окно показывает выкуп клуба. После найма свободного агента продажа открывается через 90 игровых дней.
+- Политические ограничения новых переходов настраиваются в конфигурации мода. По умолчанию действуют направления Украина → Россия и Кипр → Турция.
+- После отпуска игрок автоматически занимает прежнее место в пятёрке, если оно свободно или занято назначенным на время резервистом.
+
 ### Установка
 
 Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
@@ -69,6 +78,15 @@ Version 0.9.1 fixes the skill scale. Earned progress increases the game attribut
 A new high-potential free agent aged 15–17 can occasionally enter the market with a strong profile for their role. These prospects appear at least 330 game days apart. Clubs handle signings, lineup changes and tournament selection through the game's existing systems.
 
 High-potential players aged 16–19 can progress faster if they have strong official results over the past 90 days. The mod checks maps played, round impact, event tier and the number of distinct opponents. Standout academy players can qualify too. Up to two players worldwide receive accelerated development each month, within their individual growth limits.
+
+### Career improvements in 0.9.3
+
+- Economy flights and hotels account for distance, nights and traveling party size.
+- The tournament list and overview show entry region, qualification route, application status and VRS snapshot dates. Home prioritizes tournaments the club is currently playing.
+- Sponsor filters include brand country. In Scouting → Players, Set goal from filters saves nationality and age limits for scout recommendations.
+- Staff transfer offers show the selling club's buyout. Free-agent staff signings can be sold after 90 game days.
+- Directional recruitment restrictions are configurable. Defaults cover Ukraine → Russia and Cyprus → Turkey.
+- A healthy starter returns to their former lineup spot after vacation when it is vacant or occupied by their designated temporary reserve.
 
 ### Setup
 

@@ -14,7 +14,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.9.2";
+    public const string Version = "0.9.3";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -26,6 +26,7 @@ public sealed class Plugin : BasePlugin
         SingleRosterMajor = Config.Bind("Tournament rules", "Single roster per organization at Majors", false,
             "Block the second manual Major entry from your organization. Applies to future entries.");
         IdentityMedia.WorkshopImageRecovery.Initialize(Config);
+        CareerMobility.CareerMobilityRules.Configure(Config);
         UiText.LanguageProvider = GameLocale.Code;
         using var game = File.OpenRead(Path.Combine(Paths.GameRootPath, "GameAssembly.dll"));
         using var sha = SHA256.Create();
@@ -113,7 +114,8 @@ internal static class Rules
                 !RegionalVrs.RegionalMajorEligibility.AllowNative(t, team, ref regionalInvite) && !regionalInvite)
                 return UiText.T("Нет действующего приглашения по региональному рейтингу", "No valid regional standings invitation");
             // These are the exact rank limits in this fingerprinted native build.
-            var limit = t.Tier switch { TournamentType.T1 => 24, TournamentType.T2 => 64, TournamentType.Major => 32, TournamentType.T3 => 128, _ => int.MaxValue };
+            var limit = t.Tier switch { TournamentType.T1 => CareerInvitations.ParticipationPolicy.TierOneWorldInviteCutoff,
+                TournamentType.T2 => 64, TournamentType.Major => 32, TournamentType.T3 => 128, _ => int.MaxValue };
             var rank = DataTeams.GetFullSquadERSPlace(team);
             return limit == int.MaxValue ? UiText.T($"Рейтинг #{rank}: не проходит условия турнира", $"Rank #{rank}: tournament requirements not met")
                 : UiText.T($"Рейтинг #{rank}; нужен топ-{limit}", $"Rank #{rank}; top {limit} required");
