@@ -39,16 +39,17 @@ internal sealed class RealTournamentSchedule
 
     private DataTournament? Find(RealTournamentEdition edition)
     {
-        foreach (var tournament in _schedule)
-        {
-            if (tournament.Tier != edition.Tier || tournament.IsLan != edition.IsLan) continue;
-            if (StringComparer.Ordinal.Equals(tournament.Id, edition.Key) ||
-                StringComparer.OrdinalIgnoreCase.Equals(tournament.Name, edition.Name) ||
-                edition.Aliases.Contains(tournament.Name, StringComparer.OrdinalIgnoreCase))
-                return tournament;
-        }
-        return null;
+        var existing = _schedule.ToArray();
+        return existing.FirstOrDefault(tournament => Matches(tournament, edition, false))
+            ?? existing.FirstOrDefault(tournament => Matches(tournament, edition, true));
     }
+
+    private static bool Matches(DataTournament tournament, RealTournamentEdition edition, bool aliases) =>
+        (tournament.Tier == TournamentType.Major) == (edition.Tier == TournamentType.Major) &&
+        (StringComparer.Ordinal.Equals(tournament.Id, edition.Key) || StringComparer.Ordinal.Equals(tournament.CupId, edition.Key) ||
+            StringComparer.OrdinalIgnoreCase.Equals(tournament.Name, edition.Name) ||
+            aliases && tournament.IsLan == edition.IsLan &&
+            edition.Aliases.Contains(tournament.Name, StringComparer.OrdinalIgnoreCase));
 
     private static DataTournament Create(RealTournamentEdition edition)
     {
@@ -64,24 +65,74 @@ internal sealed class RealTournamentSchedule
         return tournament;
     }
 
-    private static void ApplyEdition(DataTournament tournament, RealTournamentEdition edition)
+    private static void ApplyEdition(DataTournament tournament, RealTournamentEdition edition, bool updateDate = true)
     {
         var oldName = tournament.Name;
         var description = tournament.Description;
         tournament.Name = edition.Name;
-        if (!string.IsNullOrWhiteSpace(oldName) && !string.IsNullOrWhiteSpace(description))
+        if (tournament.Tier != edition.Tier)
+        {
+            tournament.Tier = edition.Tier;
+            tournament.Rating = edition.Tier == TournamentType.T1 ? Math.Max(tournament.Rating, 3.5f) : tournament.Rating;
+            tournament.Description = "";
+        }
+        else if (!string.IsNullOrWhiteSpace(oldName) && !string.IsNullOrWhiteSpace(description))
             tournament.Description = description.Replace(oldName, edition.Name, StringComparison.OrdinalIgnoreCase);
+        if (updateDate) tournament.IsLan = edition.IsLan;
         var countryChanged = edition.Country.Length > 0 &&
             !StringComparer.OrdinalIgnoreCase.Equals(edition.Country, tournament.Country);
         if (countryChanged) tournament.Country = edition.Country;
         if (countryChanged || edition.City.Length > 0) tournament.City = edition.City;
-        if (edition.FinalDay is { } end)
+        if (updateDate && edition.FinalDay is { } end)
         {
             tournament.DateEnd = new Il2CppSystem.DateTime(end.Ticks);
             tournament.HasSchedule = true;
         }
         if (edition.PrizeFund > 0 && tournament.Tier != TournamentType.Major)
             tournament.PrizeFund = edition.PrizeFund;
+    }
+
+    internal static bool RepairUnstarted(DataTournament tournament, Il2CppSystem.DateTime today)
+    {
+        if (!IsUncommitted(tournament) ||
+            tournament.DateRegistration.Ticks <= today.Ticks) return false;
+
+        var edition = RealTournamentCatalog.ForYear(tournament.DateEnd.Year).FirstOrDefault(item => Matches(tournament, item, false));
+        if (edition == null || tournament.IsLan != edition.IsLan) return false;
+        var configuration = tournament.Tier == edition.Tier ? null : TournamentEngine.Instance?.GetConfig(edition.Tier);
+        if (tournament.Tier == edition.Tier && !VenueChanged(tournament, edition) && !PrizeChanged(tournament, edition)) return false;
+        ApplyEdition(tournament, edition, false);
+        if (configuration != null) tournament.ERSFund = configuration.CalculateeERS(tournament.Rating);
+        Plugin.Logger.LogInfo($"Corrected upcoming tournament {tournament.Id}: {tournament.Tier}, {tournament.Country} {tournament.City}.");
+        return true;
+    }
+
+    private static bool IsUncommitted(DataTournament tournament) =>
+        tournament is { HasSchedule: true, State: TournamentState.Upcoming, IsHaveTickets: false, IsHaveReservation: false } &&
+        !(tournament.Participants?.Count > 0) && !(tournament.MatchIdList?.Count > 0);
+
+    private static bool VenueChanged(DataTournament tournament, RealTournamentEdition edition) =>
+        edition.Country.Length > 0 && !StringComparer.OrdinalIgnoreCase.Equals(edition.Country, tournament.Country) ||
+        edition.City.Length > 0 && !StringComparer.OrdinalIgnoreCase.Equals(edition.City, tournament.City);
+
+    private static bool PrizeChanged(DataTournament tournament, RealTournamentEdition edition) =>
+        edition is { Tier: not TournamentType.Major, PrizeFund: > 0 } && tournament.PrizeFund != edition.PrizeFund;
+}
+
+[HarmonyPatch(typeof(TournamentOverview), nameof(TournamentOverview.SetupMainInfo))]
+internal static class RealTournamentOverviewRepairPatch
+{
+    private static void Prefix(TournamentOverview __instance)
+    {
+        try
+        {
+            if (__instance._tournament is { } tournament)
+                RealTournamentSchedule.RepairUnstarted(tournament, GlobalValues.CurrentDate);
+        }
+        catch (Exception error)
+        {
+            Plugin.Logger.LogWarning($"Upcoming tournament correction was skipped: {error.Message}");
+        }
     }
 }
 

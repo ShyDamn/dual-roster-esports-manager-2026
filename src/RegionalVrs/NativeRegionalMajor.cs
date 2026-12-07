@@ -3,6 +3,8 @@ using DualRoster.CareerInvitations;
 
 namespace DualRoster.RegionalVrs;
 
+internal readonly record struct RecordedRegionalInvitation(long Day, VrsRegion? Region, int? WorldRank, int? RegionalSeats);
+
 internal static class NativeRegionalMajor
 {
     private static DateTime Today => new(GlobalValues.CurrentDate.Ticks);
@@ -81,6 +83,16 @@ internal static class NativeRegionalMajor
     {
         if (tournament.Tier != TournamentType.Major || Current(tournament) is not { } registration) return null;
         return (registration.Field ?? registration.Plan()?.Initial)?.FirstOrDefault(seat => seat.Team.Id == team.Id)?.Team.Players;
+    }
+
+    internal static RecordedRegionalInvitation? ForDiscovery(DataTournament tournament, DataTeam team)
+    {
+        if (tournament.Tier != TournamentType.Major || Current(tournament) is not { } registration) return null;
+        var roster = registration.Candidates.FirstOrDefault(candidate => candidate.Id == team.Id);
+        if (roster == null) return new RecordedRegionalInvitation(registration.InviteDay, null, null, null);
+        var field = registration.Field ?? registration.Plan()?.Initial;
+        var quota = field?.Count(seat => seat.Team.Region == roster.Region);
+        return new RecordedRegionalInvitation(registration.InviteDay, roster.Region, roster.Standing, quota);
     }
 
     internal static bool? Invited(DataTournament? tournament, DataTeam? team)

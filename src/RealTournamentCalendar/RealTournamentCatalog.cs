@@ -3,7 +3,12 @@ using DualRoster.CareerQualifiers;
 namespace DualRoster.RealTournamentCalendar;
 
 internal sealed record RealTournamentEdition(string Key, string Name, TournamentType Tier, DateTime? FinalDay,
-    string Country, string City, int PrizeFund, string Source, string[] Aliases, bool IsLan = true);
+    string Country, string City, int PrizeFund, string Source, string[] Aliases, bool IsLan = true)
+{
+    internal PublishedInvitationPlaces? PublishedPlaces { get; init; }
+}
+
+internal sealed record PublishedInvitationPlaces(int Direct, int Qualifier, string Source);
 
 /// <summary>Officially announced editions. The native game supplies the bracket and match schedule.</summary>
 internal static class RealTournamentCatalog
@@ -19,6 +24,11 @@ internal static class RealTournamentCatalog
         2027 => Season2027,
         _ => Array.Empty<RealTournamentEdition>()
     };
+
+    internal static PublishedInvitationPlaces? PublishedPlaces(DataTournament tournament) => ForYear(tournament.DateEnd.Year)
+        .FirstOrDefault(edition => edition.PublishedPlaces != null &&
+            (edition.Key == tournament.Id || edition.Key == tournament.CupId ||
+             StringComparer.OrdinalIgnoreCase.Equals(edition.Name, tournament.Name)))?.PublishedPlaces;
 
     private static readonly RealTournamentEdition[] Season2026 =
     {
@@ -52,14 +62,14 @@ internal static class RealTournamentCatalog
         Lan(2026, "blast-porto", "BLAST Premier Open Porto 2026", 9, 6, "Portugal", "Porto", 1_100_000,
             Blast + "open-2026-season-2", "BLAST Open Fall", "Apex Masters"),
         Lan(2026, "fissure-suzhou", "FISSURE Playground 3 2026", 9, 13, "China", "Suzhou", 1_250_000,
-            "https://fissure.pro/news/fissure-playground-3-cs-starts-on-september-8th-in-suzhou", TournamentType.T2, "Fissure Playground"),
+            "https://fissure.pro/news/fissure-playground-3-cs-starts-on-september-8th-in-suzhou", "Fissure Playground"),
         Lan(2026, "starseries-20", "StarLadder StarSeries Season 20", 9, 20, "Spain", "Barcelona", 500_000,
             "https://www.starladder.com/en/news/team-vitality-wins-starladder-starseries-season-20-as-grand-final-peaks-at-over-318-000-viewers"),
         Lan(2026, "epl-24", "ESL Pro League Season 24", 10, 11, "Poland", "Katowice", 1_000_000,
             "https://pro.eslgaming.com/csgo/proleague/2026/09/esl-pro-league-returns-to-the-big-stage-as-competition-kicks-off-in-katowice/"),
-        Lan(2026, "thunderpick-malta", "Thunderpick World Championship 2026", 10, 18, "Malta", "", 1_000_000,
+        Lan(2026, "thunderpick-malta", "Thunderpick World Championship 2026", 10, 18, "Malta", "Attard", 1_000_000,
             "https://www.prnewswire.com/news-releases/thunderpick-world-championship-2026-reveals-eight-team-field-for-1-million-malta-finals-302880731.html",
-            TournamentType.T2, "Thunderpick World Championship"),
+            "Thunderpick World Championship"),
         Lan(2026, "pgl-masters-bucharest", "PGL Masters Bucharest 2026", 10, 31, "Romania", "Bucharest", 1_250_000,
             Pgl + "pgl-masters-bucharest-2026/"),
         Lan(2026, "iem-beijing", "IEM Beijing 2026", 11, 8, "China", "Beijing", 1_250_000,
@@ -91,9 +101,10 @@ internal static class RealTournamentCatalog
             Esl + "2026/05/esl-pro-league-season-25-additional-information/", "ESL Pro League", "Prime Strike League"),
         Lan(2027, "blast-open-singapore", "BLAST Premier Open Singapore 2027", 3, 28, "Singapore", "Singapore", 1_250_000,
             "https://www.prnewswire.com/apac/news-releases/blast-premier-open-set-to-take-place-in-singapore-in-march-2027-302745541.html",
-            "Blast Open Spring", "Nexus Masters"),
-        Lan(2027, "pgl-lodz", "PGL Łódź 2027", 3, 28, "Poland", "Łódź", 0,
-            Pgl + "pgl-lodz-2027/"),
+            "Blast Open Spring", "Nexus Masters") with
+            { PublishedPlaces = new(12, 4, "https://assets.blast.tv/rulebook/BLAST_Premier_Handbook_2027.pdf#page=58") },
+        Lan(2027, "pgl-lodz", "PGL Łódź 2027", 3, 28, "Poland", "Łódź", 1_000_000,
+            Pgl + "pgl-lodz-2027/") with { PublishedPlaces = new(14, 2, Pgl + "pgl-lodz-2027/") },
         Lan(2027, "iem-usa", "IEM USA 2027", 4, 11, "United States", "", 0,
             Esl + "details/iem-usa-2027/", "IEM Atlanta", "Vanguard Elite"),
         Lan(2027, "iem-brazil", "IEM Brazil 2027", 5, 9, "Brazil", "", 0,

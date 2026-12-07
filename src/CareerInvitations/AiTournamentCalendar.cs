@@ -8,7 +8,7 @@ internal sealed class AiTournamentCalendar
     private readonly DataTournament _target;
     private readonly EventCommitment _slot;
     private readonly DataTournament[] _nearby;
-    private readonly EventCommitment[] _futureMajors;
+    private readonly EventCommitment[] _futureHigherEvents;
 
     internal AiTournamentCalendar(DataTournament tournament)
     {
@@ -16,15 +16,16 @@ internal sealed class AiTournamentCalendar
         _slot = Describe(tournament);
         _nearby = DataTournaments.GetByDateRange(tournament.DateStart.AddDays(-27), tournament.DateEnd.AddDays(11), null)
             .ToArray().Where(candidate => candidate != null && candidate.Id != tournament.Id).ToArray();
-        _futureMajors = _nearby.Where(candidate => candidate.Tier == TournamentType.Major &&
-            candidate.State == TournamentState.Upcoming).Select(Describe).ToArray();
+        _futureHigherEvents = _nearby.Where(candidate => candidate.State is TournamentState.Upcoming or TournamentState.Registration)
+            .Select(Describe).Where(candidate => candidate.Prestige >= 3 && candidate.Prestige > _slot.Prestige).ToArray();
     }
 
     internal bool ShouldDecline(DataTeam team, int standing)
     {
         if (Rules.IsPlayerTeam(team)) return false;
         var booked = _nearby.Where(candidate => Rules.Registered(candidate, team)).Select(Describe).ToArray();
-        return ParticipationPolicy.ShouldDecline(_slot, standing, booked, _futureMajors);
+        return !ParticipationPolicy.CanTakeDirectInvite(_slot.Prestige, standing) ||
+            ParticipationPolicy.ShouldDecline(_slot, standing, booked, _futureHigherEvents);
     }
 
     private static EventCommitment Describe(DataTournament tournament) => new(new DateTime(tournament.DateStart.Ticks).Date,
@@ -41,8 +42,7 @@ internal sealed class AiTournamentCalendar
         && !CareerQualifiers.LinkedQualifierRuntime.IsManaged(tournament);
 }
 
-// The stock pick routine already decides which ranking band is invited. Apply
-// calendar decisions only inside that band, leaving qualifying paths alone.
+// Keep native selection local to the registration pass.
 [HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.FillRegisteredList))]
 internal static class AiTournamentSelectionScope
 {
@@ -70,9 +70,13 @@ internal static class AiTournamentDeclinesPatch
             var planned = EarlyInvites.FrozenAiOrder(tournament);
             if (planned != null)
                 order = order.OrderBy(team => planned.GetValueOrDefault(team.Id, int.MaxValue));
+            else if (tournament.Tier == TournamentType.T1)
+                order = order.OrderBy(WorldRank);
 
             var original = __result.ToArray();
-            var kept = SelectField(order.Skip(Math.Max(0, skip)), original, targetCount, calendar, planned != null);
+            var start = tournament.Tier == TournamentType.T1 ? 0 : Math.Max(0, skip);
+            var kept = SelectField(order.Skip(start), original, targetCount, calendar,
+                planned != null || tournament.Tier == TournamentType.T1);
             if (kept.Count != original.Length || kept.Select(team => team.Id).SequenceEqual(original.Select(team => team.Id))) return;
 
             __result = new NativeTeams();
@@ -85,6 +89,12 @@ internal static class AiTournamentDeclinesPatch
         {
             Plugin.Logger.LogWarning($"AI invitation selection kept the native field: {error.Message}");
         }
+    }
+
+    private static int WorldRank(DataTeam team)
+    {
+        var rank = DataTeams.GetFullSquadERSPlace(team);
+        return rank > 0 ? rank : int.MaxValue;
     }
 
     private static List<DataTeam> SelectField(IEnumerable<DataTeam> order, DataTeam[] original, int targetCount,
@@ -108,5 +118,17 @@ internal static class AiTournamentDeclinesPatch
             var key = Rules.SeatKey(team);
             if (chosen.Count < wanted && key.Length > 0 && groups.Add(key)) chosen.Add(team);
         }
+    }
+}
+
+[HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.IsTeamInviteEligible))]
+internal static class TierTwoDirectInvitePatch
+{
+    private static void Postfix(DataTournament __0, DataTeam __1, ref bool __result)
+    {
+        if (!__result || __0 is not { Tier: TournamentType.T2 } || CareerQualifiers.LinkedQualifierRuntime.IsManaged(__0)) return;
+        var team = __1 ?? GlobalValues.DataTeam;
+        if (team == null || Rules.Registered(__0, team)) return;
+        __result = ParticipationPolicy.CanTakeDirectInvite(2, DataTeams.GetFullSquadERSPlace(team));
     }
 }

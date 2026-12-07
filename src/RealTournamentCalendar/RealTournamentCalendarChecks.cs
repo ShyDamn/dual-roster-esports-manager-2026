@@ -48,6 +48,19 @@ internal static class RealTournamentCalendarChecks
         Check(first == (editions.Count - 2, 1, 1) && second == (0, editions.Count - 1, 1), "idempotent season coverage with a missing Major");
         Check(major.Id == "major-fixture" && major.CupId == "M_0" && major.Tier == TournamentType.Major &&
             major.PrizeFund == 1_234_567 && major.Rating == 4.75f, "Major ID, tier, rating and prize preserved");
+
+        var imported = new DataTournament
+        {
+            Id = "original-thunderpick", Name = "Thunderpick World Championship", Tier = TournamentType.T2,
+            IsLan = true, Country = "Brazil", City = "Rio de Janeiro", Rating = 2.3f,
+        };
+        var importedSchedule = new NativeSchedule();
+        importedSchedule.Add(imported);
+        var thunderpick = editions.Single(edition => edition.Key == "dr-calendar-2026-thunderpick-malta");
+        var matched = new RealTournamentSchedule(importedSchedule).Apply(new[] { thunderpick });
+        Check(matched == (0, 1, 0) && imported.Id == "original-thunderpick" && imported.Tier == TournamentType.T1 &&
+            imported.Country == "Malta" && imported.City == "Attard" && imported.PrizeFund == 1_000_000,
+            "the imported Thunderpick is corrected in place without a second edition");
     }
 
     private static void CheckNativeCareer()
@@ -82,6 +95,7 @@ internal static class RealTournamentCalendarChecks
             var matches = scheduled.Where(tournament => tournament.Name == edition.Name).ToArray();
             Check(matches.Length == 1, $"one native entry for {edition.Name}");
             var tournament = matches[0];
+            Check(tournament.Tier == edition.Tier, $"calendar tier for {edition.Name}");
             var finalDay = edition.FinalDay!.Value.Ticks;
             var dateMatches = edition.Key == EclSeason52.EuropeFinals.Key
                 ? tournament.DateEnd.Ticks >= finalDay &&

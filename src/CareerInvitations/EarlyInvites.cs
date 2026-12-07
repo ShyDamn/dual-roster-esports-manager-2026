@@ -1,9 +1,12 @@
 using DualRoster.RegionalVrs;
+using DualRoster.RealTournamentCalendar;
 using DualRoster.Shared;
 
 namespace DualRoster.CareerInvitations;
 
 internal sealed record EarlyRosterInvitation(string TeamId, string[] Core, int? Stage, VrsRegion? Region);
+
+internal readonly record struct RecordedInvitation(long Day, int? WorldRank, bool Addressed, bool? Accepted);
 
 internal sealed record EarlyEventInvitation(long Snapshot, long Deadline, long Starts, EarlyRosterInvitation[] Teams,
     Dictionary<string, bool> Replies, Dictionary<string, int>? AiOrder = null)
@@ -27,6 +30,34 @@ internal static class EarlyInvites
 
     internal static Dictionary<string, int>? FrozenAiOrder(DataTournament tournament) => Find(tournament)?.AiOrder;
 
+    internal static RecordedInvitation? ForDiscovery(DataTournament tournament, DataTeam team)
+    {
+        if (Find(tournament) is not { } invitation) return null;
+        int? worldRank = invitation.AiOrder?.TryGetValue(team.Id, out var index) == true ? index + 1 : null;
+        return new RecordedInvitation(invitation.Snapshot, worldRank, invitation.InvitationOf(team) != null,
+            invitation.Replies.TryGetValue(team.Id, out var accepted) ? accepted : null);
+    }
+
+    internal static (string Brief, string Detail)? DiscoveryReply(DataTournament tournament, DataTeam team)
+    {
+        if (tournament.State != TournamentState.Upcoming || Find(tournament) is not { } offer) return null;
+        if (offer.InvitationOf(team) is not { } roster)
+        {
+            var absent = UiText.T("Приглашение не получено", "No invitation received");
+            return (absent, absent);
+        }
+        if (offer.Accepted(team) && !MatchesCore(tournament, roster, team))
+        {
+            var changed = UiText.T("Изменился состав", "Roster changed");
+            return (changed, changed);
+        }
+        var status = ReplyStatus(tournament, offer, roster, team);
+        var detail = Today.Ticks <= offer.Deadline && !offer.Replies.ContainsKey(team.Id) && MatchesCore(tournament, roster, team)
+            ? UiText.T($"Ответить в почте до {DisplayDate(offer.Deadline)}", $"Reply in Inbox by {DisplayDate(offer.Deadline)}")
+            : status;
+        return (status, detail);
+    }
+
     internal static void ProcessUpcoming(TournamentEngine engine)
     {
         var club = GlobalValues.DataTeam;
@@ -35,6 +66,8 @@ internal static class EarlyInvites
 
         var current = GlobalValues.CurrentDate;
         var dates = DataTournaments.GetByDateRange(current, current.AddDays(100), null).ToArray();
+        foreach (var tournament in dates)
+            if (tournament != null) RealTournamentSchedule.RepairUnstarted(tournament, current);
         foreach (var tournament in dates.Where(candidate => SupportsEarly(candidate) && candidate.State == TournamentState.Upcoming))
         {
             var window = Window(tournament);
@@ -251,13 +284,15 @@ internal static class EarlyInvites
         var team = DataTeams.Get(roster.TeamId);
         var name = IdentityDisplay.TeamNameText(team, team?.Name ?? roster.TeamId);
         var stage = roster.Stage is { } number ? UiText.T($" · этап {number}", $" · Stage {number}") : "";
-        var status = offer.Replies.TryGetValue(roster.TeamId, out var accepted)
+        return $"{name}{stage} · {ReplyStatus(tournament, offer, roster, team)}";
+    }
+
+    private static string ReplyStatus(DataTournament tournament, EarlyEventInvitation offer, EarlyRosterInvitation roster, DataTeam? team) =>
+        offer.Replies.TryGetValue(roster.TeamId, out var accepted)
             ? accepted ? UiText.T("подтверждено", "accepted") : UiText.T("отклонено", "declined")
             : Today.Ticks > offer.Deadline ? UiText.T("ответ просрочен", "reply expired")
             : team != null && MatchesCore(tournament, roster, team) ? UiText.T("ожидается ответ", "awaiting reply")
             : UiText.T("изменился состав", "roster changed");
-        return $"{name}{stage} · {status}";
-    }
 
     private static DataTeam? Team(bool academy) => academy ? GlobalValues.DataTeam?.GetAcademyTeam() : GlobalValues.DataTeam;
     private static string DisplayDate(long ticks) => new DateTime(ticks).ToString("dd.MM.yyyy");

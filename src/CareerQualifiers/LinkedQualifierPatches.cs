@@ -88,3 +88,21 @@ internal static class LinkedQualifierCalendarPatch
         description.text = string.IsNullOrWhiteSpace(description.text) ? notice : $"{description.text}\n{notice}";
     }
 }
+
+[HarmonyPatch(typeof(TournamentOverview), nameof(TournamentOverview.SetupParticiPants))]
+internal static class LinkedQualifierOpenCupBadgesPatch
+{
+    private static void Postfix(TournamentOverview __instance)
+    {
+        if (LinkedQualifierRuntime.Role(__instance._tournament) != QualifierEventRole.OpenCup ||
+            __instance._tournament.Participants is not { } qualified ||
+            __instance.tourneyParticipants is not { } badges) return;
+        foreach (var badge in badges)
+        {
+            var teamId = badge?.logo?._lastId;
+            if (!string.IsNullOrEmpty(teamId) && qualified.TryGetValue(teamId, out var entry) &&
+                entry.EntryState == TournamentEntryState.AutoQualified)
+                badge!.SetState(TournamentEntryState.Qualified);
+        }
+    }
+}

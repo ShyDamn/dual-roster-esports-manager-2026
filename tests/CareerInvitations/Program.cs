@@ -21,7 +21,19 @@ Check(!ParticipationPolicy.ShouldDecline(minor, 9, new[] { recent }, Array.Empty
 Check(!ParticipationPolicy.ShouldDecline(minor with { Lan = false }, 9, new[] { recent }, new[] { major }), "online play has no travel rejection");
 Check(!ParticipationPolicy.ShouldDecline(major, 9, new[] { recent }, new[] { Slot(26, 29, 4) }), "a Major avoids optional fatigue refusals");
 
-Console.WriteLine("10 INVITATION POLICY CHECKS PASSED");
+Check(!ParticipationPolicy.CanTakeDirectInvite(2, 1) && !ParticipationPolicy.CanTakeDirectInvite(2, 12) &&
+    ParticipationPolicy.CanTakeDirectInvite(2, 13), "tier-two direct invites begin below the global top twelve");
+Check(ParticipationPolicy.CanTakeDirectInvite(3, 1), "tier-one invitation priority includes the world leader");
+Check(!ParticipationPolicy.ShouldEnterChallengerCup(1) && !ParticipationPolicy.ShouldEnterChallengerCup(24) &&
+    ParticipationPolicy.ShouldEnterChallengerCup(25), "the elite AI skips the low-prize European open cups");
+Check(ParticipationPolicy.ShouldEnterChallengerCup(0) && ParticipationPolicy.ShouldEnterChallengerCup(80),
+    "unknown and developing rosters are still open-cup candidates");
+Check(ParticipationPolicy.ShouldDecline(minor, 20, Array.Empty<EventCommitment>(), new[] { Slot(14, 19, 3) }),
+    "a ranked contender protects an overlapping marquee LAN before it formally registers");
+Check(!ParticipationPolicy.ShouldDecline(minor, 50, Array.Empty<EventCommitment>(), new[] { Slot(14, 19, 3) }),
+    "a developing team still accepts when an elite event overlaps");
+
+Console.WriteLine("16 INVITATION POLICY CHECKS PASSED");
 
 static EventCommitment Slot(int start, int end, int prestige) => new(new DateTime(2031, 9, start), new DateTime(2031, 9, end), prestige, true);
 

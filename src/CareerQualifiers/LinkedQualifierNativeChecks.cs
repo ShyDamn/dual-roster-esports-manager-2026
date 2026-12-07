@@ -90,10 +90,16 @@ internal static class LinkedQualifierNativeChecks
         engine.RegisterPlayer(cup, team);
         Check(Rules.Registered(cup, team), "the game records an open cup signup");
         engine.UnregisterPlayer(cup, team);
+        Check(!Rules.Registered(cup, team), "the manager can withdraw the signup");
+        engine.RegisterPlayer(cup, team);
         GlobalValues.CurrentDate = cup.DateQualification;
         ProcessEvents(engine);
-        Check(cup.State == TournamentState.Qualification && cup.Participants.Count == 16,
-            "open cup selects 16 ranked rosters through the native registration deadline");
+        Check(cup.State == TournamentState.Qualification && cup.Participants.Count == 16 && Rules.Registered(cup, team),
+            "open cup selects a full ranked field and preserves the manager's accepted signup");
+        foreach (var entry in cup.Participants)
+            if (entry.Key != team.Id)
+                Check(CareerInvitations.ParticipationPolicy.ShouldEnterChallengerCup(
+                    DataTeams.GetFullSquadERSPlace(DataTeams.Get(entry.Key))), "elite AI opts out of the low-prize cup");
     }
 
     private static void ProcessEvents(TournamentEngine engine)

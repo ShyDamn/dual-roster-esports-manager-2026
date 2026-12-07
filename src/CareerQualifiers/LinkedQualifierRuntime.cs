@@ -1,4 +1,5 @@
 using DualRoster.RegionalVrs;
+using DualRoster.CareerInvitations;
 
 namespace DualRoster.CareerQualifiers;
 
@@ -6,7 +7,6 @@ internal enum QualifierEventRole { None, OpenCup, RegionalFinal, ProLeague }
 
 internal static class LinkedQualifierRuntime
 {
-    private const int WildcardWorldCutoff = 12;
     private static readonly DateTime EarliestFinalsDeadline = EclSeason52.EuropeCups[^1].FinalDay.AddDays(2);
 
     internal static bool IsManaged(DataTournament? tournament) => Role(tournament) != QualifierEventRole.None;
@@ -87,8 +87,12 @@ internal static class LinkedQualifierRuntime
         var existing = Entries(tournament);
         var available = engine.GetAvailableTeams().ToArray().Select(team => team.Id).ToHashSet(StringComparer.Ordinal);
         var rosters = EuropeanRosters(finals);
+        if (!finals)
+            rosters = rosters.Where(team => Rules.IsPlayerTeam(DataTeams.Get(team.Id)) ||
+                ParticipationPolicy.ShouldEnterChallengerCup(team.Standing)).ToArray();
         var candidates = rosters.Where(team => existing.ContainsKey(team.Id) || available.Contains(team.Id)).ToArray();
-        var earned = finals ? RegionalSlots(rosters) : Array.Empty<string>();
+        var earned = finals ? RegionalSlots(rosters) : candidates.Where(team =>
+            existing.ContainsKey(team.Id) && Rules.IsPlayerTeam(DataTeams.Get(team.Id))).Select(team => team.Id).ToArray();
         var ranked = candidates.Where(team => !finals || !Rules.IsPlayerTeam(DataTeams.Get(team.Id)) || earned.Contains(team.Id))
             .Select(team => team.Id);
         var field = QualifierSeatPolicy.FinalField(tournament.ParticipantCountTarget, earned, ranked, Candidates(candidates));
@@ -128,7 +132,7 @@ internal static class LinkedQualifierRuntime
     }
 
     private static RegionalRoster[] EuropeanRosters(bool wildcard) => NativeRegionalMajor.CurrentRosterTable()
-        .Where(team => team.Region == VrsRegion.Europe && (!wildcard || team.Standing > WildcardWorldCutoff)).ToArray();
+        .Where(team => team.Region == VrsRegion.Europe && (!wildcard || team.Standing > ParticipationPolicy.TierTwoInviteCutoff)).ToArray();
 
     private static string[] RegionalSlots(IReadOnlyList<RegionalRoster> rosters)
     {
