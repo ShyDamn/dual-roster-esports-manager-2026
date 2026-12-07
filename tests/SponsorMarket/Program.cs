@@ -9,6 +9,7 @@ Check(catalog.Find("30", "StilSeries") is { Name: "SteelSeries", Country: "Denma
 Check(catalog.Find("31", "Corseir") is { Name: "CORSAIR" }, "restores CORSAIR");
 Check(catalog.Find("375", "LOT") is { Name: "LOT Polish Airlines", Country: "Poland" }, "identifies LOT as Polish");
 Check(catalog.Find("312", "Tymbark") is { Country: "Poland" }, "identifies Tymbark as Polish");
+Check(catalog.Find("194", "EzBet") is { Name: "GG.BET", Country: "" }, "restores GG.BET without assigning an unverified country");
 Check(catalog.Find("210", "Sportsbat") is { Country: "Australia" }, "repairs a foreign brand tagged Poland in the original save");
 Check(catalog.Find("375", "Local airline") is null, "keeps unrelated custom sponsors with reused numeric IDs");
 Check(catalog.Find("375", "LOT Polish Airlines") is { Country: "Poland" }, "recognizes an already migrated sponsor after reload");

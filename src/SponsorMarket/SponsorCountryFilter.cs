@@ -137,11 +137,18 @@ internal sealed class SponsorCountryFilter
         if (values != null) Filters.Remove(values.Pointer);
     }
 
-    [HarmonyPatch(typeof(SponsorFiltersPanel), nameof(SponsorFiltersPanel.Open))]
-    private static class OpenPatch
+    [HarmonyPatch]
+    private static class ShowPatch
     {
+        private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(SponsorFiltersPanel), nameof(SponsorFiltersPanel.Open));
+            yield return AccessTools.Method(typeof(SponsorFiltersPanel), nameof(SponsorFiltersPanel.Toggle));
+        }
+
         private static void Postfix(SponsorFiltersPanel __instance)
         {
+            if (__instance._sheet?.activeInHierarchy != true) return;
             try
             {
                 Ensure(__instance);
