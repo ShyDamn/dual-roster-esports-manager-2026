@@ -33,13 +33,14 @@ Dual Roster позволяет заявить основу и академию �
 
 Игроки 16–19 лет с высоким потенциалом могут ускорить развитие за сильные официальные выступления в последние 90 дней. Учитываются карты, результативность, уровень турниров и число разных соперников. Претендовать на ускорение могут и лидеры академий. Ежемесячно его получают до двух игроков в мире, прибавка ограничена индивидуальным потолком.
 
-### Карьера в 0.9.3
+### Карьера в 0.9.4
 
 - Стандартные перелёт и гостиница учитывают расстояние, ночи и размер делегации.
+- В режиме «Рискнуть и быстрый матч» при 3:3 в овертайме начинается следующая серия MR3. Статистика и экономика учитывают все сыгранные раунды.
 - В «Турнирах» и «Обзоре» видны регион, способ отбора, статус заявки и дата среза VRS. На «Главной» приоритет получают турниры, в которых сейчас играет клуб.
-- В «Спонсоры → Фильтры» можно выбрать страну бренда. В «Скаутинг → Игроки» кнопка «Цель из фильтров» сохраняет страну и возраст для рекомендаций скаута.
+- В «Спонсоры → Фильтры» можно выбрать страну бренда. Исправлено имя GG.BET. В «Скаутинг → Игроки» кнопка «Цель из фильтров» сохраняет страну и возраст для рекомендаций скаута.
 - При покупке сотрудника штатное окно показывает выкуп клуба. После найма свободного агента продажа открывается через 90 игровых дней.
-- Политические ограничения новых переходов настраиваются в конфигурации мода. По умолчанию действуют направления Украина → Россия и Кипр → Турция.
+- Правила новых переходов настраиваются в конфигурации мода. По умолчанию действуют прямые отказы Украина → Россия и Кипр → Турция. В переговорах Беларусь → Литва и Россия → Польша зарплатный ориентир выше на 10% и 25% соответственно.
 - После отпуска игрок автоматически занимает прежнее место в пятёрке, если оно свободно или занято назначенным на время резервистом.
 
 ### Установка
@@ -79,13 +80,14 @@ A new high-potential free agent aged 15–17 can occasionally enter the market w
 
 High-potential players aged 16–19 can progress faster if they have strong official results over the past 90 days. The mod checks maps played, round impact, event tier and the number of distinct opponents. Standout academy players can qualify too. Up to two players worldwide receive accelerated development each month, within their individual growth limits.
 
-### Career improvements in 0.9.3
+### Career improvements in 0.9.4
 
 - Economy flights and hotels account for distance, nights and traveling party size.
+- Risk and Quick Match plays another MR3 overtime whenever an overtime period ends 3–3. Match statistics and economy account for every round played.
 - The tournament list and overview show entry region, qualification route, application status and VRS snapshot dates. Home prioritizes tournaments the club is currently playing.
-- Sponsor filters include brand country. In Scouting → Players, Set goal from filters saves nationality and age limits for scout recommendations.
+- Sponsor filters include brand country. The GG.BET brand name is restored. In Scouting → Players, Set goal from filters saves nationality and age limits for scout recommendations.
 - Staff transfer offers show the selling club's buyout. Free-agent staff signings can be sold after 90 game days.
-- Directional recruitment restrictions are configurable. Defaults cover Ukraine → Russia and Cyprus → Turkey.
+- Directional recruitment rules are configurable. Ukraine → Russia and Cyprus → Turkey refuse new hires by default. Belarus → Lithuania and Russia → Poland use 10% and 25% higher wage benchmarks in negotiations respectively.
 - A healthy starter returns to their former lineup spot after vacation when it is vacant or occupied by their designated temporary reserve.
 
 ### Setup

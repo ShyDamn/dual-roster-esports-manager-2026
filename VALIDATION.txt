@@ -1,4 +1,23 @@
-﻿Dual Roster 0.9.3 — Phantom Esports career validation, 2026-12-07
+﻿Dual Roster 0.9.4 — Phantom Esports career validation, 2026-12-07
+Windows x64, Esports Manager 2026 Steam build 26012398
+
+- The native sponsor Filters button shows the country control. Poland returned
+  LOT Polish Airlines and Tymbark. Closing and reopening kept one country
+  control and the selected value. Reset cleared it. GG.BET uses its brand
+  name. All nine sponsor catalog checks passed.
+- The native contract response applies the 10% and 25% wage benchmarks in
+  the tested player and staff negotiations. Existing booked agreements,
+  renewals within the club and unrelated country pairs passed. All fifteen
+  mobility policy checks passed.
+- Two muted copies of the scheduled Phantom versus EYEBALLERS match ran
+  through the native Risk and Quick Match controls. Match details showed
+  19:17 and 28:25, with 36 and 53 rounds respectively. Player round history,
+  economy and series winners agreed with the saved map results. These
+  repeatable fixtures used test-only equal strength and selected seeds.
+  An additional run at the actual fixture strength also recorded 28:25.
+
+
+Dual Roster 0.9.3 — Phantom Esports career validation, 2026-12-07
 Windows x64, Esports Manager 2026 Steam build 26012398
 
 - Native checks used two copied Phantom career states. Both clients launched
