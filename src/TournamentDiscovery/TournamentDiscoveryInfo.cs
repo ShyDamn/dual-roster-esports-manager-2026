@@ -12,6 +12,14 @@ internal readonly record struct DiscoveryRosterStatus(bool CanApply, string Brie
 
 internal static class TournamentDiscoveryInfo
 {
+    internal static bool HasEntryOrIsParticipating(DataTournament tournament, DataTeam? team)
+    {
+        if (team is not { IsDisbanded: false }) return false;
+        if (Rules.Registered(tournament, team)) return true;
+        return tournament.State is TournamentState.Qualification or TournamentState.InProgress &&
+            tournament.IsActiveParticipant(team.Id);
+    }
+
     internal static DiscoveryAccess AccessOf(DataTournament tournament) => LinkedQualifierRuntime.Role(tournament) switch
     {
         QualifierEventRole.OpenCup => DiscoveryAccess.EuropeOpen,

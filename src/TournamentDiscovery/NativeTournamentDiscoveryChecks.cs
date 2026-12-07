@@ -77,6 +77,7 @@ internal static class NativeTournamentDiscoveryChecks
         var navigation = MainWindows.Instance;
         var list = navigation._currentWindow?.TryCast<Tournaments>();
         FeatureChecks.Check(list != null && list.gameObject.activeInHierarchy, "the native Tournaments page owns the current view");
+        CheckEligibilityFilters(list!);
         FeatureChecks.Check(list!._calendarTournaments.ToArray().Any(tournament => tournament.Id == cup.Id),
             "the native calendar includes the European open cup without requiring a direct invite");
         CheckNativeRow(list, cup);
@@ -90,6 +91,26 @@ internal static class NativeTournamentDiscoveryChecks
             overview._dates.text.Contains(UiText.Main, StringComparison.Ordinal),
             "the native overview includes the entry method and main roster's own status");
         navigation.SwitchWindows("tournaments");
+    }
+
+    private static void CheckEligibilityFilters(Tournaments list)
+    {
+        TournamentEligibilityFilterView.Select(list, TournamentEligibilityFilter.All);
+        var allEvents = list._calendarTournaments.ToArray();
+        var controls = list.transform.Find(TournamentEligibilityFilterView.ContainerName);
+        FeatureChecks.Check(controls != null && controls.Find("TournamentEntryFilterMainAvailable") != null &&
+            controls.Find("TournamentEntryFilterAcademyAvailable") != null,
+            "the native tournament list exposes separate main and academy access filters");
+
+        foreach (var filter in Enum.GetValues<TournamentEligibilityFilter>())
+        {
+            TournamentEligibilityFilterView.Select(list, filter);
+            var actual = list._calendarTournaments.ToArray().Select(tournament => tournament.Id).ToHashSet(StringComparer.Ordinal);
+            var expected = allEvents.Where(tournament => DiscoverableCalendarPatch.IncludeByEligibilityFilter(tournament, filter))
+                .Select(tournament => tournament.Id).ToHashSet(StringComparer.Ordinal);
+            FeatureChecks.Check(actual.SetEquals(expected), $"the native tournament list applies the {filter} eligibility filter");
+        }
+        TournamentEligibilityFilterView.Select(list, TournamentEligibilityFilter.All);
     }
 
     private static void CheckNativeRow(Tournaments list, DataTournament cup)

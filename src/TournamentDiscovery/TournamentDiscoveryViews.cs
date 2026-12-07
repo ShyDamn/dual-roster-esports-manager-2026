@@ -14,9 +14,28 @@ internal static class DiscoverableCalendarPatch
         var nativeIds = __result.ToArray().Select(tournament => tournament.Id).ToHashSet(StringComparer.Ordinal);
         var visible = new NativeSchedule();
         foreach (var tournament in __0)
-            if (nativeIds.Contains(tournament.Id) || ShowForDiscovery(tournament))
+            if ((nativeIds.Contains(tournament.Id) || ShowForDiscovery(tournament)) &&
+                IncludeByEligibilityFilter(tournament, TournamentEligibilityFilterView.CurrentFilter))
                 visible.Add(tournament);
         __result = visible;
+    }
+
+    internal static bool IncludeByEligibilityFilter(DataTournament tournament, TournamentEligibilityFilter filter)
+    {
+        if (filter == TournamentEligibilityFilter.All) return true;
+
+        var main = GlobalValues.DataTeam;
+        var academy = main?.GetAcademyTeam();
+        var mainStatus = TournamentDiscoveryInfo.RosterStatus(tournament, main);
+        var academyStatus = TournamentDiscoveryInfo.RosterStatus(tournament, academy);
+        var hasEntry = TournamentDiscoveryInfo.HasEntryOrIsParticipating(tournament, main) ||
+            TournamentDiscoveryInfo.HasEntryOrIsParticipating(tournament, academy);
+
+        return TournamentEligibilityFilterPolicy.Matches(filter,
+            registrationOpen: tournament.State == TournamentState.Registration,
+            mainAvailable: mainStatus.CanApply,
+            academyAvailable: academyStatus.CanApply,
+            hasEntry: hasEntry);
     }
 
     private static bool ShowForDiscovery(DataTournament tournament) =>
