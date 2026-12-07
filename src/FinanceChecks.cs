@@ -16,7 +16,7 @@ internal static class FinanceChecks
         var mainLedger = DataFinances.LedgerOfUserSquad(main);
         var academyLedger = DataFinances.LedgerOfUserSquad(academy);
         Check(mainLedger.Pointer != academyLedger.Pointer, "main and academy use separate ledgers");
-        var t = new DataTournament { Id = "dualroster-finance-test", Name = "Dual Roster finance test", IsLan = true, State = TournamentState.Finished };
+        var t = new DataTournament { Id = "dualroster-finance-test", Name = "Тест", IsLan = true, State = TournamentState.Finished };
         // Pick an active enum value without changing any real tournament.
         t.State = TournamentState.Qualification;
         t.AddParticipant(main.Id); t.AddParticipant(academy.Id);
@@ -26,6 +26,7 @@ internal static class FinanceChecks
         {
             void Expense(Action action, int amount, bool payMain = true, bool payAcademy = true)
             {
+                t.Id = "dr-finance-" + Guid.NewGuid().ToString("N");
                 int m = mainLedger.Transactions.Count, a = academyLedger.Transactions.Count;
                 int mb = mainLedger.OperationalBudget, ab = academyLedger.OperationalBudget;
                 action();
@@ -58,6 +59,79 @@ internal static class FinanceChecks
             Travel.CheckingEvents = false; Travel.CurrentTournament = null;
         }
         Plugin.Logger.LogInfo("TRAVEL AND PRIZE CHECKS PASSED");
+    }
+
+    internal static void CheckEconomyBookings()
+    {
+        Check(Plugin.TestMode, "budget booking uses a marked, isolated native save");
+        var main = GlobalValues.DataTeam;
+        var engine = FinancesEventEngine.Instance;
+        var ledger = DataFinances.LedgerOfUserSquad(main);
+        var beforeTickets = engine._firstTicketsPrice;
+        var beforeHotel = engine._fourHotelPrice;
+        var withManager = DataStaffs.GetMyStaffByRole(StaffRole.EventManager) != null;
+        var near = TestLan(main, "Poland", "Katowice");
+        var far = TestLan(main, "Brazil", "Rio de Janeiro");
+        Check(TravelEconomy.StandardQuote(near, main)!.Flights < TravelEconomy.StandardQuote(far, main)!.Flights,
+            "a Polish roster's flight estimate prices the European route below the Brazilian route");
+
+        VerifyEconomyBooking(main, near, FinanceType.TICKETS, beforeTickets, !withManager, withManager
+            ? () => engine.BuyTickets(false, main) : engine.BuyTicketsWithoutEM);
+        VerifyEconomyBooking(main, near, FinanceType.HOTEL, beforeHotel, !withManager, withManager
+            ? () => engine.FiveStarHotel(false, main) : engine.BookHotelWithoutEM);
+        VerifyEconomyBooking(main, far, FinanceType.TICKETS, beforeTickets, true, engine.BuyTicketsWithoutEM);
+        VerifyEconomyBooking(main, far, FinanceType.HOTEL, beforeHotel, true, engine.BookHotelWithoutEM);
+        Check(engine._firstTicketsPrice == beforeTickets && engine._fourHotelPrice == beforeHotel &&
+            ledger.Pointer == DataFinances.Club.Pointer, "booking leaves native price fields and wallet identity intact");
+        Plugin.Logger.LogInfo("ECONOMY BOOKING NATIVE CHECKS PASSED");
+    }
+
+    private static DataTournament TestLan(DataTeam team, string country, string city)
+    {
+        var tournament = new DataTournament
+        {
+            Id = "dr-economy-" + Guid.NewGuid().ToString("N"),
+            Name = "Тест",
+            IsLan = true,
+            Tier = TournamentType.T2,
+            State = TournamentState.Qualification,
+            Country = country,
+            City = city,
+            DateEnd = GlobalValues.CurrentDate.AddDays(14)
+        };
+        tournament.AddParticipant(team.Id);
+        return tournament;
+    }
+
+    private static void VerifyEconomyBooking(DataTeam team, DataTournament tournament, FinanceType type, int field,
+        bool automatic, Action booking)
+    {
+        var quote = TravelEconomy.StandardQuote(tournament, team) ?? throw new InvalidOperationException("No budget quote for test itinerary.");
+        var expected = StandardTravelQuote.NativePrice(type == FinanceType.TICKETS ? quote.Flights : quote.Hotel, field, automatic);
+        if (automatic) expected *= 2;
+        var ledger = DataFinances.LedgerOfUserSquad(team);
+        var previousBudget = ledger.OperationalBudget;
+        var previousEntries = ledger.Transactions.Count;
+        var previousTournament = Travel.CurrentTournament;
+        var previousCheck = Travel.CheckingEvents;
+        Travel.CheckingEvents = true;
+        Travel.CurrentTournament = tournament;
+        try
+        {
+            booking();
+            var booked = ledger.Transactions[ledger.Transactions.Count - 1];
+            Check(ledger.Transactions.Count == previousEntries + 1 && ledger.OperationalBudget == previousBudget - expected &&
+                booked.Amount == -expected && booked.TypeTransaction == type && TravelEconomy.HasLinkedBooking(team, tournament, type),
+                $"native {type} booking for {tournament.City} charges exactly {expected} with event attribution (automatic={automatic})");
+            booking();
+            Check(ledger.Transactions.Count == previousEntries + 1 && ledger.OperationalBudget == previousBudget - expected,
+                $"reopening the same {type} booking cannot duplicate the expense");
+        }
+        finally
+        {
+            Travel.CheckingEvents = previousCheck;
+            Travel.CurrentTournament = previousTournament;
+        }
     }
 
     internal static void CheckStickerPayments()

@@ -33,10 +33,8 @@ internal static class TravelEconomy
         var engine = FinancesEventEngine.Instance;
         if (engine == null) return (0, 0);
 
-        var ledger = DataFinances.LedgerOfUserSquad(team);
-        var wallet = team.IsAcademy ? "academy" : "main";
-        var flightsPaid = HasLinkedExpense(ledger, wallet, tournament, FinanceType.TICKETS);
-        var hotelPaid = HasLinkedExpense(ledger, wallet, tournament, FinanceType.HOTEL);
+        var flightsPaid = HasLinkedBooking(team, tournament, FinanceType.TICKETS);
+        var hotelPaid = HasLinkedBooking(team, tournament, FinanceType.HOTEL);
 
         // The game's native flags describe the whole event, so use them only when the
         // exact roster transaction is unavailable (for example, an older save journal).
@@ -49,20 +47,60 @@ internal static class TravelEconomy
         var estimate = TravelCostCalculator.Estimate(nativeFlights, nativeHotel, options.RosterPlayers,
             options.AdditionalTravelers, options.HotelRoomCapacity, coverage.FlightsPercent,
             coverage.HotelPercent, options.Enabled);
-        return (flightsPaid ? 0 : estimate.Flights, hotelPaid ? 0 : estimate.Hotel);
+        var standard = StandardQuote(tournament, team);
+        var flights = !options.ForecastBusinessClass && standard != null
+            ? StandardTravelQuote.NativePrice(standard.Flights, nativeFlights, false) : estimate.Flights;
+        var hotel = !options.ForecastFiveStarHotel && standard != null
+            ? StandardTravelQuote.NativePrice(standard.Hotel, nativeHotel, false) : estimate.Hotel;
+        return (flightsPaid ? 0 : flights, hotelPaid ? 0 : hotel);
     }
 
-    private static bool HasLinkedExpense(BudgetLedger? ledger, string wallet, DataTournament tournament, FinanceType type)
+    internal static TravelEstimate? StandardQuote(DataTournament? tournament, DataTeam team)
     {
-        var transactions = ledger?.Transactions;
+        if (tournament == null || !tournament.IsLan || tournament.State == TournamentState.Finished ||
+            string.IsNullOrWhiteSpace(team.Country) || string.IsNullOrWhiteSpace(tournament.Country)) return null;
+        var options = EconomySettings.Current.Travel;
+        if (!options.Enabled || LanTravelProfileStore.Assignment(tournament.Id) != null) return null;
+        var start = new DateTime(tournament.DateStart.Ticks).Date;
+        var end = new DateTime(tournament.DateEnd.Ticks).Date;
+        if (start == DateTime.MinValue || end < start) return null;
+        var nights = Math.Min(31, (end - start).Days + 1);
+        return StandardTravelQuote.Estimate(team.Country, tournament.Country, tournament.City, nights,
+            options.RosterPlayers + options.AdditionalTravelers, options.HotelRoomCapacity, CoverageFor(tournament, options));
+    }
+
+    internal static bool HasLinkedBooking(DataTeam team, DataTournament tournament, FinanceType type)
+    {
+        var transactions = DataFinances.LedgerOfUserSquad(team)?.Transactions;
         if (transactions == null) return false;
+        var wallet = team.IsAcademy ? "academy" : "main";
         for (var i = 0; i < transactions.Count; i++)
         {
             var transaction = transactions[i];
-            if (transaction.TypeTransaction != type || transaction.Amount >= 0) continue;
+            if (transaction.TypeTransaction != type || transaction.Amount > 0) continue;
             if (FinanceJournal.Lookup(wallet, transaction)?.Id == tournament.Id) return true;
         }
         return false;
+    }
+
+    internal static void BookStandard(FinancesEventEngine engine, DataTournament? tournament, DataTeam team,
+        FinanceType type, bool automaticBooking, Action book)
+    {
+        var quote = StandardQuote(tournament, team);
+        if (quote == null) { book(); return; }
+
+        // Temporarily replace the exact field native code uses for both the email and debit.
+        var flight = type == FinanceType.TICKETS;
+        var original = flight ? engine._firstTicketsPrice : engine._fourHotelPrice;
+        var price = StandardTravelQuote.NativePrice(flight ? quote.Flights : quote.Hotel, original, automaticBooking);
+        if (flight) engine._firstTicketsPrice = price;
+        else engine._fourHotelPrice = price;
+        try { book(); }
+        finally
+        {
+            if (flight) engine._firstTicketsPrice = original;
+            else engine._fourHotelPrice = original;
+        }
     }
 
     private static TravelCoverage CoverageFor(DataTournament tournament, TravelExpenseOptions options) =>

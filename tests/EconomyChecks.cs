@@ -41,4 +41,18 @@ var legacy = TravelCostCalculator.Estimate(10_000, 10_000, 5, 3, 2, 50, 50, fals
 Equal(10_000L, legacy.Flights, "disabled travel policy preserves native flight expense");
 Equal(10_000L, legacy.Hotel, "disabled travel policy preserves native hotel expense");
 
+var coverage = new TravelCoverage(20, 20);
+var domestic = StandardTravelQuote.Estimate("Poland", "PL", "Katowice", 5, 8, 2, coverage);
+var longHaul = StandardTravelQuote.Estimate("Poland", "Brazil", "Rio de Janeiro", 12, 8, 2, coverage);
+Equal(704L, domestic.Flights, "economy domestic round trips price all eight travelers once");
+Equal(1_120L, domestic.Hotel, "budget lodging prices five nights for four twin rooms after coverage");
+Equal(5_632L, longHaul.Flights, "an intercontinental route costs more than a domestic trip");
+Equal(2_688L, longHaul.Hotel, "a twelve-night stay costs twice as much as a six-night stay in the same city");
+Equal(1_344L, StandardTravelQuote.Estimate("Poland", "Brazil", "Rio de Janeiro", 6, 8, 2, coverage).Hotel,
+    "the shorter stay uses the same nightly rate and room count");
+Equal(5_000, StandardTravelQuote.NativePrice(longHaul.Flights, 5_000, false),
+    "economy is capped by the previous native price");
+Equal(352, StandardTravelQuote.NativePrice(domestic.Flights, 5_000, true),
+    "the no-manager native multiplier is already accounted for once");
+
 Console.WriteLine("ECONOMY CHECKS PASSED");

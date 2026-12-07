@@ -24,41 +24,29 @@ internal static class Travel
         return found;
     }
 
-    internal static List<DataTeam> Travellers(DataTeam? requested)
+    private static IEnumerable<DataTeam> Travellers(DataTeam team, DataTournament? tournament)
     {
+        yield return team;
+        if (tournament == null) yield break;
         var main = GlobalValues.DataTeam;
-        var academy = main?.GetAcademyTeam();
-        var team = requested ?? main;
-        var result = new List<DataTeam>();
-        if (team == null) return result;
-        result.Add(team);
-        if (main == null || academy == null || !Rules.IsPlayerTeam(team)) return result;
-        bool Together(DataTournament? t) => t != null && t.IsLan
-            && t.State != TournamentState.Registration && t.State != TournamentState.Finished
-            && Rules.Registered(t, main) && Rules.Registered(t, academy);
-        var together = CheckingEvents && Together(CurrentTournament);
-        if (!together)
-        {
-            var active = DataTournaments.ActiveTournaments;
-            if (active != null)
-                for (int i = 0; i < active.Cast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<DataTournament>>().Count; i++)
-                    if (Together(active[i])) { together = true; break; }
-        }
-        if (together) result.Add(team.Id == main.Id ? academy : main);
-        return result;
+        var other = team.Id == main.Id ? main.GetAcademyTeam() : main;
+        if (other != null && Rules.Registered(tournament, other)) yield return other;
     }
 
-    internal static bool Pay(DataTeam? requested, Action<DataTeam> nativePayment)
+    internal static bool Pay(DataTeam? requested, FinanceType type, Action<DataTeam, DataTournament?> nativePayment)
     {
         if (PayingTeam != null) return true;
-        if (GlobalValues.DataTeam == null || (requested != null && !Rules.IsPlayerTeam(requested))) return true;
-        foreach (var team in Travellers(requested))
+        var main = GlobalValues.DataTeam;
+        if (main == null || (requested != null && !Rules.IsPlayerTeam(requested))) return true;
+        var traveler = requested ?? main;
+        var tournament = EventFor(traveler);
+        foreach (var team in Travellers(traveler, tournament))
         {
+            if (tournament != null && TravelEconomy.HasLinkedBooking(team, tournament, type)) continue;
             PayingTeam = team;
             var previousEvent = FinanceJournal.CurrentEvent;
-            var tournament = EventFor(team);
             if (tournament != null) FinanceJournal.CurrentEvent = new(tournament.Id, tournament.Name, tournament.DateEnd.ToString("yyyy-MM"));
-            try { nativePayment(team); }
+            try { nativePayment(team, tournament); }
             finally { PayingTeam = null; FinanceJournal.CurrentEvent = previousEvent; }
         }
         return false;
@@ -87,14 +75,24 @@ internal static class TravelTournamentPatch
 internal static class TicketsPatch
 {
     static bool Prefix(FinancesEventEngine __instance, bool __0, DataTeam __1) =>
-        Travel.Pay(__1, team => __instance.BuyTickets(__0, team));
+        Travel.Pay(__1, FinanceType.TICKETS, (team, tournament) =>
+        {
+            if (__0) __instance.BuyTickets(true, team);
+            else TravelEconomy.BookStandard(__instance, tournament, team, FinanceType.TICKETS, false,
+                () => __instance.BuyTickets(false, team));
+        });
 }
 
 [HarmonyPatch(typeof(FinancesEventEngine), nameof(FinancesEventEngine.FiveStarHotel))]
 internal static class HotelPatch
 {
     static bool Prefix(FinancesEventEngine __instance, bool __0, DataTeam __1) =>
-        Travel.Pay(__1, team => __instance.FiveStarHotel(__0, team));
+        Travel.Pay(__1, FinanceType.HOTEL, (team, tournament) =>
+        {
+            if (__0) __instance.FiveStarHotel(true, team);
+            else TravelEconomy.BookStandard(__instance, tournament, team, FinanceType.HOTEL, false,
+                () => __instance.FiveStarHotel(false, team));
+        });
 }
 
 [HarmonyPatch(typeof(FinancesEventEngine), nameof(FinancesEventEngine.BuyTicketsWithoutEM))]
@@ -102,7 +100,8 @@ internal static class UnmanagedTicketsPatch
 {
     static bool Prefix(FinancesEventEngine __instance) => Travel.Pay(
         Travel.CheckingEvents && Travel.CurrentTournament != null ? TournamentEngine.TravellingTeam(Travel.CurrentTournament) : null,
-        _ => __instance.BuyTicketsWithoutEM());
+        FinanceType.TICKETS, (team, tournament) => TravelEconomy.BookStandard(__instance, tournament, team,
+            FinanceType.TICKETS, true, __instance.BuyTicketsWithoutEM));
 }
 
 [HarmonyPatch(typeof(FinancesEventEngine), nameof(FinancesEventEngine.BookHotelWithoutEM))]
@@ -110,7 +109,8 @@ internal static class UnmanagedHotelPatch
 {
     static bool Prefix(FinancesEventEngine __instance) => Travel.Pay(
         Travel.CheckingEvents && Travel.CurrentTournament != null ? TournamentEngine.TravellingTeam(Travel.CurrentTournament) : null,
-        _ => __instance.BookHotelWithoutEM());
+        FinanceType.HOTEL, (team, tournament) => TravelEconomy.BookStandard(__instance, tournament, team,
+            FinanceType.HOTEL, true, __instance.BookHotelWithoutEM));
 }
 
 // Vanilla travel passes a null ledger, even for an academy-only trip.

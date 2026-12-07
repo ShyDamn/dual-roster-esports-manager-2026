@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/Economy/EconomyMath.cs" Link="EconomyMath.cs" />
+    <Compile Include="../src/Economy/StandardTravelQuote.cs" Link="StandardTravelQuote.cs" />
+    <Compile Include="../src/RegionalVrs/VrsRegion.cs" Link="VrsRegion.cs" />
     <Compile Include="EconomyChecks.cs" />
   </ItemGroup>
 </Project>
