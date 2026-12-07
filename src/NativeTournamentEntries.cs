@@ -25,8 +25,8 @@ internal sealed class NativeTournamentEntries
             NativeUi.Stretch(_root, 16, 4, 16, 42);
             var layout = _root.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 20;
-            _main = new RosterEntry(_root.transform, font, false, () => Act(false));
-            _academy = new RosterEntry(_root.transform, font, true, () => Act(true));
+            _main = new RosterEntry(_root.transform, font, false, () => Act(false), view);
+            _academy = new RosterEntry(_root.transform, font, true, () => Act(true), view);
         }
         catch
         {
@@ -76,8 +76,9 @@ internal sealed class NativeTournamentEntries
         private readonly TMP_Text _status, _entryLabel;
         private readonly Button _entry;
         private readonly bool _academy;
+        private readonly CoachStandIns.CoachStandInView _coach;
 
-        internal RosterEntry(Transform parent, TMP_FontAsset font, bool academy, Action entry)
+        internal RosterEntry(Transform parent, TMP_FontAsset font, bool academy, Action entry, TournamentOverview overview)
         {
             _academy = academy;
             _column = NativeUi.Column(parent, academy ? "AcademyEntry" : "MainEntry", gap: 2);
@@ -89,6 +90,7 @@ internal sealed class NativeTournamentEntries
             row.childForceExpandWidth = false;
             _entry = NativeUi.Button(actions.transform, "", font, entry, height: 38);
             _entryLabel = _entry.GetComponentInChildren<TMP_Text>();
+            _coach = new CoachStandIns.CoachStandInView(actions.transform, font, overview);
         }
 
         internal void Refresh(DataTournament tournament, DataTeam? team)
@@ -105,6 +107,7 @@ internal sealed class NativeTournamentEntries
                 _academy ? UiText.T("Заявить академию", "Enter academy") : UiText.T("Заявить основу", "Enter main roster");
             _entry.interactable = registered || reason == null;
             _entry.targetGraphic.color = registered ? new Color(.16f, .20f, .27f, 1) : new Color(.05f, .39f, .36f, 1);
+            _coach.Refresh(tournament, team);
         }
     }
 }
