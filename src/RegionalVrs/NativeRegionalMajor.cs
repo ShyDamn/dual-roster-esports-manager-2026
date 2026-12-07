@@ -81,9 +81,13 @@ internal static class NativeRegionalMajor
 
     internal static IReadOnlyList<string>? InvitedCore(DataTournament tournament, DataTeam team)
     {
-        if (tournament.Tier != TournamentType.Major || Current(tournament) is not { } registration) return null;
-        return (registration.Field ?? registration.Plan()?.Initial)?.FirstOrDefault(seat => seat.Team.Id == team.Id)?.Team.Players;
+        return EntrySeat(tournament, team)?.Team.Players;
     }
+
+    internal static RegionalMajorSeat? EntrySeat(DataTournament tournament, DataTeam team) =>
+        tournament.Tier == TournamentType.Major && Current(tournament) is { } registration
+            ? (registration.Field ?? registration.Plan()?.Initial)?.FirstOrDefault(seat => seat.Team.Id == team.Id)
+            : null;
 
     internal static RecordedRegionalInvitation? ForDiscovery(DataTournament tournament, DataTeam team)
     {

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using DualRoster.CareerInvitations;
 
@@ -6,8 +7,14 @@ namespace DualRoster.RegionalVrs;
 internal sealed record MajorRegistration(long InviteDay, long Starts, RegionalRoster[] Candidates,
     VrsRegion[] StageTwoAdvancers, VrsRegion[] PlayoffTeams, RegionalMajorSeat[]? Field)
 {
-    internal RegionalInvitePlan? Plan() => RegionalInvitePlan.Create(Candidates,
-        MajorRegionalQuotas.FromPrevious(StageTwoAdvancers, PlayoffTeams) ?? MajorRegionalQuotas.ForSeason(new DateTime(Starts)));
+    private static readonly ConditionalWeakTable<MajorRegistration, CachedPlan> Plans = new();
+
+    internal RegionalInvitePlan? Plan() => Plans.GetValue(this, static registration => new CachedPlan(
+        RegionalInvitePlan.Create(registration.Candidates,
+            MajorRegionalQuotas.FromPrevious(registration.StageTwoAdvancers, registration.PlayoffTeams) ??
+            MajorRegionalQuotas.ForSeason(new DateTime(registration.Starts))))).Value;
+
+    private sealed record CachedPlan(RegionalInvitePlan? Value);
 }
 
 internal sealed record MajorOutcome(long Finished, VrsRegion[] StageTwoAdvancers, VrsRegion[] PlayoffTeams);

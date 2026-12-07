@@ -53,10 +53,12 @@ Dual Roster позволяет заявить основу и академию �
 
 Открой профиль своего клуба через «Состав» и выбери «Название и логотип». Можно изменить полное название, сокращение и загрузить PNG с прозрачностью размером до 2048 × 2048. После сохранения игра подставляет новое оформление в этой карьере. Идентификатор клуба и результаты матчей сохраняются.
 
-### Турниры, VRS и переходы в 0.9.7
+### Турниры, VRS и переходы
 
 - В «Турнирах» фильтр «Допуск» показывает события, доступные основе, академии или любому из составов. Отдельно можно посмотреть свои заявки и участие.
-- В профиле команды через «Состав → Подробно» видны её мировая и региональная позиции VRS. Текущий регион определяется гражданством активной пятёрки. Например, пять монгольских игроков переводят состав в Азию. Уже выданное приглашение опирается на записанный на дату среза состав.
+- Мировая и региональная позиции VRS видны в блоке «Инфо о команде» в «Составе» и в профиле организации. Текущий регион определяется гражданством активной пятёрки. Три монгольских игрока, казахстанец и австралиец образуют состав региона Азия. Уже выданное приглашение опирается на записанный на дату среза состав.
+- На мейджор можно заявиться, пока идёт другой турнир, если он заканчивается до приезда к своему этапу. Обзор мейджора показывает этап, первый матч и дату приезда по зафиксированному приглашению.
+- В карьере Esports World Cup принимает клубы, у которых все пять игроков основы представляют страну клуба. Заявка добровольная.
 - В календарь добавлены 26 событий с опубликованными датами на 2028 год, включая оба окна мейджоров, и семь турниров ESL на 2029 год. Для загруженной карьеры обновляются будущие турниры до регистрации и приглашений. Даты финалов берутся из анонсов. Старт, отбор и сетку рассчитывает игра.
 - Десять направлений найма игроков и штаба можно настроить в разделе `Recruitment` конфигурации мода. Два направления дают отказ, остальные повышают зарплатный ориентир на 10%, 25% или 40%. Старые значения по умолчанию обновляются автоматически, пользовательские строки сохраняются.
 
@@ -117,10 +119,12 @@ High-potential players aged 16–19 can progress faster if they have strong offi
 
 Open your club's profile from Squad and choose Name and logo. Edit the full and short names, and choose a PNG up to 2048 × 2048. Transparent logos are supported. Save to apply the new branding in this career. The club ID and past match results remain intact.
 
-### Events, VRS and recruitment in 0.9.7
+### Events, VRS and recruitment
 
-- Use the Entry filters in Tournaments to show events open to the main roster, the academy, or either squad. A separate view shows your entries and active participation.
-- The team profile shows global and regional VRS positions. The active five's citizenship determines its current region. Five Mongolian starters move the roster into Asia. Invitations use the lineup recorded on the ranking snapshot date.
+- Use the Entry filters in Tournaments to show events open to the main roster, the academy, or either squad. Another option shows your entries and active participation.
+- Global and regional VRS positions appear in Team Info on the Squad page and in the organization profile. The active five's citizenship determines its current region. Three Mongolian starters, a Kazakhstani and an Australian form an Asian roster. Invitations use the lineup recorded on the ranking snapshot date.
+- A roster can enter a Major while playing another tournament that ends before it needs to arrive for its own stage. The Major overview shows the assigned stage, first match, and arrival date from the frozen invitation.
+- Esports World Cup entries in career mode are voluntary and open to clubs whose five starters share the club's country.
 - The calendar covers 26 dated events in 2028, including both Major windows, and seven ESL events in 2029. Existing careers gain upcoming events before registration and invitations. The game determines the start dates, qualifiers, and brackets from the published final dates.
 - Configure ten directional player and staff recruitment rules in the `Recruitment` settings. Two routes refuse new offers. The other rules raise the salary benchmark by 10%, 25%, or 40%. Old defaults migrate automatically. Custom values are preserved.
 

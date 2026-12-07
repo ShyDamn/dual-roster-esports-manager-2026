@@ -14,7 +14,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.9.7";
+    public const string Version = "0.9.8";
     public const string SupportedHash = "F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9";
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -104,10 +104,13 @@ internal static class Rules
         }
         var count = team.MainSquad?.Count ?? 0;
         if (count < 5) return UiText.T($"Игроков: {count}/5 — нужно ещё {5 - count}", $"Players: {count}/5 — need {5 - count} more");
+        if (NationalWorldCup.NationalWorldCupPolicy.RegistrationRestriction(t, team) is { } nationalRestriction)
+            return nationalRestriction;
         if (RosterRules.AutomaticTournamentRosters.InvitationRestriction(t, team) is { } restriction) return restriction;
-        if (CareerInvitations.EarlyInvites.Eligibility(t, team) == false)
+        var nationalEntry = NationalWorldCup.NationalWorldCupPolicy.CanRegister(t, team);
+        if (!nationalEntry && CareerInvitations.EarlyInvites.Eligibility(t, team) == false)
             return UiText.T("Нет подтверждённого приглашения по VRS", "No confirmed VRS invitation");
-        if (!TournamentEngine.CanParticipateInTournament(t, team))
+        if (!nationalEntry && !TournamentEngine.CanParticipateInTournament(t, team))
         {
             var regionalInvite = false;
             if (t.Tier == TournamentType.Major &&
@@ -120,7 +123,10 @@ internal static class Rules
             return limit == int.MaxValue ? UiText.T($"Рейтинг #{rank}: не проходит условия турнира", $"Rank #{rank}: tournament requirements not met")
                 : UiText.T($"Рейтинг #{rank}; нужен топ-{limit}", $"Rank #{rank}; top {limit} required");
         }
-        if (DataTournaments.TryGetTeamActiveTournament(team.Id, out var active))
+        var active = t.Tier == TournamentType.Major
+            ? RegionalVrs.MajorAttendance.ConflictingTournament(t, team)
+            : DataTournaments.TryGetTeamActiveTournament(team.Id, out var current) ? current : null;
+        if (active != null)
             return UiText.T($"Занят: {active.Name} (до {active.DateEnd.ToString("dd.MM.yyyy")})", $"Busy: {active.Name} (until {active.DateEnd.ToString("yyyy-MM-dd")})");
         return null;
     }

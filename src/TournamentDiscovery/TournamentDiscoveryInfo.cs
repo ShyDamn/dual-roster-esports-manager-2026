@@ -1,12 +1,13 @@
 using DualRoster.CareerInvitations;
 using DualRoster.CareerQualifiers;
+using DualRoster.NationalWorldCup;
 using DualRoster.RegionalVrs;
 using DualRoster.RealTournamentCalendar;
 using DualRoster.Shared;
 
 namespace DualRoster.TournamentDiscovery;
 
-internal enum DiscoveryAccess { EuropeOpen, EuropeQualifier, RegionalInvites, WorldInvites, WorldQualifier, WorldRanked, WorldOpen }
+internal enum DiscoveryAccess { EuropeOpen, EuropeQualifier, NationalOpen, RegionalInvites, WorldInvites, WorldQualifier, WorldRanked, WorldOpen }
 
 internal readonly record struct DiscoveryRosterStatus(bool CanApply, string Brief, string Detail);
 
@@ -20,7 +21,9 @@ internal static class TournamentDiscoveryInfo
             tournament.IsActiveParticipant(team.Id);
     }
 
-    internal static DiscoveryAccess AccessOf(DataTournament tournament) => LinkedQualifierRuntime.Role(tournament) switch
+    internal static DiscoveryAccess AccessOf(DataTournament tournament) => NationalWorldCupPolicy.IsNewFormatEvent(tournament)
+        ? DiscoveryAccess.NationalOpen
+        : LinkedQualifierRuntime.Role(tournament) switch
     {
         QualifierEventRole.OpenCup => DiscoveryAccess.EuropeOpen,
         QualifierEventRole.RegionalFinal => DiscoveryAccess.EuropeQualifier,
@@ -39,6 +42,8 @@ internal static class TournamentDiscoveryInfo
         DiscoveryAccess.EuropeOpen => compact ? UiText.T("Европа · Открытый", "Europe · Open")
             : UiText.T("Европа · Открытая регистрация", "Europe · Open registration"),
         DiscoveryAccess.EuropeQualifier => UiText.T("Европа · По итогам кубков", "Europe · Cup qualification"),
+        DiscoveryAccess.NationalOpen => compact ? UiText.T("Национальный · Заявка", "National · Entry")
+            : UiText.T("Национальные клубы · Добровольная заявка", "National clubs · Voluntary entry"),
         DiscoveryAccess.RegionalInvites => UiText.T("Приглашения по VRS регионов", "Regional VRS invites"),
         DiscoveryAccess.WorldInvites => UiText.T("Мировой · Приглашения по VRS", "Global · VRS invites"),
         DiscoveryAccess.WorldQualifier => UiText.T("Мировой · VRS и отбор", "Global · VRS and qualification"),
@@ -47,10 +52,10 @@ internal static class TournamentDiscoveryInfo
             : UiText.T("Мировой · Открытая регистрация", "Global · Open registration")
     };
 
-    internal static DiscoveryRosterStatus RosterStatus(DataTournament tournament, DataTeam? team) => tournament.State switch
+    internal static DiscoveryRosterStatus RosterStatus(DataTournament tournament, DataTeam? team, bool includeDetails = true) => tournament.State switch
     {
         TournamentState.Registration => Registration(tournament, team),
-        TournamentState.Upcoming => Upcoming(tournament, team),
+        TournamentState.Upcoming => Upcoming(tournament, team, includeDetails),
         TournamentState.Qualification => Closed(tournament, team, UiText.T("Идёт отбор", "Qualifying")),
         TournamentState.InProgress => Closed(tournament, team, UiText.T("Турнир идёт", "In progress")),
         _ => Status(UiText.T("Завершён", "Finished"), UiText.T("Турнир завершён", "The event is finished"))
@@ -80,6 +85,17 @@ internal static class TournamentDiscoveryInfo
         }
         if (regional?.Region is { } region)
             AddRegionalFacts(facts, region, regional.Value.RegionalSeats);
+        if (tournament.State is TournamentState.Registration or TournamentState.Qualification &&
+            NativeRegionalMajor.EntrySeat(tournament, team) is { } seat)
+        {
+            var first = MajorAttendance.FirstMatchDay(tournament, team);
+            facts.Add(UiText.T($"Этап {seat.Stage}, первый матч {DateText(first)}", $"Stage {seat.Stage}, first match {DateText(first)}"));
+            if (tournament.IsLan)
+            {
+                var arrival = DateText(MajorAttendance.ArrivalDay(tournament, team));
+                facts.Add(UiText.T($"Приезд к {arrival}", $"Arrival by {arrival}"));
+            }
+        }
         if (tournament.HasSchedule && regional == null)
             facts.Add(UiText.T($"Сетка на {tournament.ParticipantCountTarget} команд", $"{tournament.ParticipantCountTarget} bracket places"));
         if (recorded is { } invitation && tournament.State != TournamentState.Upcoming)
@@ -123,7 +139,7 @@ internal static class TournamentDiscoveryInfo
         return new DiscoveryRosterStatus(true, available, available == deadline ? available : $"{available} · {deadline}");
     }
 
-    private static DiscoveryRosterStatus Upcoming(DataTournament tournament, DataTeam? team)
+    private static DiscoveryRosterStatus Upcoming(DataTournament tournament, DataTeam? team, bool includeDetails)
     {
         var date = tournament.HasSchedule ? ShortDate(tournament.DateRegistration) : "";
         var brief = date.Length > 0 ? UiText.T($"Заявки с {date}", $"Entries from {date}") : UiText.T("Ожидается регистрация", "Registration pending");
@@ -132,6 +148,7 @@ internal static class TournamentDiscoveryInfo
             var invitation = EarlyInvites.DiscoveryReply(tournament, team);
             if (invitation != null) return Status(invitation.Value.Brief, $"{invitation.Value.Detail} · {brief}");
         }
+        if (!includeDetails) return Status(brief);
         var extra = EntryRestriction(tournament, team) ?? CurrentRank(team);
         return Status(brief, extra == null ? brief : $"{brief} · {extra}");
     }
@@ -145,6 +162,8 @@ internal static class TournamentDiscoveryInfo
 
     private static string? EntryRestriction(DataTournament tournament, DataTeam? team)
     {
+        if (NationalWorldCupPolicy.IsNewFormatEvent(tournament))
+            return NationalWorldCupPolicy.RegistrationRestriction(tournament, team);
         if (team is not { IsDisbanded: false, MainSquad.Count: 5 }) return null;
         var access = AccessOf(tournament);
         if (access is not (DiscoveryAccess.EuropeOpen or DiscoveryAccess.EuropeQualifier)) return null;

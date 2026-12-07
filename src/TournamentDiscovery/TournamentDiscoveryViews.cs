@@ -26,21 +26,22 @@ internal static class DiscoverableCalendarPatch
 
         var main = GlobalValues.DataTeam;
         var academy = main?.GetAcademyTeam();
-        var mainStatus = TournamentDiscoveryInfo.RosterStatus(tournament, main);
-        var academyStatus = TournamentDiscoveryInfo.RosterStatus(tournament, academy);
+        var registrationOpen = tournament.State == TournamentState.Registration;
+        var mainAvailable = registrationOpen && TournamentDiscoveryInfo.RosterStatus(tournament, main, includeDetails: false).CanApply;
+        var academyAvailable = registrationOpen && TournamentDiscoveryInfo.RosterStatus(tournament, academy, includeDetails: false).CanApply;
         var hasEntry = TournamentDiscoveryInfo.HasEntryOrIsParticipating(tournament, main) ||
             TournamentDiscoveryInfo.HasEntryOrIsParticipating(tournament, academy);
 
         return TournamentEligibilityFilterPolicy.Matches(filter,
-            registrationOpen: tournament.State == TournamentState.Registration,
-            mainAvailable: mainStatus.CanApply,
-            academyAvailable: academyStatus.CanApply,
+            registrationOpen: registrationOpen,
+            mainAvailable: mainAvailable,
+            academyAvailable: academyAvailable,
             hasEntry: hasEntry);
     }
 
     private static bool ShowForDiscovery(DataTournament tournament) =>
         tournament is { HasSchedule: true, State: TournamentState.Upcoming or TournamentState.Registration } &&
-        TournamentDiscoveryInfo.AccessOf(tournament) is DiscoveryAccess.EuropeOpen or DiscoveryAccess.EuropeQualifier or
+        TournamentDiscoveryInfo.AccessOf(tournament) is DiscoveryAccess.EuropeOpen or DiscoveryAccess.EuropeQualifier or DiscoveryAccess.NationalOpen or
             DiscoveryAccess.WorldInvites or DiscoveryAccess.WorldQualifier or DiscoveryAccess.WorldOpen;
 }
 
@@ -55,8 +56,8 @@ internal static class TournamentDiscoveryListPatch
             var summary = TournamentDiscoveryInfo.AccessLabel(TournamentDiscoveryInfo.AccessOf(__0), true);
             if (GlobalValues.DataTeam is { } club && __0.State != TournamentState.Finished)
             {
-                var main = TournamentDiscoveryInfo.RosterStatus(__0, club);
-                var academy = TournamentDiscoveryInfo.RosterStatus(__0, club.GetAcademyTeam());
+                var main = TournamentDiscoveryInfo.RosterStatus(__0, club, includeDetails: false);
+                var academy = TournamentDiscoveryInfo.RosterStatus(__0, club.GetAcademyTeam(), includeDetails: false);
                 var status = !main.CanApply && academy.CanApply ? $"{UiText.Academy} · {academy.Brief}" : main.Brief;
                 summary = $"{summary} · {status}";
             }

@@ -9,6 +9,7 @@ internal sealed class AiTournamentCalendar
     private readonly EventCommitment _slot;
     private readonly DataTournament[] _nearby;
     private readonly EventCommitment[] _futureHigherEvents;
+    internal DataTournament Tournament => _target;
 
     internal AiTournamentCalendar(DataTournament tournament)
     {
@@ -22,6 +23,13 @@ internal sealed class AiTournamentCalendar
 
     internal bool ShouldDecline(DataTeam team, int standing)
     {
+        if (NationalWorldCup.NationalWorldCupPolicy.IsRuleActive(_target))
+        {
+            var registered = Rules.Registered(_target, team);
+            var eligible = NationalWorldCup.NationalWorldCupPolicy.IsEligibleClub(team);
+            if (!NationalWorldCup.NationalClubRosterPolicy.CanAutoSelect(true, Rules.IsPlayerTeam(team), registered, eligible))
+                return true;
+        }
         if (Rules.IsPlayerTeam(team)) return false;
         var booked = _nearby.Where(candidate => Rules.Registered(candidate, team)).Select(Describe).ToArray();
         return !ParticipationPolicy.CanTakeDirectInvite(_slot.Prestige, standing) ||
@@ -38,6 +46,7 @@ internal sealed class AiTournamentCalendar
         }, tournament.IsLan);
 
     internal static bool SupportsGenericField(DataTournament? tournament) =>
+        NationalWorldCup.NationalWorldCupPolicy.IsRuleActive(tournament) ||
         tournament is { State: TournamentState.Registration, Tier: TournamentType.T1 or TournamentType.T2 or TournamentType.T3 }
         && !CareerQualifiers.LinkedQualifierRuntime.IsManaged(tournament);
 }
@@ -57,6 +66,19 @@ internal static class AiTournamentSelectionScope
     private static void Finalizer(DataTournament? __state) => Event = __state;
 }
 
+[HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.FillRegisteredListWithQualifications))]
+internal static class AiTournamentQualificationSelectionScope
+{
+    private static void Prefix(DataTournament tournament, out DataTournament? __state)
+    {
+        __state = AiTournamentSelectionScope.Event;
+        if (NationalWorldCup.NationalWorldCupPolicy.IsRuleActive(tournament))
+            AiTournamentSelectionScope.Event = tournament;
+    }
+
+    private static void Finalizer(DataTournament? __state) => AiTournamentSelectionScope.Event = __state;
+}
+
 [HarmonyPatch(typeof(TournamentEngine), nameof(TournamentEngine.PickTeamsWithoutOrgDuplicates))]
 internal static class AiTournamentDeclinesPatch
 {
@@ -66,18 +88,19 @@ internal static class AiTournamentDeclinesPatch
         try
         {
             var calendar = new AiTournamentCalendar(tournament);
+            var nationalCup = NationalWorldCup.NationalWorldCupPolicy.IsRuleActive(tournament);
             var order = availableTeams.ToArray().Select(team => team);
             var planned = EarlyInvites.FrozenAiOrder(tournament);
             if (planned != null)
                 order = order.OrderBy(team => planned.GetValueOrDefault(team.Id, int.MaxValue));
-            else if (tournament.Tier == TournamentType.T1)
+            else if (tournament.Tier == TournamentType.T1 || nationalCup)
                 order = order.OrderBy(WorldRank);
 
             var original = __result.ToArray();
-            var start = tournament.Tier == TournamentType.T1 ? 0 : Math.Max(0, skip);
+            var start = nationalCup || tournament.Tier == TournamentType.T1 ? 0 : Math.Max(0, skip);
             var kept = SelectField(order.Skip(start), original, targetCount, calendar,
-                planned != null || tournament.Tier == TournamentType.T1);
-            if (kept.Count != original.Length || kept.Select(team => team.Id).SequenceEqual(original.Select(team => team.Id))) return;
+                planned != null || tournament.Tier == TournamentType.T1 && !nationalCup);
+            if (kept.Count == original.Length && kept.Select(team => team.Id).SequenceEqual(original.Select(team => team.Id))) return;
 
             __result = new NativeTeams();
             foreach (var team in kept) __result.Add(team);
@@ -100,7 +123,8 @@ internal static class AiTournamentDeclinesPatch
     private static List<DataTeam> SelectField(IEnumerable<DataTeam> order, DataTeam[] original, int targetCount,
         AiTournamentCalendar calendar, bool frozenOrder)
     {
-        var wanted = Math.Min(targetCount, original.Length);
+        var wanted = NationalWorldCup.NationalWorldCupPolicy.IsRuleActive(calendar.Tournament)
+            ? Math.Max(0, targetCount) : Math.Min(targetCount, original.Length);
         var chosen = new List<DataTeam>(wanted);
         var groups = new HashSet<string>(StringComparer.Ordinal);
         if (!frozenOrder)

@@ -20,6 +20,14 @@ internal static class RuntimeChecks
         }
         if (advanced == "native-phantom-real-calendar") { RealTournamentCalendar.RealTournamentCalendarChecks.RunFutureSeasons(); return; }
         if (advanced == "native-phantom-vrs-team") { RegionalVrs.NativeRegionalVrsChecks.RunTeamMenu(); return; }
+        if (advanced == "native-phantom-national-ewc") { NationalWorldCup.NationalWorldCupNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-major-entry") { RegionalVrs.NativeMajorEntryChecks.Run(); return; }
+        if (advanced == "native-phantom-academy-ers-dump")
+        {
+            AcademyVrs.AcademyErsDiagnostics.Run();
+            Plugin.Logger.LogInfo("ACADEMY ERS DIAGNOSTICS COMPLETE");
+            return;
+        }
         if (advanced == "native-phantom-sponsors") { SponsorMarket.SponsorMarketChecks.Run(); return; }
         if (advanced == "native-phantom-travel") { FinanceChecks.CheckEconomyBookings(); return; }
         if (advanced == "native-phantom-scout") { ScoutAssignments.ScoutAssignmentChecks.Run(); return; }
@@ -33,6 +41,7 @@ internal static class RuntimeChecks
         if (advanced == "native-phantom-career-calendar-conflicts") { CareerCalendarConflicts.AttendanceCalendarChecks.Run(); return; }
         if (advanced == "native-phantom-career-calendar-conflicts-reload") { CareerCalendarConflicts.AttendanceCalendarChecks.VerifyReloaded(); return; }
         if (advanced == "native-phantom-discovery") { TournamentDiscovery.NativeTournamentDiscoveryChecks.Run(); return; }
+        if (advanced == "native-phantom-tournament-layout") { TournamentDiscovery.NativeTournamentDiscoveryChecks.RunLayout(); return; }
         if (advanced == "native-phantom-march") { TournamentDiscovery.NativeTournamentDiscoveryChecks.RunMarch(); return; }
         if (advanced == "native-phantom-vacation") { CareerPeople.VacationReturnChecks.Run(); return; }
         if (advanced == "native-phantom-vacation-reload") { CareerPeople.VacationReturnChecks.VerifyReloaded(); return; }
