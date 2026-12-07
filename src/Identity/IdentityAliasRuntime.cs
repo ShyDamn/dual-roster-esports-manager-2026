@@ -1,4 +1,5 @@
 using BepInEx;
+using DualRoster.ClubBranding;
 
 namespace DualRoster.Identity;
 
@@ -56,8 +57,16 @@ internal static class IdentityAliasRuntime
     internal static string TeamDisplayName(DataTeam? team, string? fallback = null)
     {
         if (team is null) return fallback ?? string.Empty;
+        if (ClubNames.SavedIdentity(team) is { } chosen) return chosen.FullName;
         var nativeName = team.Name ?? fallback ?? string.Empty;
         return Map.GetTeamDisplayName(team.Id, nativeName, team.Nick);
+    }
+
+    internal static string TeamNick(DataTeam? team, string? fallback = null)
+    {
+        if (team is null) return fallback ?? string.Empty;
+        if (ClubNames.SavedIdentity(team) is { } chosen) return chosen.ShortName;
+        return Map.GetTeamNick(team.Id, team.Nick ?? fallback ?? string.Empty, team.Name);
     }
 
     private static void LoadOnce()

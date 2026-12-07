@@ -81,7 +81,8 @@ internal sealed class IdentityNameRewriter
             }
             names[alias.NativeText] = alias.DisplayText;
         }
-        foreach (var name in reserved) names.Remove(name);
+        // A literal match also protects longer custom names containing a shorter alias.
+        foreach (var name in reserved) names[name] = name;
         return names.Select(entry => new IdentityTextAlias(entry.Key, entry.Value));
     }
 

@@ -49,9 +49,7 @@ internal static class TournamentIdentityDisplay
         if (label == null) return;
 
         var team = string.IsNullOrWhiteSpace(teamId) ? null : DataTeams.Get(teamId);
-        var nick = team == null
-            ? string.Empty
-            : IdentityAliasRuntime.Map.GetTeamNick(team.Id, team.Nick ?? string.Empty, team.Name);
+        var nick = IdentityAliasRuntime.TeamNick(team);
         label.text = nick;
         label.gameObject.SetActive(!string.IsNullOrWhiteSpace(nick));
     }

@@ -1,4 +1,5 @@
 using DualRoster.Identity;
+using DualRoster.ClubBranding;
 
 namespace DualRoster.IdentityMessaging;
 
@@ -23,6 +24,7 @@ internal static class IdentityMessageCatalog
             var aliases = new List<IdentityTextAlias>(key.TeamCount * 2 + key.PlayerCount * 2);
             AddTeamAliases(teams, key.TeamCount, aliases);
             AddPlayerAliases(players, key.PlayerCount, aliases);
+            AddCareerNameHistory(aliases);
             var rewriter = IdentityNameRewriter.Create(aliases);
             _cached = new CachedCatalog(key, rewriter);
             return rewriter;
@@ -57,12 +59,28 @@ internal static class IdentityMessageCatalog
         {
             var team = teams[index];
             if (team == null) continue;
+            if (ClubNames.SavedIdentity(team) is { } chosen)
+            {
+                aliases.Add(new IdentityTextAlias(chosen.FullName, chosen.FullName, IsCustom: true));
+                aliases.Add(new IdentityTextAlias(chosen.ShortName, chosen.ShortName, IsCustom: true));
+                continue;
+            }
             var custom = team.IsCustomOrg;
             var name = team.Name ?? string.Empty;
             var nick = team.Nick ?? string.Empty;
             aliases.Add(new IdentityTextAlias(name, IdentityAliasRuntime.TeamDisplayName(team, name), custom));
-            aliases.Add(new IdentityTextAlias(nick, IdentityAliasRuntime.Map.GetTeamNick(team.Id, nick, name), custom));
+            aliases.Add(new IdentityTextAlias(nick, IdentityAliasRuntime.TeamNick(team, nick), custom));
         }
+    }
+
+    private static void AddCareerNameHistory(List<IdentityTextAlias> aliases)
+    {
+        if (GlobalValues.DataTeam is not { } club || ClubNames.SavedIdentity(club) is not { } chosen ||
+            chosen.PreviousFullNames.Length == 0) return;
+        var existing = aliases.SelectMany(alias => new[] { alias.NativeText, alias.DisplayText })
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var previous in chosen.PreviousFullNames)
+            if (!existing.Contains(previous)) aliases.Add(new IdentityTextAlias(previous, chosen.FullName));
     }
 
     private static void AddPlayerAliases(

@@ -1,4 +1,17 @@
-﻿Dual Roster 0.9.5 — Phantom Esports career validation, 2026-12-07
+﻿Dual Roster 0.9.6 — Phantom Esports club branding validation, 2026-12-07
+Windows x64, Esports Manager 2026 Steam build 26012398
+
+- Opened the owned club profile with the native squad information button.
+  Changed the full and short names and selected a transparent PNG in the
+  native file picker. A rejected name left both saved properties intact.
+- The club profile, match details, bracket and archived mail showed the
+  new identity. The club ID, archived match results and academy logo
+  remained unchanged. The saved names and logo survived a fresh process
+  reload. The opponent profile did not offer the editor or use the logo.
+- Nine club name cases, fourteen identity messaging cases, and thirteen
+  PNG checks passed. The production assembly loaded in a muted test client.
+
+Dual Roster 0.9.5 — Phantom Esports career validation, 2026-12-07
 Windows x64, Esports Manager 2026 Steam build 26012398
 
 - A muted Phantom copy advanced staff skills on September 1. K4rma gained

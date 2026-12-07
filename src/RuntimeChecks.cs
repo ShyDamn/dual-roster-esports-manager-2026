@@ -11,6 +11,8 @@ internal static class RuntimeChecks
     {
 #if DUALROSTER_TESTING
         var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
+        if (advanced == "native-phantom-branding") { ClubBranding.ClubBrandingChecks.Run(); return; }
+        if (advanced == "native-phantom-branding-reload") { ClubBranding.ClubBrandingChecks.Reload(); return; }
         if (advanced == "native-phantom-sponsors") { SponsorMarket.SponsorMarketChecks.Run(); return; }
         if (advanced == "native-phantom-travel") { FinanceChecks.CheckEconomyBookings(); return; }
         if (advanced == "native-phantom-scout") { ScoutAssignments.ScoutAssignmentChecks.Run(); return; }

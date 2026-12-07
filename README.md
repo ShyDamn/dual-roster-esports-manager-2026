@@ -49,6 +49,10 @@ Dual Roster позволяет заявить основу и академию �
 - Если игрок травмирован, в обзоре турнира можно назначить штатного тренера запасным и выпустить его в быстром матче. На мейджоре тренера нужно заранее заявить в единственный резервный слот. После возвращения исходной пятёрки повторной замены тренером на этом мейджоре нет.
 - Подтверждённые матчи и турниры имеют приоритет перед мероприятиями PR. Если даты пересекаются, мероприятие переносится на первый свободный период, а новая дата приходит в почту.
 
+### Название и логотип клуба в 0.9.6
+
+Открой профиль своего клуба через «Состав» и выбери «Название и логотип». Можно изменить полное название, сокращение и загрузить PNG с прозрачностью размером до 2048 × 2048. После сохранения игра подставляет новое оформление в этой карьере. Идентификатор клуба и результаты матчей сохраняются.
+
 ### Установка
 
 Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
@@ -101,6 +105,10 @@ High-potential players aged 16–19 can progress faster if they have strong offi
 - Staff gain professional skills in months worked, including the created manager. Native skill tooltips show the individual ceiling and the latest monthly gain.
 - When a player is injured, you can designate the employed coach as a substitute in the tournament overview and field them in Quick Match. Majors require the coach to be named in the single substitute slot before the roster deadline. Returning to the original five uses up the substitution.
 - Confirmed matches and tournament commitments take priority over PR activities. A conflicting activity moves to the first clear window, with the new date shown in an inbox message.
+
+### Club name and logo in 0.9.6
+
+Open your club's profile from Squad and choose Name and logo. Edit the full and short names, and choose a PNG up to 2048 × 2048. Transparent logos are supported. Save to apply the new branding in this career. The club ID and past match results remain intact.
 
 ### Setup
 

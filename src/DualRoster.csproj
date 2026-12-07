@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>DualRoster</AssemblyName>
-    <Version>0.9.5</Version>
+    <Version>0.9.6</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefineConstants Condition="'$(TestBuild)' == 'true'">$(DefineConstants);DUALROSTER_TESTING</DefineConstants>
@@ -25,10 +25,12 @@
     <Reference Include="$(InteropRoot)/Il2Cppmscorlib.dll" Private="false" />
     <Reference Include="$(InteropRoot)/Il2CppSystem.Core.dll" Private="false" />
     <Reference Include="$(InteropRoot)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropRoot)/UnityEngine.ImageConversionModule.dll" Private="false" />
     <Reference Include="$(InteropRoot)/UnityEngine.UI.dll" Private="false" />
     <Reference Include="$(InteropRoot)/UnityEngine.UIModule.dll" Private="false" />
     <Reference Include="$(InteropRoot)/Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(InteropRoot)/Unity.Localization.dll" Private="false" />
+    <Reference Include="$(InteropRoot)/SimpleFileBrowser.Runtime.dll" Private="false" />
     <Reference Include="$(InteropRoot)/UnityEngine.ScreenCaptureModule.dll" Private="false" Condition="'$(TestBuild)' == 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(TestBuild)' != 'true'">
