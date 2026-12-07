@@ -19,6 +19,8 @@ internal static class MobilityNativeChecks
             VerifyPair(club, player, staff, "Ukraine", "Russia");
             VerifyPendingOffer(club, player);
             VerifyPair(club, player, staff, "Cyprus", "Turkey");
+            VerifyRelocation(club, player, "Belarus", "Lithuania", MobilityBarrier.Moderate);
+            VerifyRelocation(club, staff, "Russia", "Poland", MobilityBarrier.High);
             club.Country = "Poland";
             FeatureChecks.Check(MarketBook.MayJoinByGender(player, club) == MarketVerdict.Allowed &&
                 MarketBook.MayJoinByGender(staff, club) == MarketVerdict.Allowed,
@@ -38,6 +40,51 @@ internal static class MobilityNativeChecks
             staff.TeamId = staffOwner;
         }
         Plugin.Logger.LogInfo("COUNTRY MOBILITY NATIVE CHECKS PASSED");
+    }
+
+    private static void VerifyRelocation(DataTeam club, DataUser candidate, string nationality, string destination,
+        MobilityBarrier barrier)
+    {
+        club.Country = destination;
+        candidate.Country = nationality;
+        var originalWage = candidate.ComputeWage(club.Id);
+        FeatureChecks.Check(originalWage > 0, "the native candidate has a market wage for the fixture");
+        var offer = new ContractOffer(GlobalValues.CurrentDate.AddDays(7), 12, candidate, club.Id, originalWage)
+        {
+            IsActiveNegolations = true
+        };
+        var observed = new List<(int Base, int Adjusted)>();
+        var staged = DataOffers.ContractOffers;
+        var booked = DataOffers.ContractTransfers;
+        booked.Add(offer);
+        try
+        {
+            FeatureChecks.Check(RelocationNegotiation.For(offer) == null,
+                "the higher wage benchmark cannot reopen a booked deal");
+        }
+        finally { booked.Remove(offer); }
+
+        staged.Add(offer);
+        RelocationWageReferencePatch.ObserveWageForTest = (raw, adjusted) => observed.Add((raw, adjusted));
+        try
+        {
+            FeatureChecks.Check(MarketBook.MayManagerSignForeigner(candidate) == MarketVerdict.Allowed,
+                "a graded relocation barrier still allows the player or staff negotiation");
+            var body = ContractEngine.BuildContractOfferEmailBody(offer);
+            FeatureChecks.Check(body.Contains($"{CountryMobilityPolicy.WagePremium(barrier)}%", StringComparison.Ordinal),
+                "the native contract correspondence includes the percentage");
+            OfferResponseEngine.CreateSigningContractEmail(ContractEngine.Instance, offer);
+            FeatureChecks.Check(observed.Any(pair => pair.Base > 0 &&
+                pair.Adjusted == CountryMobilityPolicy.NegotiationWage(pair.Base, barrier) && pair.Adjusted > pair.Base),
+                $"native contract response uses the {barrier} wage reference for {candidate.GetType().Name}");
+            FeatureChecks.Check(offer.Salary == originalWage && candidate.ComputeWage(club.Id) == originalWage,
+                "the quoted offer and wage calculations outside the negotiation keep their original figures");
+        }
+        finally
+        {
+            RelocationWageReferencePatch.ObserveWageForTest = null;
+            staged.Remove(offer);
+        }
     }
 
     private static void VerifyPendingOffer(DataTeam club, DataPlayer candidate)
