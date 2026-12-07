@@ -1,4 +1,24 @@
-﻿Dual Roster 0.9.0 — validation, 2026-12-05
+﻿Dual Roster 0.9.1 — validation, 2026-12-07
+Windows x64, Esports Manager 2026 Steam build 26012398
+GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
+
+- Twenty-two career policy checks cover fractional rewards, the native skill
+  scale, the individual ceiling, and invalid attribute data.
+- In a fresh silent Team Spirit career, VILBy's unmodified skill was 10.00.
+  Eight recorded native matches earned a 0.20 increase beneath his 14.00
+  ceiling. The equivalent pre-fix check failed. Native rest approval,
+  deferral, and late-career replacement generation also passed.
+- Native invitation mail and copied-career travel, prize, and both sticker
+  ledger regressions passed.
+- The fresh silent World Updated career verified all 5,112 native days through
+  31 December 2039, with 35,668 matches resolved and zero unresolved. It used
+  the same seed and opening donk profile as the 0.9.0 run. Other opening
+  player attributes differed. Both final worlds had one newcomer at or above
+  donk's starting overall rating of 18.3578 and one at exactly 20 Skill.
+  Neither run had a newcomer meeting both exact thresholds at the final date.
+  Reloading the final native save verified the retained slot, date, and seed.
+
+Dual Roster 0.9.0 — validation, 2026-12-05
 Windows x64, Esports Manager 2026 Steam build 26012398
 GameAssembly SHA-256 F915DE7BD84B5C8D52D73789500BFC74E0108920EBE5FBABFCE1FC1DD24D60F9
 
