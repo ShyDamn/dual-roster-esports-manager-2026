@@ -15,6 +15,7 @@ internal static class RuntimeChecks
         if (advanced == "native-phantom-travel") { FinanceChecks.CheckEconomyBookings(); return; }
         if (advanced == "native-phantom-scout") { ScoutAssignments.ScoutAssignmentChecks.Run(); return; }
         if (advanced == "native-phantom-mobility") { CareerMobility.MobilityNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-quick-match") { QuickMatchOvertime.QuickMatchOvertimeNativeChecks.Run(); return; }
         if (advanced == "native-phantom-staff") { StaffMarket.StaffMarketChecks.Run(); return; }
         if (advanced == "native-phantom-discovery") { TournamentDiscovery.NativeTournamentDiscoveryChecks.Run(); return; }
         if (advanced == "native-phantom-march") { TournamentDiscovery.NativeTournamentDiscoveryChecks.RunMarch(); return; }
