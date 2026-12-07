@@ -1,5 +1,6 @@
 #if DUALROSTER_TESTING
 using System.Diagnostics.CodeAnalysis;
+using DualRoster.ClubBranding;
 using DualRoster.Identity;
 using DualRoster.Shared;
 using UnityEngine;
@@ -66,6 +67,12 @@ internal static class NativeRegionalVrsChecks
         windows.SwitchWindows("squad");
         var squad = windows._squad.Cast<SquadWindow>();
         Check(squad.gameObject.activeInHierarchy, "the native squad page opens");
+        var squadLabel = SquadVrsPositionView.Label(squad);
+        Check(squadLabel != null && squadLabel.gameObject.activeInHierarchy,
+            "the native squad information displays global and regional VRS before opening details");
+        Check(squadLabel!.text == OrganizationVrsPositionView.BuildText(team),
+            "the Squad page displays the current world and regional VRS positions");
+        CheckSquadLabelLayout(squad, squadLabel);
         squad.OnMoreInfo();
 
         var view = windows._currentWindow?.TryCast<OrganizationWindow>();
@@ -75,19 +82,21 @@ internal static class NativeRegionalVrsChecks
         Check(label != null && label.gameObject.activeInHierarchy,
             "the native team profile displays its world and regional VRS label");
 
-        VerifyTeamPosition(view!, label!);
+        VerifyTeamPosition(windows, squad, squadLabel, view!, label!);
         if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DUALROSTER_UI_SCREENSHOT")))
             UiPreviewChecks.Begin(() => Check(view.gameObject.activeInHierarchy &&
-                view.transform.Find(OrganizationVrsPositionView.LabelName)?.gameObject.activeInHierarchy == true,
+                OrganizationVrsPositionView.Label(view)?.gameObject.activeInHierarchy == true,
                 "the native team VRS label remains visible after UI preview delay"));
     }
 
-    private static void VerifyTeamPosition(OrganizationWindow view, TMPro.TMP_Text label)
+    private static void VerifyTeamPosition(MainWindows windows, SquadWindow squad, TMPro.TMP_Text squadLabel,
+        OrganizationWindow view, TMPro.TMP_Text label)
     {
         var team = view._team ?? throw new InvalidOperationException("The native organization profile has no team.");
         var position = RegionalVrsPosition.Find(team.Id, NativeRegionalMajor.CurrentRosterTable());
         Check(label.text == OrganizationVrsPositionView.BuildText(team),
             $"team profile shows the current world and regional VRS position for {team.Id}");
+        CheckOrganizationLabelLayout(view, label);
         if (position is not { } current || team.MainSquad is not { Count: 5 } lineup)
         {
             Plugin.Logger.LogInfo("REGIONAL VRS TEAM MENU CHECKS PASSED");
@@ -95,30 +104,136 @@ internal static class NativeRegionalVrsChecks
         }
         Check(current.Region == VrsRegion.Europe, "the original roster starts in European VRS");
         var originalPlayers = lineup.ToArray();
-        var mongolianPlayers = MongolianPlayerIds();
-        Check(mongolianPlayers.Length == 5, "the career has five distinct Mongolian players for a lineup region transition");
+        var mixedAsianPlayers = MixedAsianPlayerIds();
+        Check(mixedAsianPlayers.Length == 5 && mixedAsianPlayers.Distinct(StringComparer.Ordinal).Count() == 5,
+            "the career has three Mongolians, one Kazakh, and one Australian for the mixed-region UI scenario");
 
         try
         {
             lineup.Clear();
-            foreach (var playerId in mongolianPlayers) lineup.Add(playerId);
+            foreach (var playerId in mixedAsianPlayers) lineup.Add(playerId);
+            squad.Renew();
+            Check(SquadVrsPositionView.Label(squad)?.Pointer == squadLabel.Pointer,
+                "refresh updates the existing Squad VRS label");
             view.Renew();
             Check(OrganizationVrsPositionView.Label(view)?.Pointer == label.Pointer,
-                "refresh updates the existing VRS label");
+                "refresh updates the existing organization VRS label");
             var changed = RegionalVrsPosition.Find(team.Id, NativeRegionalMajor.CurrentRosterTable());
-            Check(changed is { Region: VrsRegion.Asia }, "five Mongolian starters put the team into the Asian VRS region");
-            Check(label.text.Contains(UiText.T("Азия", "Asia"), StringComparison.Ordinal),
-                "the renewed team menu displays the current Asian roster region");
+            Check(changed is { Region: VrsRegion.Asia },
+                "three Mongolian starters plus one Kazakh and one Australian put the team in the Asian VRS region");
+            var expected = OrganizationVrsPositionView.BuildText(team);
+            Check(squadLabel.text == expected && label.text == expected &&
+                expected.Contains(UiText.T("Азия", "Asia"), StringComparison.Ordinal),
+                "Squad and organization both display the current Asian global and regional ranks");
+            CheckSquadLabelLayout(squad, squadLabel);
+            CheckOrganizationLabelLayout(view, label);
             Check(current.WorldRank == changed!.Value.WorldRank,
                 "changing citizenship-based region does not alter the source world VRS position in the same ranking snapshot");
+
+            view.OnSquadClick();
+            var returned = windows._currentWindow?.TryCast<SquadWindow>();
+            Check(returned != null && returned.gameObject.activeInHierarchy,
+                "the native organization page returns to the Squad page");
+            var returnedLabel = SquadVrsPositionView.Label(returned!);
+            Check(returnedLabel != null && returnedLabel.text == expected,
+                "returning to Squad keeps the new Asian world and regional positions visible");
+            CheckSquadLabelLayout(returned!, returnedLabel!);
+            returned!.OnMoreInfo();
+            view = windows._currentWindow?.TryCast<OrganizationWindow>()
+                ?? throw new InvalidOperationException("Returning to the organization profile failed.");
+            label = OrganizationVrsPositionView.Label(view)
+                ?? throw new InvalidOperationException("The organization VRS label disappeared after navigation.");
         }
         finally
         {
             lineup.Clear();
             foreach (var playerId in originalPlayers) lineup.Add(playerId);
+            squad.Renew();
             view.Renew();
         }
+        Check(squadLabel.text == OrganizationVrsPositionView.BuildText(team) &&
+            label.text == OrganizationVrsPositionView.BuildText(team),
+            "restoring the original lineup refreshes both native VRS labels");
         Plugin.Logger.LogInfo("REGIONAL VRS TEAM MENU CHECKS PASSED");
+    }
+
+    private static void CheckSquadLabelLayout(SquadWindow squad, TMPro.TMP_Text label)
+    {
+        Canvas.ForceUpdateCanvases();
+        Plugin.Logger.LogInfo($"REGIONAL VRS SQUAD BOUNDS label={RelativeBounds(squad.transform, label.transform)} " +
+            $"team={RelativeBounds(squad.transform, squad._teamName?.transform)} " +
+            $"stars={RelativeBounds(squad.transform, squad._rating?.transform)} " +
+            $"details={RelativeBounds(squad.transform, squad._moreInfoButtonText?.GetComponentInParent<Button>()?.transform)} " +
+            $"physical={RelativeBounds(squad.transform, squad._physicalBar?.transform)} " +
+            $"cohesion={RelativeBounds(squad.transform, squad._cohesionBar?.transform)} " +
+            $"morale={RelativeBounds(squad.transform, squad._moraleBar?.transform)}");
+        CheckInside(squad.transform, label.transform, "the Squad VRS label stays inside the native page");
+        CheckSeparated(squad.transform, label.transform, squad._teamName?.transform, "the team name");
+        CheckSeparated(squad.transform, label.transform, squad._rating?.transform, "the roster star rating");
+        CheckSeparated(squad.transform, label.transform,
+            squad._moreInfoButtonText?.GetComponentInParent<Button>()?.transform, "the details button");
+        CheckSeparated(squad.transform, label.transform, squad._physicalBar?.transform, "the physical status bar");
+        CheckSeparated(squad.transform, label.transform, squad._cohesionBar?.transform, "the team cohesion bar");
+        CheckSeparated(squad.transform, label.transform, squad._moraleBar?.transform, "the morale bar");
+    }
+
+    private static void CheckOrganizationLabelLayout(OrganizationWindow view, TMPro.TMP_Text label)
+    {
+        Canvas.ForceUpdateCanvases();
+        Plugin.Logger.LogInfo($"REGIONAL VRS PROFILE BOUNDS label={RelativeBounds(view.transform, label.transform)} " +
+            $"team={RelativeBounds(view.transform, view._nameText?.transform)} " +
+            $"country={RelativeBounds(view.transform, view._countryText?.transform)} " +
+            $"description={RelativeBounds(view.transform, view._descriptionText?.transform)} " +
+            $"history={RelativeBounds(view.transform, view._diagramController?.transform)} " +
+            $"branding={RelativeBounds(view.transform, view.transform.Find(ClubBrandingView.OpenButtonName))}");
+        CheckInside(view.transform, label.transform, "the organization VRS label stays inside the native page");
+        CheckSeparated(view.transform, label.transform, view._nameText?.transform, "the team name");
+        CheckSeparated(view.transform, label.transform, view._countryText?.transform, "the country line");
+        CheckSeparated(view.transform, label.transform, view._descriptionText?.transform, "the club description");
+        CheckSeparated(view.transform, label.transform, view._diagramController?.transform, "the rating history chart");
+        CheckSeparated(view.transform, label.transform,
+            view.transform.Find(ClubBrandingView.OpenButtonName), "the name and logo button");
+    }
+
+    private static void CheckInside(Transform root, Transform control, string description)
+    {
+        var rootRect = root.GetComponent<RectTransform>();
+        var bounds = OwnRelativeBounds(root, control);
+        Check(bounds.size.x > 0 && bounds.size.y > 0 && bounds.min.x >= rootRect.rect.xMin - 1 &&
+            bounds.max.x <= rootRect.rect.xMax + 1 && bounds.min.y >= rootRect.rect.yMin - 1 &&
+            bounds.max.y <= rootRect.rect.yMax + 1, description);
+    }
+
+    private static void CheckSeparated(Transform root, Transform control, Transform? other, string description)
+    {
+        if (other == null || !other.gameObject.activeInHierarchy) return;
+        var first = OwnRelativeBounds(root, control);
+        var second = OwnRelativeBounds(root, other);
+        Check(first.max.x <= second.min.x || second.max.x <= first.min.x ||
+            first.max.y <= second.min.y || second.max.y <= first.min.y,
+            $"the VRS label does not overlap {description}");
+    }
+
+    private static string RelativeBounds(Transform root, Transform? control)
+    {
+        if (control == null) return "missing";
+        var bounds = OwnRelativeBounds(root, control);
+        return $"[{bounds.min.x:0.0},{bounds.min.y:0.0}..{bounds.max.x:0.0},{bounds.max.y:0.0}]";
+    }
+
+    private static Bounds OwnRelativeBounds(Transform root, Transform control)
+    {
+        var rect = control.GetComponent<RectTransform>();
+        var area = rect.rect;
+        var lowerLeft = new Vector3(area.xMin, area.yMin, 0);
+        var upperLeft = new Vector3(area.xMin, area.yMax, 0);
+        var upperRight = new Vector3(area.xMax, area.yMax, 0);
+        var lowerRight = new Vector3(area.xMax, area.yMin, 0);
+        var bounds = new Bounds(root.InverseTransformPoint(rect.TransformPoint(lowerLeft)), Vector3.zero);
+        bounds.Encapsulate(root.InverseTransformPoint(rect.TransformPoint(upperLeft)));
+        bounds.Encapsulate(root.InverseTransformPoint(rect.TransformPoint(upperRight)));
+        bounds.Encapsulate(root.InverseTransformPoint(rect.TransformPoint(lowerRight)));
+        return bounds;
     }
 
     private static DataTournament FirstMajor()
@@ -203,16 +318,23 @@ internal static class NativeRegionalVrsChecks
         }
     }
 
-    private static string[] MongolianPlayerIds()
+    private static string[] MongolianPlayerIds() => PlayerIdsForCountry("Mongolia", 5);
+
+    private static string[] MixedAsianPlayerIds() => PlayerIdsForCountry("Mongolia", 3)
+        .Concat(PlayerIdsForCountry("Kazakhstan", 1))
+        .Concat(PlayerIdsForCountry("Australia", 1))
+        .ToArray();
+
+    private static string[] PlayerIdsForCountry(string country, int limit)
     {
-        var ids = new List<string>(5);
+        var ids = new List<string>(limit);
         var players = DataPlayers.List;
         if (players == null) return Array.Empty<string>();
         var count = players.Cast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<DataPlayer>>().Count;
-        for (var index = 0; index < count && ids.Count < 5; index++)
+        for (var index = 0; index < count && ids.Count < limit; index++)
         {
             if (players[index] is not { } player ||
-                !string.Equals(player.Country?.Trim(), "Mongolia", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(player.Country?.Trim(), country, StringComparison.OrdinalIgnoreCase) ||
                 ids.Contains(player.Id, StringComparer.Ordinal)) continue;
             ids.Add(player.Id);
         }

@@ -17,6 +17,8 @@ var PolishFive = VrsRegions.ForLineup(["Poland", "Poland", "Poland", "Poland", "
 var MongolianFive = VrsRegions.ForLineup(["Mongolia", "Mongolia", "Mongolia", "Mongolia", "Mongolia"]);
 Check(PolishFive == R.Europe && MongolianFive == R.Asia,
     "Replacing all five Polish starters with Mongolian starters moves the live roster from Europe to Asia");
+Check(VrsRegions.ForLineup(["Mongolia", "Mongolia", "Mongolia", "Kazakhstan", "Australia"]) == R.Asia,
+    "Three Mongolians, one Kazakh and one Australian form an Asian VRS roster");
 
 var standings = new[]
 {
@@ -65,7 +67,7 @@ var earned = MajorRegionalQuotas.FromPrevious([R.Americas, R.Americas, R.Asia, R
     [R.Americas, R.Asia, R.Asia, R.Europe, R.Europe, R.Europe, R.Europe, R.Europe]);
 Check(earned?.For(R.Asia, 2) == 2 && earned.For(R.Americas, 3) == 1 && earned.For(R.Europe, 1) == 6,
     "The next simulated Major inherits earned stages and fixed Stage 1 slots");
-Console.WriteLine("17 regional VRS checks passed.");
+Console.WriteLine("18 regional VRS checks passed.");
 
 static void Check(bool condition, string name)
 {

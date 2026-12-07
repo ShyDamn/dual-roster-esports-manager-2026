@@ -10,8 +10,9 @@ namespace DualRoster.RegionalVrs;
 internal static class OrganizationVrsPositionView
 {
     internal const string LabelName = "DualRosterVrsPosition";
-    private const int LabelWidth = 248;
-    private const int LabelHeight = 28;
+    private const int LabelWidth = 260;
+    private const int LabelHeight = 20;
+    private const float LabelGap = 2f;
 
     private static void Postfix(OrganizationWindow __instance)
     {
@@ -20,18 +21,22 @@ internal static class OrganizationVrsPositionView
     }
 
     internal static TMP_Text? Label(OrganizationWindow view) =>
-        view.transform.Find(LabelName)?.GetComponentInChildren<TMP_Text>(true);
+        view.GetComponentsInChildren<Transform>(true)
+            .FirstOrDefault(transform => transform.name == LabelName)?.GetComponentInChildren<TMP_Text>(true);
 
     internal static void Renew(OrganizationWindow view)
     {
         var label = Label(view);
+        var source = view._countryText != null ? view._countryText.transform : view._nameText?.transform;
+        if (source == null) return;
         if (label == null)
         {
             if (view._nameText?.font is not { } font) return;
-            label = Create(view, font);
+            label = Create(source, font);
         }
 
         label.text = BuildText(view._team);
+        PlaceBelowCountry(source, label.transform.parent.GetComponent<RectTransform>());
     }
 
     internal static string BuildText(DataTeam? team)
@@ -48,27 +53,34 @@ internal static class OrganizationVrsPositionView
             $"VRS · World #{value.WorldRank} · {region} #{value.RegionalRank}");
     }
 
-    private static TMP_Text Create(OrganizationWindow view, TMP_FontAsset font)
+    private static TMP_Text Create(Transform host, TMP_FontAsset font)
     {
-        var background = NativeUi.Rect(LabelName, view.transform);
+        var background = NativeUi.Rect(LabelName, host);
         var image = background.AddComponent<Image>();
         image.color = new Color(.04f, .055f, .075f, .8f);
         image.raycastTarget = false;
         var layout = background.AddComponent<LayoutElement>();
         layout.ignoreLayout = true;
         var rect = background.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 1);
-        rect.anchoredPosition = new Vector2(-20, -52);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
         rect.sizeDelta = new Vector2(LabelWidth, LabelHeight);
 
-        var text = NativeUi.Label(background.transform,
-            UiText.T("Рейтинг VRS", "VRS standing"), font, 16, LabelHeight);
-        NativeUi.Stretch(text.gameObject, 7, 1, 7, 1);
+        var text = NativeUi.Label(background.transform, UiText.T("Рейтинг VRS", "VRS standing"), font, 15, LabelHeight);
+        NativeUi.Stretch(text.gameObject, 7, 0, 7, 0);
         text.enableWordWrapping = false;
         text.alignment = TextAlignmentOptions.Center;
-        text.fontSizeMin = 12;
+        text.fontSizeMin = 10;
         text.raycastTarget = false;
         return text;
+    }
+
+    private static void PlaceBelowCountry(Transform source, RectTransform background)
+    {
+        if (background.parent != source) background.SetParent(source, false);
+        background.anchorMin = background.anchorMax = new Vector2(0, 0);
+        background.pivot = new Vector2(0, 1);
+        background.anchoredPosition = new Vector2(0, -LabelGap);
+        background.localRotation = Quaternion.identity;
     }
 
     private static string RegionName(VrsRegion region) => region switch
