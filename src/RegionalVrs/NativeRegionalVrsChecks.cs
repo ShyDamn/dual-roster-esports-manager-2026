@@ -1,6 +1,7 @@
 #if DUALROSTER_TESTING
 using System.Diagnostics.CodeAnalysis;
 using DualRoster.Identity;
+using DualRoster.Shared;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +9,7 @@ namespace DualRoster.RegionalVrs;
 
 internal static class NativeRegionalVrsChecks
 {
+
     internal static void Run()
     {
         Check(Plugin.TestMode && File.Exists(Path.Combine(MessagePackStorage.PATH, ".dualroster-fresh-career")),
@@ -49,7 +51,74 @@ internal static class NativeRegionalVrsChecks
         Check(settled is { Length: 32 }, "the native qualification date closes the field at 32 and preserves it across state reload");
         AssertField(initial, settled!, academy.Id);
         AssertSeeds(tournament, settled!);
+        CheckLiveRegionChangesPreserveMajorHistory(tournament, main);
         Plugin.Logger.LogInfo("REGIONAL VRS NATIVE CHECKS PASSED");
+    }
+
+    internal static void RunTeamMenu()
+    {
+        Check(Plugin.TestMode && IsIsolatedCareer(), "the team menu check uses an isolated career copy");
+        var team = GlobalValues.DataTeam ?? throw new InvalidOperationException("The isolated career has no active team.");
+        Check(team.MainSquad is { Count: 5 }, "the active team has a complete starting five");
+
+        Shared.UiText.LanguageProvider = () => "ru";
+        var windows = MainWindows.Instance ?? throw new InvalidOperationException("The native career window is unavailable.");
+        windows.SwitchWindows("squad");
+        var squad = windows._squad.Cast<SquadWindow>();
+        Check(squad.gameObject.activeInHierarchy, "the native squad page opens");
+        squad.OnMoreInfo();
+
+        var view = windows._currentWindow?.TryCast<OrganizationWindow>();
+        Check(view?._team?.Id == team.Id && view.gameObject.activeInHierarchy,
+            "Squad → More Info opens the active team's native organization profile");
+        var label = OrganizationVrsPositionView.Label(view!);
+        Check(label != null && label.gameObject.activeInHierarchy,
+            "the native team profile displays its world and regional VRS label");
+
+        VerifyTeamPosition(view!, label!);
+        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DUALROSTER_UI_SCREENSHOT")))
+            UiPreviewChecks.Begin(() => Check(view.gameObject.activeInHierarchy &&
+                view.transform.Find(OrganizationVrsPositionView.LabelName)?.gameObject.activeInHierarchy == true,
+                "the native team VRS label remains visible after UI preview delay"));
+    }
+
+    private static void VerifyTeamPosition(OrganizationWindow view, TMPro.TMP_Text label)
+    {
+        var team = view._team ?? throw new InvalidOperationException("The native organization profile has no team.");
+        var position = RegionalVrsPosition.Find(team.Id, NativeRegionalMajor.CurrentRosterTable());
+        Check(label.text == OrganizationVrsPositionView.BuildText(team),
+            $"team profile shows the current world and regional VRS position for {team.Id}");
+        if (position is not { } current || team.MainSquad is not { Count: 5 } lineup)
+        {
+            Plugin.Logger.LogInfo("REGIONAL VRS TEAM MENU CHECKS PASSED");
+            return;
+        }
+        Check(current.Region == VrsRegion.Europe, "the original roster starts in European VRS");
+        var originalPlayers = lineup.ToArray();
+        var mongolianPlayers = MongolianPlayerIds();
+        Check(mongolianPlayers.Length == 5, "the career has five distinct Mongolian players for a lineup region transition");
+
+        try
+        {
+            lineup.Clear();
+            foreach (var playerId in mongolianPlayers) lineup.Add(playerId);
+            view.Renew();
+            Check(OrganizationVrsPositionView.Label(view)?.Pointer == label.Pointer,
+                "refresh updates the existing VRS label");
+            var changed = RegionalVrsPosition.Find(team.Id, NativeRegionalMajor.CurrentRosterTable());
+            Check(changed is { Region: VrsRegion.Asia }, "five Mongolian starters put the team into the Asian VRS region");
+            Check(label.text.Contains(UiText.T("Азия", "Asia"), StringComparison.Ordinal),
+                "the renewed team menu displays the current Asian roster region");
+            Check(current.WorldRank == changed!.Value.WorldRank,
+                "changing citizenship-based region does not alter the source world VRS position in the same ranking snapshot");
+        }
+        finally
+        {
+            lineup.Clear();
+            foreach (var playerId in originalPlayers) lineup.Add(playerId);
+            view.Renew();
+        }
+        Plugin.Logger.LogInfo("REGIONAL VRS TEAM MENU CHECKS PASSED");
     }
 
     private static DataTournament FirstMajor()
@@ -108,6 +177,48 @@ internal static class NativeRegionalVrsChecks
         }
     }
 
+    private static void CheckLiveRegionChangesPreserveMajorHistory(DataTournament tournament, DataTeam team)
+    {
+        var store = RegionalMajorStore.Active()!;
+        var original = store.Registrations[tournament.Id].Candidates.Single(roster => roster.Id == team.Id);
+        var lineup = team.MainSquad ?? throw new InvalidOperationException("The invited roster has no current lineup.");
+        var players = lineup.ToArray();
+        var mongolianPlayers = MongolianPlayerIds();
+        Check(mongolianPlayers.Length == 5, "the save has enough distinct Mongolian players to exercise a region change");
+
+        try
+        {
+            lineup.Clear();
+            foreach (var playerId in mongolianPlayers) lineup.Add(playerId);
+            var current = NativeRegionalMajor.CurrentRosterTable().Single(roster => roster.Id == team.Id);
+            Check(current.Region == VrsRegion.Asia, "the five-player main lineup recalculates from Europe to Asia");
+            var saved = store.Registrations[tournament.Id].Candidates.Single(roster => roster.Id == team.Id);
+            Check(saved.Region == original.Region && RegionalInvitePlan.HasSameFive(saved, original.Players),
+                "the accepted Major invitation keeps its saved region and original five players");
+        }
+        finally
+        {
+            lineup.Clear();
+            foreach (var playerId in players) lineup.Add(playerId);
+        }
+    }
+
+    private static string[] MongolianPlayerIds()
+    {
+        var ids = new List<string>(5);
+        var players = DataPlayers.List;
+        if (players == null) return Array.Empty<string>();
+        var count = players.Cast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<DataPlayer>>().Count;
+        for (var index = 0; index < count && ids.Count < 5; index++)
+        {
+            if (players[index] is not { } player ||
+                !string.Equals(player.Country?.Trim(), "Mongolia", StringComparison.OrdinalIgnoreCase) ||
+                ids.Contains(player.Id, StringComparer.Ordinal)) continue;
+            ids.Add(player.Id);
+        }
+        return ids.ToArray();
+    }
+
     internal static void VerifyRankingButtons(HomeWindow_rd2 home)
     {
         home.SetupRanks();
@@ -135,5 +246,9 @@ internal static class NativeRegionalVrsChecks
         if (!condition) throw new InvalidOperationException("Regional VRS: " + label);
         Plugin.Logger.LogInfo("PASS: regional VRS " + label);
     }
+
+    private static bool IsIsolatedCareer() =>
+        File.Exists(Path.Combine(MessagePackStorage.PATH, ".dualroster-test-copy")) ||
+        File.Exists(Path.Combine(MessagePackStorage.PATH, ".dualroster-fresh-career"));
 }
 #endif

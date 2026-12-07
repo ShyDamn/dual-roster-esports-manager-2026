@@ -13,6 +13,26 @@ Check(VrsRegions.ForLineup(["France", "China", "AU", "BR", "Argentina"]) == R.Am
     "A tie between Americas and Asia prefers Americas");
 Check(VrsRegions.ForLineup(["Unknown", "South Africa", "Unknown", "South Africa", "Unknown"]) == null,
     "Unknown citizenship is not assigned to a region");
+var PolishFive = VrsRegions.ForLineup(["Poland", "Poland", "Poland", "Poland", "Poland"]);
+var MongolianFive = VrsRegions.ForLineup(["Mongolia", "Mongolia", "Mongolia", "Mongolia", "Mongolia"]);
+Check(PolishFive == R.Europe && MongolianFive == R.Asia,
+    "Replacing all five Polish starters with Mongolian starters moves the live roster from Europe to Asia");
+
+var standings = new[]
+{
+    new RegionalRoster("europe-a", "europe-a", R.Europe, 1, ["ea1", "ea2", "ea3", "ea4", "ea5"]),
+    new RegionalRoster("asia-a", "asia-a", R.Asia, 2, ["aa1", "aa2", "aa3", "aa4", "aa5"]),
+    new RegionalRoster("owned", "owned", PolishFive!.Value, 3, ["p1", "p2", "p3", "p4", "p5"]),
+    new RegionalRoster("asia-b", "asia-b", R.Asia, 4, ["ab1", "ab2", "ab3", "ab4", "ab5"]),
+};
+var europeanRank = RegionalVrsPosition.Find("owned", standings);
+var updatedStandings = standings.Select(team => team.Id == "owned" ? team with { Region = MongolianFive!.Value } : team);
+var asianRank = RegionalVrsPosition.Find("owned", updatedStandings);
+Check(europeanRank == new RegionalVrsPosition(R.Europe, 3, 2) &&
+    asianRank == new RegionalVrsPosition(R.Asia, 3, 2),
+    "The live team ranking changes region while world position remains sourced from the global VRS order");
+Check(RegionalVrsPosition.Find("incomplete", standings) == null,
+    "An incomplete or unranked team has no regional standing");
 
 var regionPlans = new[] { R.Europe, R.Americas, R.Asia }.SelectMany(region =>
     Enumerable.Range(1, 20).Select(rank => new RegionalRoster(region + "-" + rank, region + "-" + rank, region,
@@ -45,7 +65,7 @@ var earned = MajorRegionalQuotas.FromPrevious([R.Americas, R.Americas, R.Asia, R
     [R.Americas, R.Asia, R.Asia, R.Europe, R.Europe, R.Europe, R.Europe, R.Europe]);
 Check(earned?.For(R.Asia, 2) == 2 && earned.For(R.Americas, 3) == 1 && earned.For(R.Europe, 1) == 6,
     "The next simulated Major inherits earned stages and fixed Stage 1 slots");
-Console.WriteLine("14 regional VRS checks passed.");
+Console.WriteLine("17 regional VRS checks passed.");
 
 static void Check(bool condition, string name)
 {

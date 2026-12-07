@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../../src/RegionalVrs/VrsRegion.cs" Link="VrsRegion.cs" />
     <Compile Include="../../src/RegionalVrs/RegionalInvitePlan.cs" Link="RegionalInvitePlan.cs" />
+    <Compile Include="../../src/RegionalVrs/RegionalVrsPosition.cs" Link="RegionalVrsPosition.cs" />
   </ItemGroup>
 </Project>
