@@ -1,3 +1,12 @@
+Dual Roster 0.9.11
+Windows x64, Esports Manager 2026 Steam build 27263881
+Regenerated IL2CPP 106 bindings with native names preserved. The previous
+mod correctly stopped before startup when Steam replaced both native files.
+The release gameplay DLL loaded on the updated test client. The release loader
+opened the 2030-08-18 Phantom copy and the Squad and Tournaments screens.
+All 47 managed package checks passed. The installed launcher verified the new
+pair under 32-bit and 64-bit Windows PowerShell, with the live save hash intact.
+
 Dual Roster 0.9.10
 Windows x64, Esports Manager 2026 Steam build 27228874
 Verified the game assembly and IL2CPP metadata as a pair. The exact production

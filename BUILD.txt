@@ -1,4 +1,4 @@
-﻿Dual Roster 0.9.10 — source build
+﻿Dual Roster 0.9.11 — source build
 
 Русский: установите совместимый Workshop-пакет и .NET SDK 10.
 Запустите Build.ps1 -GamePath '<папка игры>'. Результат находится в build/.
@@ -31,6 +31,10 @@ records Schema=1, GameBuild and Version. GameHash identifies GameAssembly.dll.
 GameMetadataHash identifies EsportsManager_Data/il2cpp_data/Metadata/global-metadata.dat.
 After a native update, regenerate interop for that pair, update shared/GameCompatibility.cs
 and the installer fingerprints, rebuild both DLLs, and test on a copy before release.
+Generate the wrapper assemblies with Il2CppInterop CLI's --passthrough-names.
+The Major seed patch resolves a compiler-generated comparator by its exact name.
+Replace the full interop directory when testing a new build so it contains no
+wrappers for assemblies removed from the game.
 Local installations use DualRoster/local-runtime/runtime rather than the BepInEx
 plugins directory. The local receipt binds the runtime manifest, DLL, loader and
 interop to that exact game build.
