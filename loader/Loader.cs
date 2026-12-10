@@ -2,13 +2,12 @@
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
-using System.Security.Cryptography;
 using UnityEngine;
 using DualRoster.Shared;
 
 namespace DualRoster.Workshop;
 
-[BepInPlugin("local.dualroster.workshop", "Dual Roster Workshop Loader", "0.4.3")]
+[BepInPlugin("local.dualroster.workshop", "Dual Roster Workshop Loader", "0.4.4")]
 public sealed class Loader : BasePlugin
 {
     internal const string GameplayId = "local.dualroster.em2026";
@@ -27,10 +26,7 @@ public sealed class Loader : BasePlugin
     public override void Load()
     {
         Logger = Log;
-        using var stream = File.OpenRead(Path.Combine(Paths.GameRootPath, "GameAssembly.dll"));
-        using var sha = SHA256.Create();
-        if (Convert.ToHexString(sha.ComputeHash(stream)) != WorkshopPackage.GameHash)
-            throw new NotSupportedException($"Workshop loader requires Steam build {GameCompatibility.SteamBuild}. Update the loader after a game update.");
+        GameCompatibility.RequireExactBuild(Paths.GameRootPath, "Workshop loader");
         UiText.LanguageProvider = GameLocale.Code;
 #if DUALROSTER_TESTING
         Application.runInBackground = true;
@@ -40,7 +36,13 @@ public sealed class Loader : BasePlugin
         MessagePackStorage.PATH = Path.GetFullPath(testSave);
         JSONStorage.PATH = Path.GetFullPath(testSave);
 #endif
-        new Harmony("local.dualroster.workshop").PatchAll(typeof(Loader).Assembly);
+        var harmony = new Harmony("local.dualroster.workshop");
+        try { harmony.PatchAll(typeof(Loader).Assembly); }
+        catch
+        {
+            harmony.UnpatchSelf();
+            throw;
+        }
         Poller = AddComponent<WorkshopPoller>();
         AddComponent<LoaderStatus>();
         AddComponent<CareerGate>();
@@ -72,6 +74,7 @@ public sealed class WorkshopPoller : MonoBehaviour
     private float _nextPoll;
     private bool _finished, _downloadRequested;
     private bool _attemptedPlugin;
+    private bool _checkedLocal;
     private string _previousStatus = "";
 
     public void Update()
@@ -96,6 +99,15 @@ public sealed class WorkshopPoller : MonoBehaviour
                 SetPhase(LoaderPhase.Ready);
                 _finished = true;
                 return;
+            }
+            if (!_checkedLocal)
+            {
+                _checkedLocal = true;
+                if (LocalGameplayPackage.TryRead(Paths.GameRootPath) is { } local)
+                {
+                    LoadVerifiedPackage(local.Package, local.Root, true);
+                    return;
+                }
             }
             uint flags;
             string directory;
@@ -135,16 +147,7 @@ public sealed class WorkshopPoller : MonoBehaviour
                     return;
             }
             var package = WorkshopPackage.Read(directory);
-            var snapshot = package.Snapshot(directory, Path.Combine(Paths.CachePath, "DualRosterWorkshop"));
-            // Snapshot contains just the verified gameplay DLL, never arbitrary Workshop plugins.
-            _attemptedPlugin = true;
-            var loaded = IL2CPPChainloader.Instance.LoadPlugins(snapshot);
-            _finished = true; // A partially applied plugin must never be retried in this process.
-            if (!loaded.Any(p => p.Metadata.GUID == Loader.GameplayId))
-                throw new InvalidOperationException("Gameplay plugin did not load. See BepInEx/LogOutput.log.");
-            Loader.ActiveVersion = package.Version;
-            SetPhase(LoaderPhase.Ready);
-            Loader.Logger.LogInfo($"Loaded subscribed Workshop item {WorkshopPackage.ItemId}, version {package.Version}, SHA256 {package.Sha256} from {directory}");
+            LoadVerifiedPackage(package, directory, false);
         }
         catch (Exception e)
         {
@@ -154,10 +157,25 @@ public sealed class WorkshopPoller : MonoBehaviour
         }
     }
 
+    private void LoadVerifiedPackage(WorkshopPackage package, string directory, bool local)
+    {
+        var snapshot = package.Snapshot(directory, Path.Combine(Paths.CachePath, "DualRosterWorkshop"));
+        // Snapshot contains only the verified gameplay DLL.
+        _attemptedPlugin = true;
+        _finished = true;
+        var loaded = IL2CPPChainloader.Instance.LoadPlugins(snapshot);
+        if (!loaded.Any(p => p.Metadata.GUID == Loader.GameplayId))
+            throw new InvalidOperationException("Gameplay plugin did not load. See BepInEx/LogOutput.log.");
+        Loader.ActiveVersion = package.Version;
+        SetPhase(LoaderPhase.Ready);
+        var source = local ? "verified local runtime" : $"subscribed Workshop item {WorkshopPackage.ItemId}";
+        Loader.Logger.LogInfo($"Loaded {source}, version {package.Version}, SHA256 {package.Sha256} from {directory}");
+    }
+
     internal void Retry()
     {
         if (_attemptedPlugin || Loader.CareerStarted) return;
-        _finished = false; _downloadRequested = false; TryLoad();
+        _finished = false; _downloadRequested = false; _checkedLocal = false; TryLoad();
     }
     [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
     private void SetPhase(LoaderPhase phase)

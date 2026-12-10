@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using BepInEx;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
@@ -14,7 +13,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.9.9";
+    public const string Version = "0.9.10";
     public const string SupportedHash = GameCompatibility.AssemblySha256;
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
@@ -23,10 +22,7 @@ public sealed class Plugin : BasePlugin
     public override void Load()
     {
         Logger = Log;
-        using var game = File.OpenRead(Path.Combine(Paths.GameRootPath, "GameAssembly.dll"));
-        using var sha = SHA256.Create();
-        if (Convert.ToHexString(sha.ComputeHash(game)) != SupportedHash)
-            throw new NotSupportedException($"Dual Roster {Version} requires Steam build {GameCompatibility.SteamBuild}. No gameplay patches applied.");
+        GameCompatibility.RequireExactBuild(Paths.GameRootPath, $"Dual Roster {Version}");
         SingleRosterMajor = Config.Bind("Tournament rules", "Single roster per organization at Majors", false,
             "Block the second manual Major entry from your organization. Applies to future entries.");
         IdentityMedia.WorkshopImageRecovery.Initialize(Config);
@@ -57,7 +53,13 @@ public sealed class Plugin : BasePlugin
         }
 
         NativeUi.RegisterPageScope();
-        new Harmony(Id).PatchAll(typeof(Plugin).Assembly);
+        var harmony = new Harmony(Id);
+        try { harmony.PatchAll(typeof(Plugin).Assembly); }
+        catch
+        {
+            harmony.UnpatchSelf();
+            throw;
+        }
         IdentityMedia.WorkshopImageRecovery.Refresh();
         AddComponent<RosterPanel>();
         AddComponent<CareerLocaleMonitor>();
