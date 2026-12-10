@@ -8,7 +8,7 @@ using DualRoster.Shared;
 
 namespace DualRoster.Workshop;
 
-[BepInPlugin("local.dualroster.workshop", "Dual Roster Workshop Loader", "0.4.2")]
+[BepInPlugin("local.dualroster.workshop", "Dual Roster Workshop Loader", "0.4.3")]
 public sealed class Loader : BasePlugin
 {
     internal const string GameplayId = "local.dualroster.em2026";
@@ -27,11 +27,11 @@ public sealed class Loader : BasePlugin
     public override void Load()
     {
         Logger = Log;
-        UiText.LanguageProvider = GameLocale.Code;
         using var stream = File.OpenRead(Path.Combine(Paths.GameRootPath, "GameAssembly.dll"));
         using var sha = SHA256.Create();
         if (Convert.ToHexString(sha.ComputeHash(stream)) != WorkshopPackage.GameHash)
-            throw new NotSupportedException("Workshop loader requires Steam build 26012398. Update the loader after a game update.");
+            throw new NotSupportedException($"Workshop loader requires Steam build {GameCompatibility.SteamBuild}. Update the loader after a game update.");
+        UiText.LanguageProvider = GameLocale.Code;
 #if DUALROSTER_TESTING
         Application.runInBackground = true;
         var testSave = Environment.GetEnvironmentVariable("DUALROSTER_TEST_SAVE");

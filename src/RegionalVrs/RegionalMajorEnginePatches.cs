@@ -104,9 +104,14 @@ internal static class RegionalMajorSeedScope
     private static void Finalizer(IReadOnlyDictionary<string, int>? __state) => Stages = __state;
 }
 
-[HarmonyPatch(typeof(DataTournament.__c), nameof(DataTournament.__c._MajorSeed_b__71_0))]
+[HarmonyPatch]
 internal static class RegionalMajorSeedSortPatch
 {
+    private static System.Reflection.MethodBase TargetMethod() =>
+        AccessTools.Method(AccessTools.Inner(typeof(DataTournament), "<>c"), "<MajorSeed>b__71_0",
+            new[] { typeof(TeamTournamentRecord), typeof(TeamTournamentRecord) })
+        ?? throw new MissingMethodException("The validated native Major seed comparator is unavailable.");
+
     private static bool Prefix(TeamTournamentRecord x, TeamTournamentRecord y, ref int __result)
     {
         if (RegionalMajorSeedScope.Stages is not { } stages || x == null || y == null) return true;

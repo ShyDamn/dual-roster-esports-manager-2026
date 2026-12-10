@@ -5,5 +5,6 @@
     <Compile Include="Program.cs" />
     <Compile Include="../loader/CareerGatePolicy.cs" Link="CareerGatePolicy.cs" />
     <Compile Include="../shared/UiText.cs" Link="UiText.cs" />
+    <Compile Include="../shared/GameCompatibility.cs" Link="GameCompatibility.cs" />
   </ItemGroup>
 </Project>

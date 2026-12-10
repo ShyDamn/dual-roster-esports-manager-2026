@@ -45,6 +45,28 @@ $result=Invoke-DrUpdate $fixture.Package $fixture.Game $fixture.Save
 Check ($result.SkippedOlderPackage -and $result.Changed -eq 0) 'Older Workshop delivery never downgrades newer compatible components'
 Check ([IO.File]::ReadAllText($fixture.Target) -eq 'old loader' -and !(Test-Path (Join-Path $fixture.Game 'DualRosterBackups'))) 'Skipping an older package leaves files and career untouched'
 
+$fixture=Fixture 'verified-local'
+$gameHash=Get-DrHash (Join-Path $fixture.Game 'GameAssembly.dll')
+$localFiles=@{
+    LocalGameplaySha256='BepInEx\plugins\DualRosterLocalUpdate\DualRoster.dll'
+    LocalLoaderSha256='BepInEx\plugins\DualRosterWorkshop\DualRoster.Workshop.dll'
+    LocalInteropSha256='BepInEx\interop\EsportsManager.dll'
+}
+$receipt=@{Schema=1;GameHash=$gameHash;Version='0.9.9'}
+foreach($name in $localFiles.Keys) {
+    $component=Get-DrInside $fixture.Game $localFiles[$name]
+    New-Item -ItemType Directory -Path (Split-Path $component) -Force | Out-Null
+    [IO.File]::WriteAllText($component,$name)
+    $receipt[$name]=Get-DrHash $component
+}
+$compatibility=Get-DrInside $fixture.Game 'DualRoster\compatibility.json'
+New-Item -ItemType Directory -Path (Split-Path $compatibility) -Force | Out-Null
+$receipt | ConvertTo-Json | Set-Content -LiteralPath $compatibility -Encoding UTF8
+Check ((Get-DrLocalVersion $fixture.Game $gameHash) -eq '0.9.9') 'Verified local install can start without the old Workshop package'
+Check (!(Get-DrLocalVersion $fixture.Game ('F'*64))) 'Local install is bound to its exact game fingerprint'
+[IO.File]::WriteAllText((Get-DrInside $fixture.Game $localFiles.LocalInteropSha256),'stale bindings')
+Check (!(Get-DrLocalVersion $fixture.Game $gameHash)) 'Inconsistent local bindings are rejected'
+
 $fixture=Fixture 'wrong-game'
 [IO.File]::WriteAllText((Join-Path $fixture.Game 'GameAssembly.dll'),'another build')
 Reject { Invoke-DrUpdate $fixture.Package $fixture.Game $fixture.Save } 'Unknown game build rejected'

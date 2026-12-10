@@ -119,7 +119,7 @@ internal sealed class CoachPlayersScope : IDisposable
         foreach (var id in plan.Entry.Core) main.Add(id == plan.Entry.InjuredId ? plan.Entry.Identity.Id : id);
         foreach (var id in _full) full.Add(id);
         if (!full.Contains(plan.Entry.Identity.Id)) full.Add(plan.Entry.Identity.Id);
-        _team._MainSquad_k__BackingField = main;
+        RosterRules.NativeMainSquad.SetWithoutNotification(_team, main);
         _team.FullSquad = full;
     }
 
@@ -130,7 +130,7 @@ internal sealed class CoachPlayersScope : IDisposable
         try
         {
             if (_team == null) return;
-            _team._MainSquad_k__BackingField = _main;
+            RosterRules.NativeMainSquad.SetWithoutNotification(_team, _main);
             _team.FullSquad = _full;
         }
         finally

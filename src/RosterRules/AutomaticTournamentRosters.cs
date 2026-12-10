@@ -115,7 +115,7 @@ internal static class AutomaticTournamentRosters
         foreach (var id in playing) list.Add(id);
         // A simulated match borrows the roster without firing the native lineup change event.
         return new TemporarySquadScope<NativeIds>(before, reserves, list,
-            current => team._MainSquad_k__BackingField = current, current => team.FullSquad = current);
+            current => NativeMainSquad.SetWithoutNotification(team, current), current => team.FullSquad = current);
     }
 
     private static TournamentRosterMode Mode(DataTournament tournament) => tournament.Tier == TournamentType.Major

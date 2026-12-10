@@ -69,12 +69,15 @@ try {
         $known=$installed.Schema -eq 1 -and $installed.GameHash -eq $currentHash
     }
     Repair-DrInterruptedUpdate $GameRoot
-    if(-not ('DualRosterSteam' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'SteamBridge.cs') }
-    $native=Get-DrInside $GameRoot 'EsportsManager_Data\Plugins\x86_64\steam_api64.dll'
-    if([DualRosterSteam]::LoadLibrary($native) -eq [IntPtr]::Zero) { throw 'Cannot load the installed Steam API.' }
+    $localVersion=Get-DrLocalVersion $GameRoot $currentHash
     $env:SteamAppId='2749950'
-    $steamInitialized=[DualRosterSteam]::SteamAPI_Init()
     $package=$null
+    if(!$localVersion) {
+        if(-not ('DualRosterSteam' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'SteamBridge.cs') }
+        $native=Get-DrInside $GameRoot 'EsportsManager_Data\Plugins\x86_64\steam_api64.dll'
+        if([DualRosterSteam]::LoadLibrary($native) -eq [IntPtr]::Zero) { throw 'Cannot load the installed Steam API.' }
+        $steamInitialized=[DualRosterSteam]::SteamAPI_Init()
+    }
     if($steamInitialized) {
         $ugc=[DualRosterSteam]::SteamAPI_SteamUGC_v020()
         if($ugc -eq [IntPtr]::Zero) { throw 'Steam Workshop is unavailable.' }
@@ -95,7 +98,8 @@ try {
             if($state -band 1) { $package=[DualRosterSteam]::Folder($ugc,$item) }
         }
     }
-    if($package) {
+    if($localVersion) { Log ("Ready: local version="+$localVersion+" verified for game "+$currentHash) }
+    elseif($package) {
         if($label) { $label.Text=(Say 'Проверка совместимости и установка компонентов. При изменениях сохраняются копии файлов и карьеры.' 'Checking compatibility and installing components. Changed files and career data are backed up.') }
         Pump
         $saveRoot=Join-Path $env:USERPROFILE 'AppData\LocalLow\NeuronaGames\EsportsManager\Save'

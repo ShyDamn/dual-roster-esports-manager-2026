@@ -25,6 +25,26 @@ function Get-DrInside([string]$Root,[string]$Relative) {
 function Test-DrAllowed([string]$Path) {
     return $Path -match '^(BepInEx\\(interop\\[A-Za-z0-9._-]+|core\\[A-Za-z0-9._-]+\.dll|plugins\\DualRosterWorkshop\\DualRoster\.Workshop\.dll)|DualRoster\\(Launch\.ps1|Update\.Core\.ps1|SteamBridge\.cs|compatibility\.json))$'
 }
+function Get-DrLocalVersion([string]$GameRoot,[string]$GameHash) {
+    $receiptPath=Get-DrInside $GameRoot 'DualRoster\compatibility.json'
+    if(!(Test-Path -LiteralPath $receiptPath -PathType Leaf) -or (Get-Item -LiteralPath $receiptPath).Length -gt 16384) { return }
+    $receipt=Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
+    if(!$receipt.PSObject.Properties['LocalGameplaySha256'] -or $receipt.Schema -ne 1 -or $receipt.GameHash -ne $GameHash) { return }
+    $version=[version]'0.0'
+    if(![version]::TryParse([string]$receipt.Version,[ref]$version)) { return }
+    $files=@{
+        LocalGameplaySha256='BepInEx\plugins\DualRosterLocalUpdate\DualRoster.dll'
+        LocalLoaderSha256='BepInEx\plugins\DualRosterWorkshop\DualRoster.Workshop.dll'
+        LocalInteropSha256='BepInEx\interop\EsportsManager.dll'
+    }
+    foreach($name in $files.Keys) {
+        $property=$receipt.PSObject.Properties[$name]
+        if(!$property -or $property.Value -notmatch '^[A-Fa-f0-9]{64}$') { return }
+        $target=Get-DrInside $GameRoot $files[$name]
+        if(!(Test-Path -LiteralPath $target -PathType Leaf) -or (Get-DrHash $target) -ne $property.Value) { return }
+    }
+    return $receipt.Version
+}
 function Read-DrPackage([string]$Package,[string]$GameRoot) {
     $manifestPath=Get-DrInside $Package 'runtime\workshop-loader.json'
     if((Get-Item -LiteralPath $manifestPath).Length -gt 16384) { throw 'Invalid package manifest size.' }
