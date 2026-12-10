@@ -107,9 +107,12 @@ internal static class AutomaticTournamentRosters
         var before = team.MainSquad;
         var reserves = team.FullSquad;
         var membership = reserves.ToArray().ToHashSet(StringComparer.Ordinal);
-        var declared = new DeclaredFive(record.RegisteredCorePlayerIds, record.EmergencySubstitutePlayerId);
+        var visa = LanVisas.NativeVisaPlans.ForMatch(team, record);
+        var declared = new DeclaredFive(record.RegisteredCorePlayerIds,
+            visa == null ? record.EmergencySubstitutePlayerId : visa.Value.Reserve);
         var playing = declared.Field(before.ToArray(),
-            id => membership.Contains(id) && DataPlayers.Get(id) is { } player &&
+            id => (visa == null || visa.Value.Decision.CanPlay(id)) &&
+                membership.Contains(id) && DataPlayers.Get(id) is { } player &&
                 player.TeamId == team.Id && player.PhysicalStatus?.CurrentStatus == PhysicalStatusType.Active);
         var list = new NativeIds();
         foreach (var id in playing) list.Add(id);

@@ -1,3 +1,4 @@
+using DualRoster.LanVisas;
 using DualRoster.Shared;
 using TMPro;
 using UnityEngine;
@@ -73,10 +74,12 @@ internal sealed class NativeTournamentEntries
     private sealed class RosterEntry
     {
         private readonly GameObject _column;
-        private readonly TMP_Text _status, _entryLabel;
-        private readonly Button _entry;
+        private readonly TMP_Text _status, _entryLabel, _visaLabel;
+        private readonly Button _entry, _visa;
         private readonly bool _academy;
         private readonly CoachStandIns.CoachStandInView _coach;
+        private DataTeam? _team;
+        private (string Tournament, string Team, long Day, bool Registered, int Revision)? _visaState;
 
         internal RosterEntry(Transform parent, TMP_FontAsset font, bool academy, Action entry, TournamentOverview overview)
         {
@@ -91,10 +94,23 @@ internal sealed class NativeTournamentEntries
             _entry = NativeUi.Button(actions.transform, "", font, entry, height: 38);
             _entryLabel = _entry.GetComponentInChildren<TMP_Text>();
             _coach = new CoachStandIns.CoachStandInView(actions.transform, font, overview);
+            _visa = NativeUi.Button(actions.transform, "", font, () =>
+            {
+                if (overview._tournament is { State: TournamentState.Registration } tournament && _team is { } team)
+                    TournamentVisaActionPatch.Open(overview, tournament, team, TournamentVisaActionPatch.Title(_academy));
+            }, height: 38);
+            _visa.name = TournamentVisaActionPatch.InlineControlName;
+            _visaLabel = _visa.GetComponentInChildren<TMP_Text>();
+            var visaLayout = _visa.GetComponent<LayoutElement>();
+            visaLayout.minWidth = 76;
+            visaLayout.preferredWidth = 84;
+            visaLayout.flexibleWidth = 0;
+            _visa.gameObject.SetActive(false);
         }
 
         internal void Refresh(DataTournament tournament, DataTeam? team)
         {
+            _team = team;
             _column.SetActive(team != null);
             if (team == null) return;
 
@@ -108,6 +124,13 @@ internal sealed class NativeTournamentEntries
             _entry.interactable = registered || reason == null;
             _entry.targetGraphic.color = registered ? new Color(.16f, .20f, .27f, 1) : new Color(.05f, .39f, .36f, 1);
             _coach.Refresh(tournament, team);
+            var visaState = (tournament.Id, team.Id, GlobalValues.CurrentDate.Ticks, registered, TournamentVisaActionPatch.NoticeRevision);
+            if (_visaState != visaState)
+            {
+                _visaState = visaState;
+                _visa.gameObject.SetActive(registered && TournamentVisaActionPatch.CanShow(tournament, team));
+            }
+            if (_visa.gameObject.activeSelf) _visaLabel.text = UiText.T("Визы", "Visas");
         }
     }
 }

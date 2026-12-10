@@ -119,9 +119,13 @@ internal static class NativeRegionalMajor
         var existing = new Dictionary<string, TeamTournamentState>(StringComparer.Ordinal);
         foreach (var entry in participants) existing.Add(entry.Key, entry.Value);
         var calendar = new AiTournamentCalendar(tournament);
-        var valid = state.Candidates.Where(team => CanTakeClosedSeat(team, existing.ContainsKey(team.Id), calendar))
+        var valid = state.Candidates.Where(team => CanTakeClosedSeat(team, existing.ContainsKey(team.Id), calendar)).ToArray();
+        var eligibleIds = valid.Select(team => team.Id).ToHashSet(StringComparer.Ordinal);
+        var visaCleared = valid.Where(team => LanVisas.NativeVisaPlans.CanClearAiMajorRoster(tournament, team))
             .Select(team => team.Id).ToHashSet(StringComparer.Ordinal);
-        var chosen = plan.Resolve(team => valid.Contains(team.Id));
+        var standard = plan.Resolve(team => eligibleIds.Contains(team.Id));
+        var chosen = visaCleared.SetEquals(eligibleIds) ? standard :
+            plan.Resolve(team => visaCleared.Contains(team.Id)) ?? standard;
         if (chosen == null)
         {
             Plugin.Logger.LogWarning($"Regional Major {tournament.Id} has no complete same-region reserve field.");
@@ -143,6 +147,8 @@ internal static class NativeRegionalMajor
             store.Registrations[tournament.Id] = state;
             throw;
         }
+        if (standard != null && !ReferenceEquals(chosen, standard))
+            LanVisas.NativeVisaPlans.ReportMajorReplacements(tournament, standard, chosen, visaCleared);
         Plugin.Logger.LogInfo($"Regional Major field locked: {tournament.Id}, {FormatField(field)}.");
     }
 
