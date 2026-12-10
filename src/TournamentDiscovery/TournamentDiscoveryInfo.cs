@@ -42,8 +42,8 @@ internal static class TournamentDiscoveryInfo
         DiscoveryAccess.EuropeOpen => compact ? UiText.T("Европа · Открытый", "Europe · Open")
             : UiText.T("Европа · Открытая регистрация", "Europe · Open registration"),
         DiscoveryAccess.EuropeQualifier => UiText.T("Европа · По итогам кубков", "Europe · Cup qualification"),
-        DiscoveryAccess.NationalOpen => compact ? UiText.T("Национальный · Заявка", "National · Entry")
-            : UiText.T("Национальные клубы · Добровольная заявка", "National clubs · Voluntary entry"),
+        DiscoveryAccess.NationalOpen => compact ? UiText.T("Сборные стран", "National teams")
+            : UiText.T("Сборные стран · Вызов игроков", "National teams · Player call-ups"),
         DiscoveryAccess.RegionalInvites => UiText.T("Приглашения по VRS регионов", "Regional VRS invites"),
         DiscoveryAccess.WorldInvites => UiText.T("Мировой · Приглашения по VRS", "Global · VRS invites"),
         DiscoveryAccess.WorldQualifier => UiText.T("Мировой · VRS и отбор", "Global · VRS and qualification"),

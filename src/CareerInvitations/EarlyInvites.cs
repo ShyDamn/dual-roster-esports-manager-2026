@@ -23,7 +23,7 @@ internal static class EarlyInvites
 
     internal static IReadOnlyList<string>? TryGetInvitedCore(DataTournament tournament, DataTeam team)
     {
-        if (NationalWorldCupPolicy.IsEwcTournament(tournament)) return null;
+        if (NationalWorldCupPolicy.IsNewFormatEvent(tournament)) return null;
         if (Find(tournament) is { } offer)
             return (Today.Ticks <= offer.Deadline && !offer.Replies.ContainsKey(team.Id) || offer.Accepted(team))
                 ? offer.InvitationOf(team)?.Core : null;
@@ -31,11 +31,11 @@ internal static class EarlyInvites
     }
 
     internal static Dictionary<string, int>? FrozenAiOrder(DataTournament tournament) =>
-        NationalWorldCupPolicy.IsEwcTournament(tournament) ? null : Find(tournament)?.AiOrder;
+        NationalWorldCupPolicy.IsNewFormatEvent(tournament) ? null : Find(tournament)?.AiOrder;
 
     internal static RecordedInvitation? ForDiscovery(DataTournament tournament, DataTeam team)
     {
-        if (NationalWorldCupPolicy.IsEwcTournament(tournament)) return null;
+        if (NationalWorldCupPolicy.IsNewFormatEvent(tournament)) return null;
         if (Find(tournament) is not { } invitation) return null;
         int? worldRank = invitation.AiOrder?.TryGetValue(team.Id, out var index) == true ? index + 1 : null;
         return new RecordedInvitation(invitation.Snapshot, worldRank, invitation.InvitationOf(team) != null,
@@ -165,7 +165,7 @@ internal static class EarlyInvites
 
     internal static void ApplyAtRegistration(TournamentEngine engine, DataTournament tournament)
     {
-        if (NationalWorldCupPolicy.IsEwcTournament(tournament)) return;
+        if (NationalWorldCupPolicy.IsNewFormatEvent(tournament)) return;
         if (Find(tournament) is not { } offer) return;
         foreach (var roster in offer.Teams)
         {
@@ -180,7 +180,7 @@ internal static class EarlyInvites
 
     internal static bool? Eligibility(DataTournament? tournament, DataTeam? team)
     {
-        if (NationalWorldCupPolicy.IsEwcTournament(tournament)) return null;
+        if (NationalWorldCupPolicy.IsNewFormatEvent(tournament)) return null;
         if (tournament is not { State: TournamentState.Registration } || Find(tournament) is not { } offer) return null;
         team ??= GlobalValues.DataTeam;
         if (team == null || !Rules.IsPlayerTeam(team)) return null;
@@ -195,7 +195,7 @@ internal static class EarlyInvites
             content.ForAcademy == academy && content.TournamentData?.Id == tournament.Id);
     }
 
-    private static bool SupportsEarly(DataTournament? tournament) => !NationalWorldCupPolicy.IsEwcTournament(tournament) &&
+    private static bool SupportsEarly(DataTournament? tournament) => !NationalWorldCupPolicy.IsNewFormatEvent(tournament) &&
         tournament is { HasSchedule: true } &&
         (tournament is { Tier: TournamentType.Major, ParticipantCountTarget: 32 } ||
          tournament.Tier == TournamentType.T1 && !CareerQualifiers.LinkedQualifierRuntime.IsManaged(tournament));
@@ -209,7 +209,7 @@ internal static class EarlyInvites
     }
 
     private static EarlyEventInvitation? Find(DataTournament tournament) =>
-        !NationalWorldCupPolicy.IsEwcTournament(tournament) && RegionalMajorStore.Active() is { } store &&
+        !NationalWorldCupPolicy.IsNewFormatEvent(tournament) && RegionalMajorStore.Active() is { } store &&
         store.EarlyInvitations.TryGetValue(tournament.Id, out var offer) && offer.Starts == tournament.DateStart.Ticks &&
         offer.Snapshot <= Today.Ticks ? offer : null;
 

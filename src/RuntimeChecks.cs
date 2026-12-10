@@ -20,10 +20,12 @@ internal static class RuntimeChecks
         }
         if (advanced == "native-phantom-real-calendar") { RealTournamentCalendar.RealTournamentCalendarChecks.RunFutureSeasons(); return; }
         if (advanced == "native-phantom-vrs-team") { RegionalVrs.NativeRegionalVrsChecks.RunTeamMenu(); return; }
-        if (advanced == "native-phantom-national-ewc") { NationalWorldCup.NationalWorldCupNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-vrs-impact") { RegionalVrs.VrsImpactNativeChecks.Run(); return; }
         if (advanced == "native-phantom-major-entry") { RegionalVrs.NativeMajorEntryChecks.Run(); return; }
         if (advanced == "native-phantom-national-youth") { NationalYouth.NationalYouthNativeChecks.Run(); return; }
         if (advanced == "native-phantom-loan-recall") { LoanRecall.LoanRecallNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-event-loan") { EventLoans.EventLoanNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-lan-visas") { LanVisas.NativeVisaChecks.Run(); return; }
         if (advanced == "native-phantom-staff-intake") { StaffIntake.StaffIntakeNativeChecks.Run(); return; }
         if (advanced == "native-phantom-staff-intake-reload") { StaffIntake.StaffIntakeNativeChecks.Reload(); return; }
         if (advanced == "native-phantom-compatibility") { CheckUpdatedCareer(); return; }

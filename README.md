@@ -58,7 +58,7 @@ Dual Roster позволяет заявить основу и академию �
 - В «Турнирах» фильтр «Допуск» показывает события, доступные основе, академии или любому из составов. Отдельно можно посмотреть свои заявки и участие.
 - Мировая и региональная позиции VRS видны в блоке «Инфо о команде» в «Составе» и в профиле организации. Текущий регион определяется гражданством активной пятёрки. Три монгольских игрока, казахстанец и австралиец образуют состав региона Азия. Уже выданное приглашение опирается на записанный на дату среза состав.
 - На мейджор можно заявиться, пока идёт другой турнир, если он заканчивается до приезда к своему этапу. Обзор мейджора показывает этап, первый матч и дату приезда по зафиксированному приглашению.
-- В карьере Esports World Cup принимает клубы, у которых все пять игроков основы представляют страну клуба. Заявка добровольная.
+- Esports World Cup использует клубные заявки. Для сборных в карьере есть отдельный Esports Nations Cup.
 - В календарь добавлены 26 событий с опубликованными датами на 2028 год, включая оба окна мейджоров, и семь турниров ESL на 2029 год. Для загруженной карьеры обновляются будущие турниры до регистрации и приглашений. Даты финалов берутся из анонсов. Старт, отбор и сетку рассчитывает игра.
 - Десять направлений найма игроков и штаба можно настроить в разделе `Recruitment` конфигурации мода. Два направления дают отказ, остальные повышают зарплатный ориентир на 10%, 25% или 40%. Старые значения по умолчанию обновляются автоматически, пользовательские строки сохраняются.
 
@@ -68,9 +68,17 @@ Dual Roster позволяет заявить основу и академию �
 - В первый доступный квартал карьеры и далее в начале каждого квартала рынок пополняет позиции с дефицитом свободных специалистов. Приоритет получают нужные роли в стране клуба, включая психологов.
 - Победы однородных национальных составов на мейджорах и турнирах T1–T2 постепенно повышают долю молодых игроков из этой страны в штатной генерации. Эффект начинается через несколько месяцев, со временем спадает и может дать местного новичка с высоким потенциалом.
 
+### Карьера в 0.10.0
+
+- В Esports Nations Cup участвуют 24 временные сборные из игроков разных клубов и свободных агентов. Восемь стран попадают в основной этап напрямую, ещё 16 разыгрывают восемь мест. Клуб отвечает на вызов игроков в почте. Если сборная входит в топ-16, пользовательская основа или академия получает компенсацию за игроков, которых она отпустила.
+- По международным LAN с риском для заявленной пятёрки приходит письмо. В обзоре турнира можно подтвердить допущенного запасного. До жеребьёвки Мажора при снятии команды ИИ место может перейти следующей подходящей команде.
+- В переговорах по аренде можно выбрать турнир. Игрок возвращается через штатный механизм после окончания выбранного события. Цена остаётся предметом переговоров.
+- В профиле клуба «Пакетный выкуп» открывает штатную сделку. Если доступны трое игроков одной рейтинговой пятёрки, они предлагаются вместе. В окне видно, сколько игроков из одного ядра входит в пакет.
+- Подсказка к изменению VRS объясняет вес серии и даёт пример апсета. Прогноз и пересчёт очных результатов используют одну формулу.
+
 ### Установка
 
-Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Версия 0.9.11 рассчитана на Windows x64 и Steam build `27263881`.
+Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Версия 0.10.0 рассчитана на Windows x64 и Steam build `27263881`.
 
 После обновления Steam лаунчер проверяет отпечатки GameAssembly и IL2CPP metadata и подхватывает совместимый пакет по подписке. Если пакет ещё недоступен, можно закрыть окно или подтвердить запуск обычной игры. Перед запуском без мода лаунчер сохраняет копию действующих сохранений в `DualRosterBackups`.
 
@@ -132,7 +140,7 @@ Open your club's profile from Squad and choose Name and logo. Edit the full and 
 - Use the Entry filters in Tournaments to show events open to the main roster, the academy, or either squad. Another option shows your entries and active participation.
 - Global and regional VRS positions appear in Team Info on the Squad page and in the organization profile. The active five's citizenship determines its current region. Three Mongolian starters, a Kazakhstani and an Australian form an Asian roster. Invitations use the lineup recorded on the ranking snapshot date.
 - A roster can enter a Major while playing another tournament that ends before it needs to arrive for its own stage. The Major overview shows the assigned stage, first match, and arrival date from the frozen invitation.
-- Esports World Cup entries in career mode are voluntary and open to clubs whose five starters share the club's country.
+- Esports World Cup uses club entries. The separate Esports Nations Cup is for national rosters.
 - The calendar covers 26 dated events in 2028, including both Major windows, and seven ESL events in 2029. Existing careers gain upcoming events before registration and invitations. The game determines the start dates, qualifiers, and brackets from the published final dates.
 - Configure ten directional player and staff recruitment rules in the `Recruitment` settings. Two routes refuse new offers. The other rules raise the salary benchmark by 10%, 25%, or 40%. Old defaults migrate automatically. Custom values are preserved.
 
@@ -142,9 +150,17 @@ Open your club's profile from Squad and choose Name and logo. Edit the full and 
 - The staff market fills shortages on career load and at quarterly intake. Home-country shortages, including psychologists, get priority.
 - Wins by national rosters at Majors and T1–T2 events gradually raise that country's share of native youth recruitment. The effect starts after several months, fades with time, and can produce a young prospect with high potential.
 
+### Career improvements in 0.10.0
+
+- Esports Nations Cup fields 24 temporary national rosters of club players and free agents. Eight qualify directly for the main stage and 16 play for the remaining eight places. Player clubs answer call-ups in the inbox. When a national team finishes in the top 16, the user's main or academy roster receives compensation for the players it released.
+- At-risk players on an international LAN roster prompt one email. Confirm an eligible reserve in the event overview. Before a Major draw, a confirmed AI team withdrawal may free a slot for the next eligible team.
+- A loan negotiation can end with a selected event. The native return process handles the player when the event ends. The fee remains negotiable.
+- The organization profile's roster buyout uses the native deal. The dialog suggests three available players from the same ranked lineup when possible and identifies how much of that core the selection retains.
+- The VRS match tooltip explains event weight and illustrates an upset. Match previews and the head-to-head standings adjustment share the same formula.
+
 ### Setup
 
-Use the Dual Roster package for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. Version 0.9.11 supports Windows x64 and Steam build `27263881`.
+Use the Dual Roster package for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. Version 0.10.0 supports Windows x64 and Steam build `27263881`.
 
 After a Steam update, the launcher checks the GameAssembly and IL2CPP metadata fingerprints and picks up a compatible package from your subscription. If one is unavailable, you can cancel or confirm a stock-game launch. Before starting without the mod, the launcher copies active saves into `DualRosterBackups`.
 

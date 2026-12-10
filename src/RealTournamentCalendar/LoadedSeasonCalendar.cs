@@ -13,11 +13,12 @@ internal static class LoadedSeasonCalendar
     internal static void Apply(GameDate today)
     {
         var year = today.Year;
-        if (year < 2028 || ReconciledYears.Contains(year) || GlobalValues.DataTeam == null ||
+        if (year < 2027 || ReconciledYears.Contains(year) || GlobalValues.DataTeam == null ||
             TournamentEngine.Instance is not { } engine) return;
         try
         {
-            var editions = RealTournamentCatalog.ForYear(year);
+            var allEditions = RealTournamentCatalog.ForYear(year);
+            var editions = year < 2028 ? allEditions.Where(RealTournamentCatalog.IsNationsCupEdition).ToArray() : allEditions;
             if (editions.Count == 0)
             {
                 ReconciledYears.Add(year);

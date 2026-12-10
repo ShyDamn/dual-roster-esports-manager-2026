@@ -1,3 +1,19 @@
+Dual Roster 0.10.0
+Windows x64, Esports Manager 2026 Steam build 27263881
+Managed checks: 8 national rosters and release compensation, 24 LAN visas,
+20 event loans, 8 VRS adjustments, 4 roster buyouts, and 47 package checks.
+Native tests ran in a muted scratch client with isolated career data. The
+tests exercised the loan offer and return, native VRS recalculation, and the
+roster buyout dialog. T1 registration issued one visa notice and a confirmed
+reserve filled a Quick Match slot. The November 2028 Major registration
+regression preserved 32 entrants and Phantom's Stage 3 seat.
+The native ENC calendar drew 24 countries, advanced 16 to the main stage,
+played 40 group and playoff matches and produced a finished standings table.
+The final ENC rerun played 29 matches, finished and restored national teams
+from the archive with club affiliations preserved. The ineligible club got no
+compensation. A component check covers the missing 9th–16th native placing,
+and a native fixture confirms receipt posting and duplicate protection.
+
 Dual Roster 0.9.11
 Windows x64, Esports Manager 2026 Steam build 27263881
 Regenerated IL2CPP 106 bindings with native names preserved. The previous

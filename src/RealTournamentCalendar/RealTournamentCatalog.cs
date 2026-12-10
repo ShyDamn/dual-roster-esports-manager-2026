@@ -10,7 +10,7 @@ internal sealed record RealTournamentEdition(string Key, string Name, Tournament
 
 internal sealed record PublishedInvitationPlaces(int Direct, int Qualifier, string Source);
 
-/// <summary>Officially announced editions. The native game supplies the bracket and match schedule.</summary>
+/// <summary>Announced club editions and the modeled biennial Nations Cup calendar.</summary>
 internal static partial class RealTournamentCatalog
 {
     private const string Blast = "https://blast.tv/cs/tournaments/";
@@ -18,7 +18,22 @@ internal static partial class RealTournamentCatalog
     private const string Esl = "https://pro.eslgaming.com/tour/";
     private const string Esl2026Dates = "https://eslfaceitgroup.com/press/esl-faceit-group-announces-brazil-usa--china-as-2026-intel-extreme-masters-destinations/";
 
-    internal static IReadOnlyList<RealTournamentEdition> ForYear(int year) => year switch
+    internal static IReadOnlyList<RealTournamentEdition> ForYear(int year)
+    {
+        var clubEvents = ClubEvents(year);
+        if (year < 2027 || (year - 2027) % 2 != 0) return clubEvents;
+        var november = new DateTime(year, 11, 21);
+        var final = november.AddDays((7 - (int)november.DayOfWeek) % 7);
+        var nationsCup = new RealTournamentEdition($"dr-calendar-{year}-enc-riyadh", $"Esports Nations Cup {year}",
+            TournamentType.T1, final, "Saudi Arabia", "Riyadh", 1_320_000,
+            "https://esportsnationscup.com/en/news/road-to-enc-2027", Array.Empty<string>());
+        return clubEvents.Append(nationsCup).ToArray();
+    }
+
+    internal static bool IsNationsCupEdition(RealTournamentEdition edition) =>
+        edition.Key.Contains("-enc-", StringComparison.Ordinal);
+
+    private static IReadOnlyList<RealTournamentEdition> ClubEvents(int year) => year switch
     {
         2026 => Season2026WithQualifiers,
         2027 => Season2027,

@@ -92,7 +92,15 @@ public sealed class RosterPanel : MonoBehaviour
                 if (Time.unscaledTime < _testViewReadyAt) return;
             }
             _tested = true;
-            try { RuntimeChecks.Run(); }
+            try
+            {
+                if (check == "native-phantom-national-ewc")
+                {
+                    NationalWorldCup.NationalWorldCupNativeChecks.Run(this);
+                    return;
+                }
+                RuntimeChecks.Run();
+            }
             catch (Exception e)
             {
                 Plugin.Logger.LogError($"RUNTIME CHECK FAILED: {e}");

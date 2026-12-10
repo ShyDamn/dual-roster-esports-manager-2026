@@ -1,50 +1,47 @@
 using DualRoster.NationalWorldCup;
 
-var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+var field = NationalTeamSelection.Build(new[]
 {
-    "POLAND", "SERBIA", "MONGOLIA", "KAZAKHSTAN", "AUSTRALIA", "RUSSIA", "BRAZIL", "UKRAINE"
-};
+    Candidate("p1", "Poland", "club-a", 20), Candidate("p2", "Poland", "club-a", 19),
+    Candidate("p3", "Poland", "club-a", 18), Candidate("p4", "Poland", "club-a", 17),
+    Candidate("p5", "Poland", "club-b", 14, requiresRelease: true),
+    Candidate("p6", "Poland", null, 13), Candidate("p6", "Poland", null, 13),
+    Candidate("p7", "Poland", "club-c", 12)
+}.Concat(Teams("Mongolia", 12)).Concat(Teams("Australia", 10)), 2);
+Check(field.Count == 2 && field.Select(team => team.Country).SequenceEqual(new[] { "Poland", "Mongolia" }),
+    "two distinct countries qualify and the third is reserve");
+Check(field[0].PlayerIds.SequenceEqual(new[] { "p1", "p2", "p3", "p6", "p7" }),
+    "three from ranked club, unduplicated free agents allowed, unreleased players excluded");
+var alternate = new[] { Candidate("only", "Poland", null, 20) }.Concat(Teams("Mongolia", 10)).Concat(Teams("Australia", 8));
+Check(NationalTeamSelection.Build(alternate, 2).Count == 2,
+    "a country without five is skipped and another country fills its finalist slot");
+var ranks = Enumerable.Range(1, 26).SelectMany(i => Teams($"Country {i:00}", 100 - i));
+Check(NationalTeamSelection.Build(ranks, 24).Select(team => team.Country).Distinct().Count() == 24,
+    "the full 24-team field contains distinct countries");
+Check(NationalTeamSelection.IsEvent("dr-calendar-2028-enc-riyadh", "Unlocalized placeholder") &&
+    NationalTeamSelection.IsEvent("other", "Esports Nations Cup 2027") &&
+    !NationalTeamSelection.IsEvent("dr-calendar-2028-ewc-riyadh", "Esports World Cup 2028"),
+    "only ENC gets national team rules");
+Check(NationalTeamSelection.ReleaseFee(1_320_000, 1) == 20_000 &&
+    NationalTeamSelection.ReleaseFee(1_320_000, 16) == 2_400 &&
+    NationalTeamSelection.ReleaseFee(1_320_000, 17) == 0 && NationalTeamSelection.ReleaseFee(-10, 1) == 0,
+    "release club receives 40 percent of a player's modeled share only for top 16 placements");
+Check(Enumerable.Range(1, 24).Sum(place => NationalTeamSelection.ModeledTeamPrize(1_320_000, place)) == 1_320_000 &&
+    Enumerable.Range(1, 24).Sum(place => NationalTeamSelection.ModeledTeamPrize(2_640_000, place)) == 2_640_000,
+    "all modeled ENC placement shares sum to the tournament prize pool");
+Check(NationalTeamSelection.ReleasePlacement(0, 0, inMainDraw: true, played: true) == 16 &&
+    NationalTeamSelection.ReleasePlacement(0, 0, inMainDraw: false, played: true) == 0 &&
+    NationalTeamSelection.ReleasePlacement(0, 0, inMainDraw: true, played: false) == 0 &&
+    NationalTeamSelection.ReleasePlacement(0, 8, inMainDraw: true, played: true) == 8 &&
+    NationalTeamSelection.ReleasePlacement(17, 8, inMainDraw: true, played: true) == 17,
+    "missing group places use the ENC 9–16 band only for played main-stage teams; known results take precedence");
+Console.WriteLine("8 ESPORTS NATIONS CUP POLICY CHECKS PASSED");
 
-Check(NationalClubRosterPolicy.Evaluate(Roster("Poland", "Poland", "POLAND", "Poland", "Poland", "Poland"), known, Canonical)
-    == NationalClubEligibility.Eligible, "a Polish home club with five Polish starters qualifies");
-Check(NationalClubRosterPolicy.Evaluate(Roster("Serbia", "Russia", "Russia", "Russia", "Russia", "Russia"), known, Canonical)
-    == NationalClubEligibility.MixedNationalities, "a Serbian Team Spirit roster of Russian players is excluded");
-Check(NationalClubRosterPolicy.Evaluate(Roster("PL", "Poland", "Poland", "Poland", "Poland", "Poland"), known, Canonical)
-    == NationalClubEligibility.Eligible, "country-code aliases resolve before the national check");
-Check(NationalClubRosterPolicy.Evaluate(Roster("Mongolia", "Mongolia", "Mongolia", "Mongolia", "Kazakhstan", "Australia"), known, Canonical)
-    == NationalClubEligibility.MixedNationalities, "a three-country roster is not national by majority");
-Check(NationalClubRosterPolicy.Evaluate(new("Poland", Players("Poland", 4)), known, Canonical)
-    == NationalClubEligibility.MissingFiveStarters, "incomplete lineups cannot qualify");
-Check(NationalClubRosterPolicy.Evaluate(new("Poland", Enumerable.Repeat(new NationalClubPlayer("same", "Poland"), 5).ToArray()), known, Canonical)
-    == NationalClubEligibility.DuplicateStarter, "five slots cannot be filled by repeated player identities");
-Check(NationalClubRosterPolicy.Evaluate(Roster("Atlantis", "Atlantis", "Atlantis", "Atlantis", "Atlantis", "Atlantis"), known, Canonical)
-    == NationalClubEligibility.UnknownCountry, "unknown club or player countries do not qualify");
-Check(NationalClubRosterPolicy.Evaluate(Roster("Poland", "Atlantis", "Atlantis", "Atlantis", "Atlantis", "Atlantis"), known, Canonical)
-    == NationalClubEligibility.UnknownCountry, "unknown player countries are rejected even when the club country is valid");
-Check(!NationalClubRosterPolicy.CanAutoSelect(true, true, false, true), "national player clubs are not entered automatically");
-Check(NationalClubRosterPolicy.CanAutoSelect(true, false, false, true), "eligible AI national clubs can fill the field");
-Check(!NationalClubRosterPolicy.CanAutoSelect(true, false, false, false), "ineligible AI clubs never fill a national field");
-Check(NationalClubRosterPolicy.CanAutoSelect(true, true, true, false), "an existing player commitment is retained until close revalidation");
-Check(NationalClubRosterPolicy.CanAutoSelect(false, false, false, false), "non-EWC fields defer to native selection");
-Check(NationalClubRosterPolicy.IsEwcTournamentIdentity("dr-calendar-2028-ewc-riyadh", "Future Event"), "stable EWC catalog ids are recognized");
-Check(NationalClubRosterPolicy.IsEwcTournamentIdentity("legacy-cup-1", "Dominion Pro Circuit"), "the stock career name is recognized");
-Check(NationalClubRosterPolicy.IsEwcTournamentIdentity("legacy-cup-2", "Esports World Cup 2027"), "the official event title is recognized");
-Check(!NationalClubRosterPolicy.IsEwcTournamentIdentity("world-cup-1", "Regional World Cup"), "unrelated world cups are untouched");
+static NationalCandidate Candidate(string id, string country, string? rankedClub, int strength,
+    bool requiresRelease = false) => new(id, country, rankedClub, strength, !requiresRelease);
 
-Console.WriteLine("17 NATIONAL WORLD CUP POLICY CHECKS PASSED");
-
-static NationalClubRoster Roster(string home, string a, string b, string c, string d, string e) =>
-    new(home, new[] { a, b, c, d, e }.Select((country, index) => new NationalClubPlayer($"p{index}", country)).ToArray());
-
-static IReadOnlyList<NationalClubPlayer> Players(string country, int count) =>
-    Enumerable.Range(0, count).Select(index => new NationalClubPlayer($"p{index}", country)).ToArray();
-
-static string Canonical(string value) => value.Trim().ToUpperInvariant() switch
-{
-    "PL" => "POLAND",
-    "POLSKA" => "POLAND",
-    var country => country
-};
+static IEnumerable<NationalCandidate> Teams(string country, int strength) => Enumerable.Range(1, 5)
+    .Select(index => Candidate($"{country}-{index}", country, null, strength));
 
 static void Check(bool passed, string behavior)
 {

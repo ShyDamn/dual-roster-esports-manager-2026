@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/NationalWorldCup/NationalClubRosterPolicy.cs" Link="NationalClubRosterPolicy.cs" />
+    <Compile Include="../../src/NationalWorldCup/NationalTeamSelection.cs" Link="NationalTeamSelection.cs" />
   </ItemGroup>
 </Project>
