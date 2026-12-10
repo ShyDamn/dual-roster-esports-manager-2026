@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/CareerPeople/EmergingTalentPolicy.cs" Link="EmergingTalentPolicy.cs" />
+    <Compile Include="../../src/NationalYouth/NationalYouthPolicy.cs" Link="NationalYouthPolicy.cs" />
   </ItemGroup>
 </Project>

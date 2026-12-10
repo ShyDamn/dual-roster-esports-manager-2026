@@ -1,4 +1,5 @@
 using DualRoster.CareerPeople;
+using DualRoster.NationalYouth;
 
 static void Expect(bool condition, string label)
 {
@@ -31,3 +32,31 @@ Expect(EmergingTalentPolicy.ApplyFloor(10f, .90f, 0f, 20f) == 18f &&
     EmergingTalentPolicy.ApplyFloor(19f, .90f, 0f, 20f) == 19f &&
     EmergingTalentPolicy.ApplyFloor(12f, float.NaN, 0f, 20f) == 12f,
     "Floors use native attribute points without reducing existing ability or applying invalid data");
+
+var october = new DateOnly(2029, 10, 1);
+var polishFive = Enumerable.Repeat("Poland", 5).ToArray();
+Expect(NationalYouthPolicy.CountryOf("Poland", polishFive) == "Poland" &&
+    NationalYouthPolicy.CountryOf("Germany", polishFive) == null &&
+    NationalYouthPolicy.CountryOf("Poland", polishFive.Take(4).Append("Germany").ToArray()) == null,
+    "A title counts for the home country only with a full national lineup");
+var titles = new[]
+{
+    new NationalTitle("polish-t1", october.AddMonths(-4), "Poland", TitleWeight.TopTier),
+    new NationalTitle("polish-t2", october.AddMonths(-5), "Poland", TitleWeight.SecondTier),
+    new NationalTitle("polish-t2", october.AddMonths(-5), "Poland", TitleWeight.SecondTier),
+    new NationalTitle("too-new", october.AddMonths(-2), "Poland", TitleWeight.Major),
+    new NationalTitle("too-old", october.AddMonths(-19), "Poland", TitleWeight.Major),
+    new NationalTitle("german-t2", october.AddMonths(-4), "Germany", TitleWeight.SecondTier)
+};
+var waves = NationalYouthPolicy.ForMonth(october, titles);
+Expect(waves is [{ Country: "Poland", ExtraDraws: 900 }],
+    "Tier weights accrue once per title after three months and expire after eighteen");
+Expect(Enumerable.Range(0, 10_000).Count(draw => NationalYouthPolicy.Choose(waves, draw) == "Poland") == 900,
+    "Success increases Poland's share of native replacements by reserving extra draws");
+var crowded = new[] { new YouthWave("France", 1800), new YouthWave("Poland", 1800) };
+Expect(Enumerable.Range(0, 10_000).Count(draw => NationalYouthPolicy.Choose(crowded, draw) != null) == 3000 &&
+    NationalYouthPolicy.Choose(Array.Empty<YouthWave>(), 0) == null,
+    "The global cap leaves at least seventy percent of country draws to the stock distribution");
+Expect(NationalYouthPolicy.Draw(108, october.DayNumber, 0) == NationalYouthPolicy.Draw(108, october.DayNumber, 0) &&
+    Enumerable.Range(0, 32).Select(index => NationalYouthPolicy.Draw(108, october.DayNumber, index)).Distinct().Count() >= 30,
+    "A save date and birth index produce reproducible, varied draws");

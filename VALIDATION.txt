@@ -1,4 +1,15 @@
-﻿Dual Roster 0.9.7 — tournament navigation and career validation, 2026-12-07
+Dual Roster 0.9.9
+Windows x64, Esports Manager 2026 Steam build 27228874
+GameAssembly SHA-256 177F96FF4896532CCB23F35FD158B0FF0C4C319CFA36A47FAD8BB8B1CB10040C
+Rebuilt IL2CPP bindings and Workshop Loader 0.4.3 against the new game. Tested the
+local launch receipt with Windows PowerShell, including rejection of stale bindings.
+Loaded an isolated copy of Phantom on 2030-08-18 and opened Squad and Tournaments.
+On a second copy verified temporary lineups, Major Stage 3 registration and seeding,
+national youth recruitment and the native birth quota. Verified recall from the
+player menu, confirmation, compensation and duplicate prevention. Verified Polish
+psychologist scouting, quarterly intake and native save/reload persistence.
+
+Dual Roster 0.9.7 — tournament navigation and career validation, 2026-12-07
 Windows x64, Esports Manager 2026 Steam build 26012398
 
 - Six eligibility modes filtered the native tournament list on a muted

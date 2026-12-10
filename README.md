@@ -62,9 +62,15 @@ Dual Roster позволяет заявить основу и академию �
 - В календарь добавлены 26 событий с опубликованными датами на 2028 год, включая оба окна мейджоров, и семь турниров ESL на 2029 год. Для загруженной карьеры обновляются будущие турниры до регистрации и приглашений. Даты финалов берутся из анонсов. Старт, отбор и сетку рассчитывает игра.
 - Десять направлений найма игроков и штаба можно настроить в разделе `Recruitment` конфигурации мода. Два направления дают отказ, остальные повышают зарплатный ориентир на 10%, 25% или 40%. Старые значения по умолчанию обновляются автоматически, пользовательские строки сохраняются.
 
+### Карьера в 0.9.9
+
+- У отданного в аренду игрока в контекстном меню есть отзыв с указанной компенсацией. После подтверждения игрок возвращается по штатному механизму аренды, а компенсация списывается из трансферного бюджета и поступает клубу, у которого он играл.
+- В первый доступный квартал карьеры и далее в начале каждого квартала рынок пополняет позиции с дефицитом свободных специалистов. Приоритет получают нужные роли в стране клуба, включая психологов.
+- Победы однородных национальных составов на мейджорах и турнирах T1–T2 постепенно повышают долю молодых игроков из этой страны в штатной генерации. Эффект начинается через несколько месяцев, со временем спадает и может дать местного новичка с высоким потенциалом.
+
 ### Установка
 
-Подпишитесь на Dual Roster и дождитесь загрузки. При первой установке закройте игру и запустите `Install.cmd` из `steamapps/workshop/content/2749950/3819071177`. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Сборка рассчитана на Windows x64 и Steam build `26012398`.
+Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Версия 0.9.9 рассчитана на Windows x64 и Steam build `27228874`.
 
 Сохраняйте всю папку `Save`, включая `DualRoster`, при переносе карьеры. Если запустить карьеру с совместными заявками без мода, штатная игра может снять одну из заявок. Загрузчик просит подтвердить такой вход и предварительно создаёт копию карьеры.
 
@@ -128,9 +134,15 @@ Open your club's profile from Squad and choose Name and logo. Edit the full and 
 - The calendar covers 26 dated events in 2028, including both Major windows, and seven ESL events in 2029. Existing careers gain upcoming events before registration and invitations. The game determines the start dates, qualifiers, and brackets from the published final dates.
 - Configure ten directional player and staff recruitment rules in the `Recruitment` settings. Two routes refuse new offers. The other rules raise the salary benchmark by 10%, 25%, or 40%. Old defaults migrate automatically. Custom values are preserved.
 
+### Career improvements in 0.9.9
+
+- An outbound loanee's context menu lists early recall and the compensation due. After confirmation, the game returns the player through its native loan system and pays the borrowing club from the owner's transfer budget.
+- The staff market fills shortages on career load and at quarterly intake. Home-country shortages, including psychologists, get priority.
+- Wins by national rosters at Majors and T1–T2 events gradually raise that country's share of native youth recruitment. The effect starts after several months, fades with time, and can produce a young prospect with high potential.
+
 ### Setup
 
-Subscribe to Dual Roster and wait for Steam to finish downloading. For first-time setup, close the game and run `Install.cmd` from `steamapps/workshop/content/2749950/3819071177`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. The loader picks up subsequent compatible Workshop updates on restart. This build supports Windows x64 and Steam build `26012398`.
+Use the Dual Roster package released for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. The loader picks up subsequent compatible Workshop updates on restart. Version 0.9.9 supports Windows x64 and Steam build `27228874`.
 
 Keep the full `Save` folder, including `DualRoster`, if you move a career. The stock game can remove one of the same-club entries if you open its save without the mod. The loader asks before opening a career without the mod and backs it up first.
 

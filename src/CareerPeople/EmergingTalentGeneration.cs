@@ -105,7 +105,7 @@ internal sealed class EmergingTalentGeneration
     private static bool Eligible(DataPlayer? player) => player is { Retired: false, Attributes: not null } &&
         string.IsNullOrEmpty(player.TeamId) && EmergingTalentPolicy.IsCandidate(player.Age, player.Potential);
 
-    private static void Raise(Attributes attributes, AttributeType type, float floor)
+    internal static void Raise(Attributes attributes, AttributeType type, float floor)
     {
         if (attributes.AttributesDictionary?.ContainsKey(type) != true) return;
         var before = attributes.GetValue(type);

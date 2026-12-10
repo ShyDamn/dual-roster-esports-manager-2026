@@ -22,6 +22,19 @@ internal static class RuntimeChecks
         if (advanced == "native-phantom-vrs-team") { RegionalVrs.NativeRegionalVrsChecks.RunTeamMenu(); return; }
         if (advanced == "native-phantom-national-ewc") { NationalWorldCup.NationalWorldCupNativeChecks.Run(); return; }
         if (advanced == "native-phantom-major-entry") { RegionalVrs.NativeMajorEntryChecks.Run(); return; }
+        if (advanced == "native-phantom-national-youth") { NationalYouth.NationalYouthNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-loan-recall") { LoanRecall.LoanRecallNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-staff-intake") { StaffIntake.StaffIntakeNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-staff-intake-reload") { StaffIntake.StaffIntakeNativeChecks.Reload(); return; }
+        if (advanced == "native-phantom-compatibility") { CheckUpdatedCareer(); return; }
+        if (advanced == "native-phantom-updated-regressions")
+        {
+            CheckUpdatedCareer();
+            NationalYouth.NationalYouthNativeChecks.Run();
+            RegionalVrs.NativeMajorEntryChecks.Run();
+            Plugin.Logger.LogInfo("UPDATED GAMEPLAY REGRESSION CHECKS PASSED");
+            return;
+        }
         if (advanced == "native-phantom-academy-ers-dump")
         {
             AcademyVrs.AcademyErsDiagnostics.Run();
@@ -165,6 +178,33 @@ internal static class RuntimeChecks
             && roundTrip.IsParticipant && roundTrip.IsAcademyParticipant, "MessagePack save/load retains both rosters");
         Plugin.Logger.LogInfo("RUNTIME CHECKS PASSED");
         if (Environment.GetEnvironmentVariable("DUALROSTER_TEST_FIXTURE") == "1") PrepareFixture(main, academy);
+    }
+
+    private static void CheckUpdatedCareer()
+    {
+        var team = GlobalValues.DataTeam;
+        Check(Plugin.TestMode && string.Equals(SlotController.CurrentSlot, "88197", StringComparison.Ordinal),
+            "the isolated Phantom career is loaded");
+        Check(team is { Id: "Phantom", IsDisbanded: false } && team.GetAcademyTeam() is { IsDisbanded: false },
+            "the original club and academy are available after migration");
+        var original = team!.MainSquad;
+        var standIn = new Il2CppSystem.Collections.Generic.List<string>();
+        foreach (var id in original) standIn.Add(id);
+        try
+        {
+            RosterRules.NativeMainSquad.SetWithoutNotification(team, standIn);
+            Check(team.MainSquad.Pointer == standIn.Pointer, "the updated native field supports a temporary match lineup");
+        }
+        finally { RosterRules.NativeMainSquad.SetWithoutNotification(team, original); }
+        Check(team.MainSquad.Pointer == original.Pointer, "the permanent lineup survives the temporary change");
+        MainWindows.Instance.SwitchWindows("squad");
+        Check(MainWindows.Instance._currentWindow?.TryCast<SquadWindow>() != null,
+            "the updated client opens the native squad view");
+        MainWindows.Instance.SwitchWindows("tournaments");
+        Check(MainWindows.Instance._currentWindow?.TryCast<Tournaments>() != null,
+            "the updated client opens the native tournament view");
+        var day = new DateTime(GlobalValues.CurrentDate.Ticks);
+        Plugin.Logger.LogInfo($"UPDATED CAREER CHECKS PASSED: date={day:yyyy-MM-dd}, club={team!.Name}.");
     }
 
     private static void PrepareFixture(DataTeam main, DataTeam academy)
