@@ -1,3 +1,19 @@
+Dual Roster 0.9.10
+Windows x64, Esports Manager 2026 Steam build 27228874
+Verified the game assembly and IL2CPP metadata as a pair. The exact production
+gameplay DLL loaded from the local runtime in a muted native client. The test
+build loaded a copy of Phantom on 2030-08-18 and opened Squad and Tournaments.
+Workshop package and cache checks: 47 passed. Updater checks: 55 passed in
+PowerShell 7 and Windows PowerShell 5.1. The workspace did not allow creating
+test junctions. The updater rejected a separate existing system junction.
+The fallback tests used a stub child to verify launch refusal, disabled
+Doorstop, isolated environment, and the checked backup before unmodded launch.
+The installed launcher passed read-only compatibility checks in both Windows
+PowerShell host architectures. A separate installer verification fixture
+accepted the matching metadata pair and refused a mismatched receipt.
+The native Workshop fixture loaded successfully and repeated the November
+2028 Major Stage 3 and national youth checks.
+
 Dual Roster 0.9.9
 Windows x64, Esports Manager 2026 Steam build 27228874
 GameAssembly SHA-256 177F96FF4896532CCB23F35FD158B0FF0C4C319CFA36A47FAD8BB8B1CB10040C

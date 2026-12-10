@@ -1,4 +1,4 @@
-﻿Dual Roster 0.9.1 — source build
+﻿Dual Roster 0.9.10 — source build
 
 Русский: установите совместимый Workshop-пакет и .NET SDK 10.
 Запустите Build.ps1 -GamePath '<папка игры>'. Результат находится в build/.
@@ -25,13 +25,21 @@ runtime/DualRoster.dll is gameplay code, loaded from Workshop into a verified pe
 runtime/workshop-loader.json declares loader API, compatibility ID, item ID, version and SHA256.
 When making a gameplay release, rebuild the DLL and update its SHA256 in that manifest.
 Regenerate payload-manifest.json if compatibility or launcher files change.
-The prelauncher requires BootstrapApi=1 and the exact GameHash in workshop-loader.json.
-payload/DualRoster/compatibility.json records Schema=1, GameHash, GameBuild and Version.
+The prelauncher requires BootstrapApi=1 and matching GameHash and GameMetadataHash
+in workshop-loader.json and payload/DualRoster/compatibility.json. The receipt also
+records Schema=1, GameBuild and Version. GameHash identifies GameAssembly.dll.
+GameMetadataHash identifies EsportsManager_Data/il2cpp_data/Metadata/global-metadata.dat.
+After a native update, regenerate interop for that pair, update shared/GameCompatibility.cs
+and the installer fingerprints, rebuild both DLLs, and test on a copy before release.
+Local installations use DualRoster/local-runtime/runtime rather than the BepInEx
+plugins directory. The local receipt binds the runtime manifest, DLL, loader and
+interop to that exact game build.
 launcher/Launch.ps1 runs before the native game through the one-time Steam launch option.
 Update.Core.ps1 validates a fixed file allowlist and backs up changed components and Save.
 Test the launcher with Windows PowerShell 5.1, not only PowerShell 7. Save Russian .ps1
 files as UTF-8 with BOM for Windows PowerShell. Test update rollback/recovery with:
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/UpdaterChecks.ps1 -WorkRoot <isolated temporary folder>
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/LauncherFallbackChecks.ps1 -WorkRoot <isolated temporary folder>
 The installer files in this source archive require the full Workshop package to run.
 
 Modified Il2CppInterop.Runtime (LGPL-3.0-only):

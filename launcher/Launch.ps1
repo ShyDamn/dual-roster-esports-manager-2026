@@ -1,4 +1,4 @@
-﻿param([string]$GameRoot, [switch]$UpdateOnly, [switch]$NoUi,
+﻿param([string]$GameRoot, [switch]$UpdateOnly, [switch]$NoUi, [switch]$WithoutMod,
       [Parameter(Position=0)][string]$GameExe,
       [Parameter(ValueFromRemainingArguments=$true)][string[]]$GameArguments)
 $ErrorActionPreference='Stop'
@@ -15,6 +15,7 @@ if(![Environment]::Is64BitProcess) {
     if($GameRoot) { $arguments+=@('-GameRoot',$GameRoot) }
     if($UpdateOnly) { $arguments+='-UpdateOnly' }
     if($NoUi) { $arguments+='-NoUi' }
+    if($WithoutMod) { $arguments+='-WithoutMod' }
     if($GameExe) { $arguments+=@('-GameExe',$GameExe) }
     $arguments+=@($GameArguments)
     $start64=New-Object Diagnostics.ProcessStartInfo
@@ -46,7 +47,6 @@ if(!$NoUi) {
     $progressBar=New-Object Windows.Forms.ProgressBar; $progressBar.Left=18; $progressBar.Top=75; $progressBar.Width=550; $progressBar.Style='Marquee'
     $form.Controls.Add($progressBar); $form.Show(); [Windows.Forms.Application]::DoEvents()
 }
-$steamInitialized=$false
 $logPath=Get-DrInside $GameRoot 'DualRoster\launcher.log'
 New-Item -ItemType Directory -Path (Split-Path $logPath) -Force | Out-Null
 function Log([string]$Message) {
@@ -59,76 +59,144 @@ function Pump {
         if($form.IsDisposed) { throw 'Update cancelled; the game was not started.' }
     }
 }
-try {
-    if(@(Get-Process EsportsManager -ErrorAction SilentlyContinue | Where-Object { !$_.Path -or $_.Path -eq $expectedExe }).Count) { throw 'This game installation is already running.' }
-    $currentHash=Get-DrHash (Get-DrInside $GameRoot 'GameAssembly.dll')
-    $compatibility=Get-DrInside $GameRoot 'DualRoster\compatibility.json'
-    $known=$false
-    if(Test-Path -LiteralPath $compatibility) {
-        $installed=Get-Content -LiteralPath $compatibility -Raw | ConvertFrom-Json
-        $known=$installed.Schema -eq 1 -and $installed.GameHash -eq $currentHash
-    }
-    Repair-DrInterruptedUpdate $GameRoot
-    $localVersion=Get-DrLocalVersion $GameRoot $currentHash
+function Get-WorkshopDirectory {
+    if(-not ('DualRosterSteam' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'SteamBridge.cs') }
+    $native=Get-DrInside $GameRoot 'EsportsManager_Data\Plugins\x86_64\steam_api64.dll'
+    if([DualRosterSteam]::LoadLibrary($native) -eq [IntPtr]::Zero) { throw 'Cannot load the installed Steam API.' }
+    $previousAppId=$env:SteamAppId
     $env:SteamAppId='2749950'
-    $package=$null
-    if(!$localVersion) {
-        if(-not ('DualRosterSteam' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'SteamBridge.cs') }
-        $native=Get-DrInside $GameRoot 'EsportsManager_Data\Plugins\x86_64\steam_api64.dll'
-        if([DualRosterSteam]::LoadLibrary($native) -eq [IntPtr]::Zero) { throw 'Cannot load the installed Steam API.' }
-        $steamInitialized=[DualRosterSteam]::SteamAPI_Init()
-    }
-    if($steamInitialized) {
+    $initialized=$false
+    try {
+        $initialized=[DualRosterSteam]::SteamAPI_Init()
+        if(!$initialized) { return }
         $ugc=[DualRosterSteam]::SteamAPI_SteamUGC_v020()
         if($ugc -eq [IntPtr]::Zero) { throw 'Steam Workshop is unavailable.' }
         $item=[uint64]3819071177
-        $state=[DualRosterSteam]::SteamAPI_ISteamUGC_GetItemState($ugc,$item)
-        if($state -band 1) {
-            $deadline=[DateTime]::UtcNow.AddSeconds(120)
-            $requested=$false
-            while(($state -band 4) -eq 0 -or ($state -band 56) -ne 0) {
-                if(!$requested) { $requested=[DualRosterSteam]::SteamAPI_ISteamUGC_DownloadItem($ugc,$item,$true) }
-                if([DateTime]::UtcNow -gt $deadline) { throw 'Steam download did not finish. Retry after Steam finishes downloading.' }
-                Pump
-                [DualRosterSteam]::SteamAPI_RunCallbacks()
-                Start-Sleep -Milliseconds 250
-                $state=[DualRosterSteam]::SteamAPI_ISteamUGC_GetItemState($ugc,$item)
-                if(($state -band 1) -eq 0) { break }
+        $deadline=[DateTime]::UtcNow.AddSeconds(120)
+        $requested=$false
+        while($true) {
+            $state=[DualRosterSteam]::SteamAPI_ISteamUGC_GetItemState($ugc,$item)
+            if(($state -band 1) -eq 0) { return }
+            if(($state -band 4) -ne 0 -and ($state -band 56) -eq 0) {
+                return [DualRosterSteam]::Folder($ugc,$item)
             }
-            if($state -band 1) { $package=[DualRosterSteam]::Folder($ugc,$item) }
+            if(!$requested) { $requested=[DualRosterSteam]::SteamAPI_ISteamUGC_DownloadItem($ugc,$item,$true) }
+            if([DateTime]::UtcNow -gt $deadline) { throw 'Steam download did not finish. Retry after Steam finishes downloading.' }
+            Pump
+            [DualRosterSteam]::SteamAPI_RunCallbacks()
+            Start-Sleep -Milliseconds 250
+        }
+    } finally {
+        if($initialized) { [DualRosterSteam]::SteamAPI_Shutdown() }
+        $env:SteamAppId=$previousAppId
+    }
+}
+function Get-CompatibleInstallation([string]$GameHash) {
+    $receipt=Read-DrCompatibility $GameRoot
+    if($receipt -and $receipt.PSObject.Properties['GameMetadataHash'] -and
+        (Test-DrGameFingerprint $GameRoot $receipt $GameHash)) { return $receipt }
+}
+function Prepare-ModdedStart([IO.FileStream]$Lease) {
+    $assembly=Get-DrInside $GameRoot 'GameAssembly.dll'
+    $currentHash=Get-DrHash $assembly
+    foreach($legacy in @('DualRosterLocalUpdate','DualRoster')) {
+        if(Test-Path -LiteralPath (Get-DrInside $GameRoot "BepInEx\plugins\$legacy\DualRoster.dll")) {
+            throw 'An unmanaged gameplay plugin is still in BepInEx/plugins. Migrate the local installation before updating.'
         }
     }
-    if($localVersion) { Log ("Ready: local version="+$localVersion+" verified for game "+$currentHash) }
-    elseif($package) {
-        if($label) { $label.Text=(Say 'Проверка совместимости и установка компонентов. При изменениях сохраняются копии файлов и карьеры.' 'Checking compatibility and installing components. Changed files and career data are backed up.') }
+    $installed=Get-CompatibleInstallation $currentHash
+    if($installed -and (Get-DrLocalVersion $GameRoot $currentHash)) {
+        Log ("Ready: verified local runtime "+$installed.Version)
+        return
+    }
+
+    $package=Get-WorkshopDirectory
+    if($package) {
+        if($label) { $label.Text=(Say 'Проверяю совместимость и сохраняю резервные копии…' 'Verifying compatibility and backing up files…') }
         Pump
-        $saveRoot=Join-Path $env:USERPROFILE 'AppData\LocalLow\NeuronaGames\EsportsManager\Save'
-        $result=Invoke-DrUpdate -Package $package -GameRoot $GameRoot -SaveRoot $saveRoot -Progress {
+        $result=Invoke-DrUpdate -Package $package -GameRoot $GameRoot -SaveRoot $saveRoot -UpdateLock $Lease -RequireMetadataIdentity -Progress {
             param($done,$total)
             if($progressBar) { $progressBar.Style='Continuous'; $progressBar.Value=[int](100*$done/$total) }
             Pump
         }
-        Log ("Ready: version="+$result.Version+' changed='+$result.Changed+' backup='+$result.Backup)
-    } elseif(!$known) { throw 'No compatible installed components or subscribed Workshop package for this build.' }
-    else { Log 'No subscribed package available. Compatible installed components retained; the in-game gate controls loading without the mod.' }
-    if($steamInitialized) { [DualRosterSteam]::SteamAPI_Shutdown(); $steamInitialized=$false }
-    if($form) { $form.Close(); $form.Dispose(); $form=$null }
-    if($UpdateOnly) { Write-Output 'Dual Roster components verified and updated; game was not started.'; exit 0 }
+        Log ("Workshop: version="+$result.Version+' changed='+$result.Changed+' backup='+$result.Backup)
+    }
+    $installed=Get-CompatibleInstallation (Get-DrHash $assembly)
+    if(!$installed -or $installed.PSObject.Properties['LocalGameplaySha256']) {
+        throw 'No verified mod components for the installed game build.'
+    }
+    Log ("Ready: compatible Workshop components "+$installed.Version)
+}
+function Close-Progress {
+    if($form -and !$form.IsDisposed) { $form.Close(); $form.Dispose() }
+}
+
+$saveRoot=Join-Path $env:USERPROFILE 'AppData\LocalLow\NeuronaGames\EsportsManager\Save'
+$lease=$null
+try {
+    if($WithoutMod -and $UpdateOnly) { throw 'Choose either WithoutMod or UpdateOnly.' }
+    if(@($GameArguments) -match '^(--?doorstop(?:[-_=]|$)|--?bepinex(?:[-_=]|$))') {
+        throw 'Loader overrides are not accepted by the Dual Roster launcher.'
+    }
+    $lease=Enter-DrUpdateLock $GameRoot
+    Assert-DrGameStopped $GameRoot
+    $vanilla=[bool]$WithoutMod
+    if(!$vanilla) {
+        Repair-DrInterruptedUpdate $GameRoot -UpdateLock $lease
+        try { Prepare-ModdedStart $lease }
+        catch {
+            Log ('Mod unavailable: '+$_.Exception.Message)
+            if($NoUi -or $UpdateOnly -or ($form -and $form.IsDisposed)) { throw }
+            Close-Progress
+            $question=Say 'Совместимый мод сейчас недоступен. Запустить игру без мода? Перед запуском будет создана копия сохранений. Игра по-прежнему увидит текущие карьеры.' 'The compatible mod is currently unavailable. Start without the mod? A backup is made before launch. The game still sees your current careers.'
+            $choice=[Windows.Forms.MessageBox]::Show($question,'Dual Roster','YesNo','Warning','Button2')
+            if($choice -ne 'Yes') { exit 0 }
+            $vanilla=$true
+        }
+    }
+    if($UpdateOnly) {
+        Close-Progress
+        Write-Output 'Dual Roster compatibility verified; game was not started.'
+        exit 0
+    }
+    if($vanilla) {
+        if($label -and !$form.IsDisposed) { $label.Text=(Say 'Создаю копию карьеры перед запуском…' 'Backing up careers before launch…') }
+        $backup=Get-DrInside $GameRoot ('DualRosterBackups\vanilla-'+[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff')+'-'+[guid]::NewGuid().ToString('N')+'\Save')
+        $snapshot=Copy-DrCareerSnapshot $saveRoot $backup -SkipHistoricalBackups -Progress {
+            if($form -and !$form.IsDisposed) { Pump }
+        }
+        Log ("Ready: unmodded launch, "+$snapshot.Files+" career files copied to "+$snapshot.Path)
+    }
+
+    Close-Progress
+    Assert-DrGameStopped $GameRoot
     $start=New-Object Diagnostics.ProcessStartInfo
     $start.FileName=$GameExe; $start.WorkingDirectory=$GameRoot; $start.UseShellExecute=$false
-    $start.Arguments=(@($GameArguments | ForEach-Object { ConvertTo-DrArgument $_ }) -join ' ')
+    foreach($name in @($start.EnvironmentVariables.Keys)) {
+        if($name -match '^(DUALROSTER_|DOORSTOP_)') { $start.EnvironmentVariables.Remove($name) }
+    }
+    $start.EnvironmentVariables['SteamAppId']='2749950'
+    $arguments=@($GameArguments | Where-Object { $null -ne $_ })
+    if($vanilla) {
+        $start.EnvironmentVariables['DOORSTOP_DISABLE']='TRUE'
+        $arguments+=@('--doorstop-enabled','false')
+    }
+    $start.Arguments=($arguments | ForEach-Object { ConvertTo-DrArgument $_ }) -join ' '
     $process=[Diagnostics.Process]::Start($start)
-    while(!$process.WaitForExit(1000)) { }
-    exit $process.ExitCode
+    try {
+        while(!$process.WaitForExit(1000)) { }
+        exit $process.ExitCode
+    } finally { $process.Dispose() }
 } catch {
-    Log ('Failed: '+$_.Exception.Message)
-    if($form) { $form.Close(); $form.Dispose(); $form=$null }
+    if($lease) { Log ('Failed: '+$_.Exception.Message) }
+    Close-Progress
     if(!$NoUi) {
-        [Windows.Forms.MessageBox]::Show((Say 'Игра не запущена: совместимое обновление пока недоступно или не прошло проверку. Дождитесь загрузки Steam и повторите запуск. Подробности: ' 'The game was not started: a compatible update is unavailable or failed verification. Let Steam finish downloading and retry. Details: ')+$logPath,'Dual Roster','OK','Warning') | Out-Null
+        $message=Say 'Игра не запущена. Подробности в журнале загрузчика.' 'The game was not started. See the launcher log for details.'
+        [Windows.Forms.MessageBox]::Show(($message+[Environment]::NewLine+$logPath),'Dual Roster','OK','Warning') | Out-Null
     }
     Write-Error $_
     exit 1
 } finally {
-    if($steamInitialized) { [DualRosterSteam]::SteamAPI_Shutdown() }
-    if($form) { $form.Dispose() }
+    Close-Progress
+    if($lease) { $lease.Dispose() }
 }

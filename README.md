@@ -70,7 +70,9 @@ Dual Roster позволяет заявить основу и академию �
 
 ### Установка
 
-Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Дальнейшие совместимые обновления загрузчик подхватывает по подписке при следующем запуске. Версия 0.9.9 рассчитана на Windows x64 и Steam build `27228874`.
+Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Версия 0.9.10 рассчитана на Windows x64 и Steam build `27228874`.
+
+После обновления Steam лаунчер проверяет отпечатки GameAssembly и IL2CPP metadata и подхватывает совместимый пакет по подписке. Если пакет ещё недоступен, можно закрыть окно или подтвердить запуск обычной игры. Перед запуском без мода лаунчер сохраняет копию действующих сохранений в `DualRosterBackups`.
 
 Сохраняйте всю папку `Save`, включая `DualRoster`, при переносе карьеры. Если запустить карьеру с совместными заявками без мода, штатная игра может снять одну из заявок. Загрузчик просит подтвердить такой вход и предварительно создаёт копию карьеры.
 
@@ -142,7 +144,9 @@ Open your club's profile from Squad and choose Name and logo. Edit the full and 
 
 ### Setup
 
-Use the Dual Roster package released for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. The loader picks up subsequent compatible Workshop updates on restart. Version 0.9.9 supports Windows x64 and Steam build `27228874`.
+Use the Dual Roster package for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. Version 0.9.10 supports Windows x64 and Steam build `27228874`.
+
+After a Steam update, the launcher checks the GameAssembly and IL2CPP metadata fingerprints and picks up a compatible package from your subscription. If one is unavailable, you can cancel or confirm a stock-game launch. Before starting without the mod, the launcher copies active saves into `DualRosterBackups`.
 
 Keep the full `Save` folder, including `DualRoster`, if you move a career. The stock game can remove one of the same-club entries if you open its save without the mod. The loader asks before opening a career without the mod and backs it up first.
 
