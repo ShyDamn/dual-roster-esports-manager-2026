@@ -4,10 +4,10 @@ namespace DualRoster.Shared;
 
 internal static class GameCompatibility
 {
-    internal const string SteamBuild = "27263881";
-    internal const string AssemblySha256 = "3180B63B9E5D0109BECDCEAD3633353323CD2A308A39DD2EDB55974FB6C8A214";
-    internal const string MetadataSha256 = "ADDF05C6FBBDFBBF54380877F6CC8E97D15F887C7872413D3550373646D0CF21";
-    internal const string WorkshopFormat = "em2026-27263881-interop106-v1";
+    internal const string SteamBuild = "27286806";
+    internal const string AssemblySha256 = "113052D6870F565315DFF41B768818C78C7623C552411D584B96C26BBE06EA56";
+    internal const string MetadataSha256 = "F8239FAAFCC6F1B9D26EBD2340CE9FD6F288A3F6D4B1C58DC991EC5AE19D3FA0";
+    internal const string WorkshopFormat = "em2026-27286806-interop106-v1";
 
     internal static void RequireExactBuild(string gameRoot, string component)
     {

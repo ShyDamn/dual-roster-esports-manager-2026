@@ -1,3 +1,12 @@
+Dual Roster 0.10.1
+Windows x64, Esports Manager 2026 Steam build 27286806
+Regenerated IL2CPP 106 bindings with native names preserved. All 47 managed
+package, career gate and localization checks passed. The production loader
+opened the 2030-10-16 Phantom copy on the new build and exercised the native
+Squad and Tournaments screens and temporary lineup handling.
+The exact release DLL loaded in a scratch client. The installed launcher
+accepted 0.10.1 after deployment, and the live career matched its backup.
+
 Dual Roster 0.10.0
 Windows x64, Esports Manager 2026 Steam build 27263881
 Managed checks: 8 national rosters and release compensation, 24 LAN visas,

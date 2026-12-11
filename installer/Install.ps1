@@ -1,7 +1,7 @@
-﻿param([string]$GamePath, [switch]$VerifyOnly, [string]$LoaderArchive)
+param([string]$GamePath, [switch]$VerifyOnly, [string]$LoaderArchive)
 $ErrorActionPreference = 'Stop'
-$expectedGame = '3180B63B9E5D0109BECDCEAD3633353323CD2A308A39DD2EDB55974FB6C8A214'
-$expectedMetadata = 'ADDF05C6FBBDFBBF54380877F6CC8E97D15F887C7872413D3550373646D0CF21'
+$expectedGame = '113052D6870F565315DFF41B768818C78C7623C552411D584B96C26BBE06EA56'
+$expectedMetadata = 'F8239FAAFCC6F1B9D26EBD2340CE9FD6F288A3F6D4B1C58DC991EC5AE19D3FA0'
 $expectedLoader = 'F4CC496BD098A0DF4164B81E3737297707F13A47C2478DBA2F60EEFAB784817A'
 $loaderUrl = 'https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip'
 
@@ -32,7 +32,7 @@ $metadata = Inside $GamePath 'EsportsManager_Data\il2cpp_data\Metadata\global-me
 if (!(Test-Path -LiteralPath $assembly -PathType Leaf) -or !(Test-Path -LiteralPath $metadata -PathType Leaf) -or
     (Get-FileHash -LiteralPath $assembly -Algorithm SHA256).Hash -ne $expectedGame -or
     (Get-FileHash -LiteralPath $metadata -Algorithm SHA256).Hash -ne $expectedMetadata) {
-    throw 'Unsupported game version. This release requires Steam build 27263881. No files were installed.'
+    throw 'Unsupported game version. This release requires Steam build 27286806. No files were installed.'
 }
 $manifest = Get-Content (Join-Path $PSScriptRoot 'payload-manifest.json') -Raw | ConvertFrom-Json
 foreach ($entry in $manifest) {
@@ -44,7 +44,7 @@ foreach ($entry in $manifest) {
 $runtime = Get-Content (Join-Path $PSScriptRoot 'runtime\workshop-loader.json') -Raw | ConvertFrom-Json
 if ($runtime.Schema -ne 1 -or $runtime.LoaderApi -ne 1 -or $runtime.BootstrapApi -ne 1 -or $runtime.GameHash -ne $expectedGame -or
     $runtime.GameMetadataHash -ne $expectedMetadata -or $runtime.WorkshopId -ne 3819071177 -or
-    $runtime.CompatibilityId -ne 'em2026-27263881-interop106-v1' -or
+    $runtime.CompatibilityId -ne 'em2026-27286806-interop106-v1' -or
     (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'runtime\DualRoster.dll')).Hash -ne $runtime.Sha256) {
     throw 'Workshop gameplay package verification failed.'
 }
