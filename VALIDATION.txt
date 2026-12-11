@@ -1,3 +1,12 @@
+Dual Roster 0.10.4
+Windows x64, Esports Manager 2026 Steam build 27286806
+Isolated native careers exercised a first-team-only and an academy-only
+EPL playoff qualification through Swiss results. Each qualifying roster
+received one native flight and hotel booking at the playoff transition.
+Online-stage actions and the eliminated roster produced no travel debits.
+Rechecking the booking with a reloaded finance journal did not repeat a
+debit. Ordinary native LAN bookings and price restoration passed.
+
 Dual Roster 0.10.3
 Windows x64, Esports Manager 2026 Steam build 27286806
 Native Quick Match processed three live bracket rounds on the same date,

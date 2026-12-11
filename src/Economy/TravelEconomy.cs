@@ -1,3 +1,5 @@
+using DualRoster.TournamentFormats;
+
 namespace DualRoster;
 
 internal static class TravelEconomy
@@ -26,7 +28,8 @@ internal static class TravelEconomy
     internal static (long Flights, long Hotel) EstimateNativeTravelCosts(DataTournament tournament, DataTeam team)
     {
         if (tournament == null || team == null || !tournament.IsLan || !Rules.IsPlayerTeam(team)
-            || !Rules.Registered(tournament, team) || tournament.State == TournamentState.Finished)
+            || !Rules.Registered(tournament, team) || tournament.State == TournamentState.Finished ||
+            !EplPlayoffTravel.AllowsBooking(tournament, team))
             return (0, 0);
 
         var options = EconomySettings.Current.Travel;
@@ -38,8 +41,11 @@ internal static class TravelEconomy
 
         // The game's native flags describe the whole event, so use them only when the
         // exact roster transaction is unavailable (for example, an older save journal).
-        if (!flightsPaid && tournament.IsHaveTickets) flightsPaid = true;
-        if (!hotelPaid && tournament.IsHaveReservation) hotelPaid = true;
+        if (!EplPlayoffTravel.AppliesTo(tournament))
+        {
+            flightsPaid |= tournament.IsHaveTickets;
+            hotelPaid |= tournament.IsHaveReservation;
+        }
 
         var nativeFlights = options.ForecastBusinessClass ? engine._businessTicketsPrice : engine._firstTicketsPrice;
         var nativeHotel = options.ForecastFiveStarHotel ? engine._fiveHotelPrice : engine._fourHotelPrice;
@@ -61,7 +67,7 @@ internal static class TravelEconomy
             string.IsNullOrWhiteSpace(team.Country) || string.IsNullOrWhiteSpace(tournament.Country)) return null;
         var options = EconomySettings.Current.Travel;
         if (!options.Enabled || LanTravelProfileStore.Assignment(tournament.Id) != null) return null;
-        var start = new DateTime(tournament.DateStart.Ticks).Date;
+        var start = EplPlayoffTravel.FirstMatchDay(tournament) ?? new DateTime(tournament.DateStart.Ticks).Date;
         var end = new DateTime(tournament.DateEnd.Ticks).Date;
         if (start == DateTime.MinValue || end < start) return null;
         var nights = Math.Min(31, (end - start).Days + 1);
@@ -74,10 +80,12 @@ internal static class TravelEconomy
         var transactions = DataFinances.LedgerOfUserSquad(team)?.Transactions;
         if (transactions == null) return false;
         var wallet = team.IsAcademy ? "academy" : "main";
+        var marker = EplPlayoffTravel.ReceiptMarker(tournament);
         for (var i = 0; i < transactions.Count; i++)
         {
             var transaction = transactions[i];
             if (transaction.TypeTransaction != type || transaction.Amount > 0) continue;
+            if (marker != null && transaction.Description?.EndsWith(marker, StringComparison.Ordinal) == true) return true;
             if (FinanceJournal.Lookup(wallet, transaction)?.Id == tournament.Id) return true;
         }
         return false;

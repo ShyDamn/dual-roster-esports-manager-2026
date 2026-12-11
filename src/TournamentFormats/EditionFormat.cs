@@ -63,6 +63,7 @@ internal sealed class EditionFormat
     };
 
     internal static bool IsRegional(DataTournament tournament) => ReferenceEquals(ForTournament(tournament), Regional);
+    internal static bool IsProLeagueEdition(DataTournament tournament) => ReferenceEquals(ForTournament(tournament), ProLeague);
 
     internal bool IsApplied(DataTournament tournament) => tournament.Stages is { Count: > 0 } stages && _matches(stages[0]) &&
         (ReferenceEquals(this, Regional) || EditionStageRules.Bronze(stages[stages.Count - 1]) != null);

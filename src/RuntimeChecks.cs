@@ -11,6 +11,7 @@ internal static class RuntimeChecks
     {
 #if DUALROSTER_TESTING
         var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
+        if (advanced == "native-phantom-epl-playoff-travel") { TournamentFormats.EplPlayoffTravelNativeChecks.Run(); return; }
         if (advanced == "native-phantom-tournament-match-day") { TournamentFormats.TournamentMatchDayNativeChecks.Run(); return; }
         if (advanced == "native-phantom-tournament-editions") { TournamentFormats.EditionNativeChecks.Run(); return; }
         if (advanced == "native-phantom-atlanta-qualifiers") { CareerQualifiers.AtlantaNativeChecks.Run(); return; }

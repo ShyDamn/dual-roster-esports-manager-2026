@@ -18,7 +18,7 @@ Dual Roster позволяет заявить основу и академию �
 
 IEM Kraków 2026 использует плей-ин, две группы с верхней и нижней сеткой и плей-офф на шесть команд. EPL Season 23 включает два этапа Swiss до плей-офф на восемь команд. Глобальная квалификация IEM Atlanta 2026 передаёт четыре места из открытой сетки в закрытую и два места из закрытой в основной турнир. European Open League использует круговую систему на восемь команд.
 
-Для EPL игра по-прежнему рассчитывает поездку на уровне всего турнира.
+В EPL Season 23 перелёт и отель бронируются при выходе в LAN-плей-офф. Расходы записываются на состав, который прошёл Swiss.
 
 Штатный календарь использует подтверждённые названия и даты финалов для 22 турниров 2026 года и 20 анонсированных турниров 2027 года. Игра рассчитывает старт, квалификацию и сетку. Это дополнение к её собственным турнирам. Календарь применяется при создании сезона, уже запланированные турниры сохраняются из карьеры. [Каталог и источники](src/RealTournamentCalendar/RealTournamentCatalog.cs)
 
@@ -84,7 +84,7 @@ IEM Kraków 2026 использует плей-ин, две группы с ве
 
 ### Установка
 
-Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Версия 0.10.3 рассчитана на Windows x64 и Steam build `27286806`.
+Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Версия 0.10.4 рассчитана на Windows x64 и Steam build `27286806`.
 
 После обновления Steam лаунчер проверяет отпечатки GameAssembly и IL2CPP metadata и подхватывает совместимый пакет по подписке. Если пакет ещё недоступен, можно закрыть окно или подтвердить запуск обычной игры. Перед запуском без мода лаунчер сохраняет копию действующих сохранений в `DualRosterBackups`.
 
@@ -106,7 +106,7 @@ Supported brackets can play multiple series on one in-game date. The next series
 
 IEM Kraków 2026 has a play-in, two double-elimination groups and a six-team playoff. EPL Season 23 runs two Swiss stages before its eight-team playoff. The IEM Atlanta 2026 global qualifier advances four open winners into the closed bracket and two closed winners into the main event. European Open League runs as an eight-team round robin.
 
-EPL travel still uses event-wide booking.
+EPL Season 23 flights and hotel are booked at the LAN playoff transition and charged to the roster that reached it.
 
 The built-in calendar uses confirmed names and final dates for 22 events in 2026 and 20 announced events in 2027, alongside the game's own tournaments. The game generates start dates, qualifying rounds and brackets. The catalog applies when a season is generated. A loaded career keeps events already on its calendar. [Event catalog and sources](src/RealTournamentCalendar/RealTournamentCatalog.cs)
 
@@ -172,7 +172,7 @@ Open your club's profile from Squad and choose Name and logo. Edit the full and 
 
 ### Setup
 
-Use the Dual Roster package for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. Version 0.10.3 supports Windows x64 and Steam build `27286806`.
+Use the Dual Roster package for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. Version 0.10.4 supports Windows x64 and Steam build `27286806`.
 
 After a Steam update, the launcher checks the GameAssembly and IL2CPP metadata fingerprints and picks up a compatible package from your subscription. If one is unavailable, you can cancel or confirm a stock-game launch. Before starting without the mod, the launcher copies active saves into `DualRosterBackups`.
 

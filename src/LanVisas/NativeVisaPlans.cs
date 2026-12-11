@@ -2,6 +2,7 @@ using DualRoster.CareerInvitations;
 using DualRoster.RegionalVrs;
 using DualRoster.RosterRules;
 using DualRoster.Shared;
+using DualRoster.TournamentFormats;
 
 namespace DualRoster.LanVisas;
 
@@ -15,7 +16,7 @@ internal static class NativeVisaPlans
 
     internal static DateTime Arrival(DataTournament tournament, DataTeam team) => tournament.Tier == TournamentType.Major
         ? MajorAttendance.ArrivalDay(tournament, team)
-        : new DateTime(tournament.DateStart.Ticks).Date.AddDays(-1);
+        : (EplPlayoffTravel.FirstMatchDay(tournament) ?? new DateTime(tournament.DateStart.Ticks).Date).AddDays(-1);
 
     internal static DateTime FilingDay(DataTournament tournament)
     {
