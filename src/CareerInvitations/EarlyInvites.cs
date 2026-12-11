@@ -108,7 +108,8 @@ internal static class EarlyInvites
             Visible = roster != null && Today.Ticks <= offer.Deadline,
             Interactable = roster != null && team != null && Today.Ticks <= offer.Deadline && !offer.Replies.ContainsKey(team.Id) &&
                 MatchesCore(tournament, roster, team),
-            Text = offer.Accepted(team) ? UiText.T("Подтверждено", "Accepted") : UiText.Register(academy)
+            Text = offer.Accepted(team) ? UiText.T("Подтверждено", "Accepted") : academy
+                ? UiText.T("Принять · академия", "Accept · academy") : UiText.T("Принять · основа", "Accept · first team")
         };
     }
 
@@ -136,13 +137,32 @@ internal static class EarlyInvites
         if (content.TournamentData is not { State: TournamentState.Upcoming } tournament || Find(tournament) is not { } offer)
             return null;
         var details = string.Join("\n", offer.Teams.Select(team => Status(tournament, offer, team)));
+        var waiting = offer.Teams.Any(team => !offer.Replies.ContainsKey(team.TeamId)) && Today.Ticks <= offer.Deadline;
         return new UserMessage
         {
             Tone = MessageTone.Neutral,
             Title = UiText.T("Приглашение по VRS", "VRS invitation"),
-            Message = UiText.T($"Ответ до {DisplayDate(offer.Deadline)}. Заявка откроется {DisplayDate(tournament.DateRegistration.Ticks)}.",
-                $"Reply by {DisplayDate(offer.Deadline)}. Registration opens {DisplayDate(tournament.DateRegistration.Ticks)}.") + "\n" + details
+            Message = waiting ? UiText.T($"Ответ до {DisplayDate(offer.Deadline)}. Заявка откроется {DisplayDate(tournament.DateRegistration.Ticks)}.",
+                $"Reply by {DisplayDate(offer.Deadline)}. Registration opens {DisplayDate(tournament.DateRegistration.Ticks)}.") + "\n" + details : details
         };
+    }
+
+    internal static string? LetterReply(TournamentRegistrationContent content)
+    {
+        if (content.TournamentData is not { } tournament || Team(content.ForAcademy) is not { } team ||
+            Find(tournament) is not { } offer || !offer.Replies.TryGetValue(team.Id, out var accepted)) return null;
+        var roster = content.ForAcademy ? UiText.Academy : UiText.Main;
+        if (!accepted) return UiText.T($"{roster} · Приглашение отклонено.", $"{roster} · Invitation declined.");
+        if (Rules.Registered(tournament, team))
+            return UiText.T($"{roster} · Участие подтверждено. Заявка подана.", $"{roster} · Participation confirmed. Entry submitted.");
+        if (offer.InvitationOf(team) is not { } invitation || !MatchesCore(tournament, invitation, team))
+            return UiText.T($"{roster} · Приглашение принято. Состав изменился.", $"{roster} · Invitation accepted. Lineup changed.");
+        var opens = DisplayDate(tournament.DateRegistration.Ticks);
+        return tournament.State == TournamentState.Upcoming
+            ? UiText.T($"{roster} · Приглашение принято. Регистрация откроется {opens}.",
+                $"{roster} · Invitation accepted. Registration opens {opens}.")
+            : UiText.T($"{roster} · Приглашение принято. Статус заявки указан в обзоре турнира.",
+                $"{roster} · Invitation accepted. See the tournament overview for entry status.");
     }
 
     internal static string? CalendarNotice(DataTournament? tournament)

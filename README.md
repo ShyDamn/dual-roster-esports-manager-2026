@@ -78,7 +78,7 @@ Dual Roster позволяет заявить основу и академию �
 
 ### Установка
 
-Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Версия 0.10.1 рассчитана на Windows x64 и Steam build `27286806`.
+Используйте пакет Dual Roster, выпущенный для вашей сборки игры. При первой установке закройте игру и запустите `Install.cmd` из пакета. Скопируйте строку из `DualRoster/Steam-LaunchOptions.txt` в параметры запуска игры в Steam. Версия 0.10.2 рассчитана на Windows x64 и Steam build `27286806`.
 
 После обновления Steam лаунчер проверяет отпечатки GameAssembly и IL2CPP metadata и подхватывает совместимый пакет по подписке. Если пакет ещё недоступен, можно закрыть окно или подтвердить запуск обычной игры. Перед запуском без мода лаунчер сохраняет копию действующих сохранений в `DualRosterBackups`.
 
@@ -160,7 +160,7 @@ Open your club's profile from Squad and choose Name and logo. Edit the full and 
 
 ### Setup
 
-Use the Dual Roster package for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. Version 0.10.1 supports Windows x64 and Steam build `27286806`.
+Use the Dual Roster package for your game build. For first-time setup, close the game and run the package's `Install.cmd`. Copy the line from `DualRoster/Steam-LaunchOptions.txt` into the game's Steam launch options. Version 0.10.2 supports Windows x64 and Steam build `27286806`.
 
 After a Steam update, the launcher checks the GameAssembly and IL2CPP metadata fingerprints and picks up a compatible package from your subscription. If one is unavailable, you can cancel or confirm a stock-game launch. Before starting without the mod, the launcher copies active saves into `DualRosterBackups`.
 

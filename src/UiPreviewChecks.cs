@@ -10,11 +10,13 @@ public sealed class UiPreviewChecks : MonoBehaviour
     private static CareerJourneyCapture? _journey;
     private static Action? _beforeCapture;
     private static Action? _afterCapture;
+    private static float _verifyAfter;
     private bool _captured;
-    internal static void Begin(Action? afterCapture = null, Action? beforeCapture = null)
+    internal static void Begin(Action? afterCapture = null, Action? beforeCapture = null, float verifyAfter = 6)
     {
         _beforeCapture = beforeCapture;
         _afterCapture = afterCapture;
+        _verifyAfter = verifyAfter;
         _start = Time.unscaledTime;
     }
     internal static void BeginJourney(bool tournament) => _journey = new CareerJourneyCapture(tournament);
@@ -55,7 +57,7 @@ public sealed class UiPreviewChecks : MonoBehaviour
         {
             _captured = true; ScreenCapture.CaptureScreenshot(path);
         }
-        if (_captured && Time.unscaledTime > _start + 6)
+        if (_captured && Time.unscaledTime > _start + _verifyAfter)
         {
             _start = 0;
             try

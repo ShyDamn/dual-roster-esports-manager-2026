@@ -1,3 +1,11 @@
+Dual Roster 0.10.2
+Windows x64, Esports Manager 2026 Steam build 27286806
+Physical mouse clicks on isolated Vitality snapshots accepted the ESL Pro
+League Season 23 invitation and scheduled the anti-doping lawsuit verdict.
+Native regression checks verified both receipts in the selected letter, the
+invitation after state reload and registration on opening day. The court
+receipt survived native email serialization.
+
 Dual Roster 0.10.1
 Windows x64, Esports Manager 2026 Steam build 27286806
 Regenerated IL2CPP 106 bindings with native names preserved. All 47 managed

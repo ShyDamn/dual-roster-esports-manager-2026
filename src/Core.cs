@@ -13,7 +13,7 @@ namespace DualRoster;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.dualroster.em2026";
-    public const string Version = "0.10.1";
+    public const string Version = "0.10.2";
     public const string SupportedHash = GameCompatibility.AssemblySha256;
     internal static ManualLogSource Logger = null!;
     internal static bool TestMode;
