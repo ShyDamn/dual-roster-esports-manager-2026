@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../../src/CareerQualifiers/EclSeason52.cs" Link="EclSeason52.cs" />
     <Compile Include="../../src/CareerQualifiers/QualifierSeatPolicy.cs" Link="QualifierSeatPolicy.cs" />
+    <Compile Include="../../src/CareerQualifiers/AtlantaBracketPlan.cs" Link="AtlantaBracketPlan.cs" />
   </ItemGroup>
 </Project>

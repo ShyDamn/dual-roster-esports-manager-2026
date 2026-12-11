@@ -1,4 +1,6 @@
+using DualRoster.CareerQualifiers;
 using DualRoster.RegionalVrs;
+using DualRoster.TournamentFormats;
 using HarmonyLib;
 using GameDate = Il2CppSystem.DateTime;
 
@@ -13,12 +15,14 @@ internal static class LoadedSeasonCalendar
     internal static void Apply(GameDate today)
     {
         var year = today.Year;
-        if (year < 2027 || ReconciledYears.Contains(year) || GlobalValues.DataTeam == null ||
+        if (year < 2026 || ReconciledYears.Contains(year) || GlobalValues.DataTeam == null ||
             TournamentEngine.Instance is not { } engine) return;
         try
         {
-            var allEditions = RealTournamentCatalog.ForYear(year);
-            var editions = year < 2028 ? allEditions.Where(RealTournamentCatalog.IsNationsCupEdition).ToArray() : allEditions;
+            var allEditions = RealTournamentCatalog.ForScheduleYear(year);
+            var editions = year < 2028 ? allEditions.Where(edition => RealTournamentCatalog.IsNationsCupEdition(edition) ||
+                EditionFormat.ForEdition(edition) != null ||
+                edition.Key is AtlantaQualifierFormat.OpenKey or AtlantaQualifierFormat.ClosedKey).ToArray() : allEditions;
             if (editions.Count == 0)
             {
                 ReconciledYears.Add(year);
@@ -70,7 +74,8 @@ internal static class LoadedSeasonCalendar
         RealTournamentSchedule.IsUncommitted(original) && !original.PreTournamentNoticeSent &&
         original.DateRegistration.Ticks > today.Ticks &&
         store?.EarlyInvitations.ContainsKey(original.Id) != true && store?.Registrations.ContainsKey(original.Id) != true &&
-        (original.DateEnd.Ticks != final.Ticks || original.Name != edition.Name || original.Tier != edition.Tier);
+        (original.DateEnd.Ticks != final.Ticks || original.Name != edition.Name || original.Tier != edition.Tier ||
+            EditionFormat.ForEdition(edition) is { } format && !format.IsApplied(original));
 }
 
 [HarmonyPatch(typeof(HomeWindow_rd2), nameof(HomeWindow_rd2.Renew))]

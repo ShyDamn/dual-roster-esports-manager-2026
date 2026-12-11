@@ -9,7 +9,8 @@ internal static class LinkedQualifierRuntime
 {
     private static readonly DateTime EarliestFinalsDeadline = EclSeason52.EuropeCups[^1].FinalDay.AddDays(2);
 
-    internal static bool IsManaged(DataTournament? tournament) => Role(tournament) != QualifierEventRole.None;
+    internal static bool IsManaged(DataTournament? tournament) =>
+        Role(tournament) != QualifierEventRole.None || AtlantaQualifierRuntime.Manages(tournament);
 
     internal static QualifierEventRole Role(DataTournament? tournament)
     {

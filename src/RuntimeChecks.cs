@@ -11,6 +11,26 @@ internal static class RuntimeChecks
     {
 #if DUALROSTER_TESTING
         var advanced = Environment.GetEnvironmentVariable("DUALROSTER_ADVANCED_CAREER_CHECKS");
+        if (advanced == "native-phantom-tournament-match-day") { TournamentFormats.TournamentMatchDayNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-tournament-editions") { TournamentFormats.EditionNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-atlanta-qualifiers") { CareerQualifiers.AtlantaNativeChecks.Run(); return; }
+        if (advanced == "native-phantom-tournament-overhaul")
+        {
+            var failures = new List<Exception>();
+            foreach (var check in new Action[] { CareerQualifiers.AtlantaNativeChecks.Run,
+                         TournamentFormats.TournamentMatchDayNativeChecks.Run, TournamentFormats.EditionNativeChecks.Run })
+            {
+                try { check(); }
+                catch (Exception error)
+                {
+                    Plugin.Logger.LogWarning($"{check.Method.Name}: {error}");
+                    failures.Add(error);
+                }
+            }
+            if (failures.Count > 0) throw new AggregateException(failures);
+            Plugin.Logger.LogInfo("TOURNAMENT OVERHAUL NATIVE CHECKS PASSED");
+            return;
+        }
         if (advanced == "native-phantom-branding") { ClubBranding.ClubBrandingChecks.Run(); return; }
         if (advanced == "native-phantom-branding-reload") { ClubBranding.ClubBrandingChecks.Reload(); return; }
         if (advanced == "native-phantom-real-calendar-upgrade" || advanced == "native-phantom-real-calendar-upgrade-reload")

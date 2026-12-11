@@ -30,6 +30,7 @@ internal sealed class RegionalMajorStore
     public List<MajorOutcome> Outcomes { get; init; } = new();
     public List<RegionalRosterMonth> Months { get; init; } = new();
     public Dictionary<string, EarlyEventInvitation> EarlyInvitations { get; init; } = new(StringComparer.Ordinal);
+    public RegionalRoster[]? Atlanta2026Order { get; set; }
 
     internal static RegionalMajorStore? Active()
     {

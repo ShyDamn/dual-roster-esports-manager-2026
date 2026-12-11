@@ -1,4 +1,5 @@
 using DualRoster.CareerQualifiers;
+using DualRoster.TournamentFormats;
 
 namespace DualRoster.RealTournamentCalendar;
 
@@ -29,6 +30,10 @@ internal static partial class RealTournamentCatalog
             "https://esportsnationscup.com/en/news/road-to-enc-2027", Array.Empty<string>());
         return clubEvents.Append(nationsCup).ToArray();
     }
+
+    internal static IReadOnlyList<RealTournamentEdition> ForScheduleYear(int year) => year >= 2026
+        ? ForYear(year).Append(EditionFormat.RegionalEdition(year)).ToArray()
+        : ForYear(year);
 
     internal static bool IsNationsCupEdition(RealTournamentEdition edition) =>
         edition.Key.Contains("-enc-", StringComparison.Ordinal);
@@ -101,6 +106,7 @@ internal static partial class RealTournamentCatalog
         .Concat(EclSeason52.EuropeCups.Append(EclSeason52.EuropeFinals).Select(edition => new RealTournamentEdition(
             edition.Key, edition.Name, TournamentType.T2, edition.FinalDay, "", "", edition.PrizeFund,
             edition.Source, Array.Empty<string>(), IsLan: false)))
+        .Concat(AtlantaQualifierFormat.Editions)
         .ToArray();
 
     private static readonly RealTournamentEdition[] Season2027 =

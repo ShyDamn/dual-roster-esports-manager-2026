@@ -44,3 +44,5 @@ Verify(field.SequenceEqual(new[] { "own-academy", "b", "a" }),
     "An earned seat stays ahead of ranked candidates and consumes a single slot.");
 Verify(QualifierSeatPolicy.FinalField(2, new[] { "missing" }, new[] { "b-academy", "b", "d" }, fields)
     .SequenceEqual(new[] { "b-academy", "d" }), "Withdrawn seats are replaced from the same ranked pool without duplicates.");
+
+AtlantaChecks.VerifyTopology(Verify);

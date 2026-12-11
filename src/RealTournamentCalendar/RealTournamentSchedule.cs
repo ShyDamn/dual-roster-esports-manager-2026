@@ -147,7 +147,7 @@ internal static class RealTournamentSchedulePatch
 {
     private static void Postfix(NativeScheduleView __0, int __1)
     {
-        var editions = RealTournamentCatalog.ForYear(__1);
+        var editions = RealTournamentCatalog.ForScheduleYear(__1);
         if (editions.Count == 0 || __0 is null) return;
         try
         {

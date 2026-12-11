@@ -1,3 +1,14 @@
+Dual Roster 0.10.3
+Windows x64, Esports Manager 2026 Steam build 27286806
+Native Quick Match processed three live bracket rounds on the same date,
+including seven distinct series and a recovered missing queue entry. The
+Overview and Home route text fit at 1600x900 and 1600x1000 and occupied
+separate space from native match controls. The native edition fixtures
+completed the IEM play-in and groups, two EPL Swiss stages, BO5 finals and
+BO3 third-place matches, and a 28-series round robin. Atlanta qualifiers
+played 12 open and 29 closed series and transferred all four open winners
+and both earned global LAN places. The linked qualifier policy suite passed.
+
 Dual Roster 0.10.2
 Windows x64, Esports Manager 2026 Steam build 27286806
 Physical mouse clicks on isolated Vitality snapshots accepted the ESL Pro
